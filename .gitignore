@@ -1,0 +1,9 @@
+# Private review content: never commit
+annual-review-2026/private/
+annual-review-2026/dist/
+annual-review-2026/src/content.private.js
+annual-review-2026/source.zip
+*.zip
+*.json
+uploads/
+.DS_Store
