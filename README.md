@@ -24,3 +24,11 @@ Yidan 和 Claude 一起做的东西的备份。
 一个网址给所有朋友用的复盘工作台，不含任何人的个人内容。详细说明见 [annual-review-friends/README.md](annual-review-friends/README.md)。
 
 连 Netlify 时另建一个项目，同样选这个仓库，**Publish directory** 填 `annual-review-friends/dist`，Build command 留空。
+
+## GitHub Pages
+
+仓库根目录的 `index.html` 是入口页，链接到两个版本。在仓库 **Settings → Pages** 里，Source 选 **Deploy from a branch**，分支选默认分支，文件夹选 **/ (root)**，保存后：
+
+- 入口：`https://sunny-xia-ada.github.io/claude/`
+- 空白版：`https://sunny-xia-ada.github.io/claude/annual-review-2026/dist-public/`
+- 朋友通用版：`https://sunny-xia-ada.github.io/claude/annual-review-friends/dist/`
