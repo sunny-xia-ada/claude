@@ -18,3 +18,9 @@ Yidan 和 Claude 一起做的东西的备份。
 3. **Publish directory** 填 `annual-review-2026/dist-public`。
 4. **Build command** 留空（`dist-public/index.html` 已经构建好）。
 5. 部署。以后每次往这个仓库推送，Netlify 会自动更新空白版。
+
+## annual-review-friends · 朋友通用版
+
+一个网址给所有朋友用的复盘工作台，不含任何人的个人内容。详细说明见 [annual-review-friends/README.md](annual-review-friends/README.md)。
+
+连 Netlify 时另建一个项目，同样选这个仓库，**Publish directory** 填 `annual-review-friends/dist`，Build command 留空。
