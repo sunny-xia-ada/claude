@@ -520,3 +520,6 @@ pre.code{white-space:pre-wrap;word-break:break-word;font-family:var(--f-mono);fo
 .letter{display:grid;gap:10px}
 .letter-text{font-family:var(--f-serif);font-size:1.05rem;line-height:1.9;white-space:pre-wrap;margin:6px 0;color:var(--ink)}
 .pack-preview{display:grid;gap:6px}
+
+/* English mode: chapter names are already English in the title, so hide the duplicate English subtitle. */
+html[lang="en"] .menu li a .e,html[lang="en"] .index-list .e{display:none}

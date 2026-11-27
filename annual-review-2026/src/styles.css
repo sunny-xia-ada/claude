@@ -502,3 +502,6 @@ pre.code{white-space:pre-wrap;word-break:break-word;font-family:var(--f-mono);fo
 .calm *,.calm *::before,.calm *::after{animation-duration:.001ms!important;animation-iteration-count:1!important}
 
 @keyframes spin{to{transform:rotate(360deg)}}
+
+/* English mode: chapter names are already English in the title, so hide the duplicate English subtitle. */
+html[lang="en"] .menu li a .e,html[lang="en"] .index-list .e{display:none}

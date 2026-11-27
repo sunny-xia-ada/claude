@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,22 +9,44 @@
 :root{--bg:#f6f3f7;--fg:#2a2630;--muted:#6f6878;--card:#fff;--line:#e2dce6;--accent:#8a7bb5}
 @media (prefers-color-scheme:dark){:root{--bg:#17151a;--fg:#ece8f0;--muted:#a59fae;--card:#211e25;--line:#36313c;--accent:#b9acdf}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;padding:56px 16px}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,"Helvetica Neue","PingFang SC","Noto Sans SC",sans-serif;padding:56px 16px}
 main{max-width:560px;margin:0 auto}
-h1{font:600 28px/1.2 Georgia,"Noto Serif SC",serif;letter-spacing:.02em;margin:0 0 8px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 8px}
+h1{font:600 28px/1.2 Georgia,"Noto Serif SC",serif;letter-spacing:.02em;margin:0}
+button.lang{flex:none;background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:4px 12px;font:inherit;font-size:14px;cursor:pointer}
+button.lang:hover{border-color:var(--accent);color:var(--fg)}
 p{color:var(--muted);margin:0 0 32px}
 a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:14px;color:inherit;text-decoration:none}
 a.card:hover{border-color:var(--accent)}
 a.card b{display:block;font-size:18px;margin-bottom:4px}
 a.card span{color:var(--muted);font-size:14px}
+[lang="zh-CN"] .en,[lang="en"] .zh{display:none}
 </style>
 </head>
 <body>
 <main>
-<h1>MY LIFE, MY DEFINITION</h1>
-<p>年度复盘工作台。网址本身不含任何个人内容，你写下的东西只保存在自己的浏览器里。</p>
-<a class="card" href="annual-review-2026/dist-public/"><b>空白版</b><span>Personal Life Design Studio · 可导入自己的内容文件</span></a>
-<a class="card" href="annual-review-friends/dist/"><b>朋友通用版</b><span>开场设置、维度库、回想提示，以及朋友导入包</span></a>
+<div class="top"><h1>MY LIFE, MY DEFINITION</h1><button class="lang" id="lang" type="button">中文</button></div>
+<p><span class="en">An annual review studio. The site itself holds no personal content; what you write is saved only in your own browser.</span><span class="zh">年度复盘工作台。网址本身不含任何个人内容，你写下的东西只保存在自己的浏览器里。</span></p>
+<a class="card" href="annual-review-2026/dist-public/"><b><span class="en">Blank version</span><span class="zh">空白版</span></b><span><span class="en">Personal Life Design Studio · import your own content file</span><span class="zh">Personal Life Design Studio · 可导入自己的内容文件</span></span></a>
+<a class="card" href="annual-review-friends/dist/"><b><span class="en">Friends version</span><span class="zh">朋友通用版</span></b><span><span class="en">Setup, dimension library, memory prompts, and friend packs</span><span class="zh">开场设置、维度库、回想提示，以及朋友导入包</span></span></a>
 </main>
+<script>
+(function () {
+  // Same language choice as the two sites: English by default, remembered in this browser.
+  var KEY = 'mlmd-lang', lang = 'en', btn = document.getElementById('lang');
+  try { if (localStorage.getItem(KEY) === 'zh') lang = 'zh'; } catch (e) {}
+  function paint() {
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+    btn.textContent = lang === 'zh' ? 'EN' : '中文';
+    btn.setAttribute('aria-label', lang === 'zh' ? 'Switch to English' : '切换到中文');
+  }
+  btn.addEventListener('click', function () {
+    lang = lang === 'zh' ? 'en' : 'zh';
+    try { localStorage.setItem(KEY, lang); } catch (e) {}
+    paint();
+  });
+  paint();
+})();
+</script>
 </body>
 </html>

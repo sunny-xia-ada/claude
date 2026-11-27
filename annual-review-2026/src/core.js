@@ -336,7 +336,7 @@ function confirmBox(msg, opts = {}) {
       '<div class="btn-row" style="justify-content:flex-end"><button class="btn sm" data-act="dlg-no">取消</button><button class="btn sm ' + (opts.danger ? 'danger' : 'primary') + '" data-act="dlg-yes"' + (opts.type ? ' disabled' : '') + '>' + esc(opts.ok || '确认') + '</button></div></div>';
     document.body.appendChild(d);
     const ti = d.querySelector('#dlgType');
-    if (ti) { ti.addEventListener('input', () => { d.querySelector('[data-act="dlg-yes"]').disabled = ti.value.trim() !== opts.type; }); ti.focus(); }
+    if (ti) { ti.addEventListener('input', () => { const v = ti.value.trim(); d.querySelector('[data-act="dlg-yes"]').disabled = v !== opts.type && v.toLowerCase() !== String(I18N.t(opts.type)).toLowerCase(); }); ti.focus(); }
     else d.querySelector('[data-act="dlg-no"]').focus();
   });
 }

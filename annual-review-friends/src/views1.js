@@ -9,7 +9,7 @@ function firstRun() {
 }
 ACT['blank-dismiss'] = () => { prefs.blankDismissed = true; savePrefs(); rerender(); };
 VIEWS.home = () => {
-  const head = heroTitle();
+  const head = I18N.t(heroTitle());
   const chars = Array.from(head).map((c, i) => '<span class="ch" aria-hidden="true" style="animation-delay:' + (i * 45) + 'ms">' + esc(c) + '</span>').join('');
   const last = state.progress && state.progress.route && ROUTES.find(r => r.id === state.progress.route);
   const cont = hasUserData() ? '<a class="btn soft" href="#' + (last ? last.id : 'journal') + '">继续上次手记' + (last ? ' · ' + last.t : '') + '</a>' : '';
