@@ -37,6 +37,29 @@ Project lines on screen:
 - **Personal AI:** A personal AI workbench for learning and content creation: business podcasts, research and e-magazines.
 - **Fashion Ecosystem:** A multi-agent fashion lifestyle ecosystem: e-wardrobe, K-pop outfit tracking, event radar, Loopy and a resale assistant.
 
+### With music and voiceover
+
+`XYLab-CES2027-Extended-60s-music-voiceover.mp4`: the same 60 s picture with an English voiceover and background music (AAC stereo, 48 kHz, mixed to about -16 LUFS, music ducked under the voice).
+
+- **Music:** an original ambient score generated from scratch by `src/audio/music.py` (numpy synthesis: pads, sub bass, FM bell motif, reverb). No samples or third-party recordings.
+- **Voice:** synthesised with the open Kokoro-82M text-to-speech model (Apache-2.0), voice `af_heart`, run through `kokoro-onnx` (MIT). Script and timings are in `src/audio/voiceover.py`.
+
+Voiceover script:
+
+| Start | Line |
+| --- | --- |
+| 5.5 s | The future is an open question. |
+| 11.4 s | A Mobius loop has no front, and no back. Infinite possibility. Continuous growth. |
+| 16.9 s | Two loops become two wings. Made for flight. |
+| 21.0 s | Not an endless loop, but two systems that connect, feed back, and evolve together. |
+| 25.5 s | Human and AI, cognition and practice, reason and emotion, builder and dancer. |
+| 30.4 s | Causal Lab. Causal inference, retail strategy, and incremental impact. |
+| 35.0 s | Decision Studio. Simulating how consumers and merchants decide. |
+| 39.55 s | AI Business Issues. Real cases that train business judgment. |
+| 44.1 s | Personal AI. Learning, research, podcasts, and e-magazines. |
+| 48.7 s | Fashion Ecosystem. Multi-agent fashion, from wardrobe to K-pop to resale. |
+| 54.2 s | XYLab. CES twenty twenty-seven. |
+
 Rebuild with `xvfb-run -a python src/film60.py --out film60.mp4` (`--range F0 F1` renders a slice of frames, for parallel rendering).
 
 ## Source
@@ -63,6 +86,6 @@ XYLab 品牌短片：黑底、极简排版、流动的液态铬金属莫比乌�
 - 标志用的是 XYLab 网站上的原图，只做等比缩放，没有重画。
 - `src/` 里是生成这支片子的代码。
 
-延长版（60 秒）：开场和结尾不变，中间加了两段。一段是双莫比乌斯环：没有正反面（无限可能和成长），两个环展开成一对翅膀（飞翔），表达两套系统之间的连接、反馈与共同演化（人类与 AI、认知与实践、理性与感性、AI builder 与 dancer）。另一段依次介绍五个项目：Causal Lab、Decision Studio、AI Business Issues、Personal AI、Fashion Ecosystem，画面上的介绍是英文。
+延长版（60 秒）：开场和结尾不变，中间加了两段。一段是双莫比乌斯环：没有正反面（无限可能和成长），两个环展开成一对翅膀（飞翔），表达两套系统之间的连接、反馈与共同演化（人类与 AI、认知与实践、理性与感性、AI builder 与 dancer）。另一段依次介绍五个项目：Causal Lab、Decision Studio、AI Business Issues、Personal AI、Fashion Ecosystem，画面上的介绍是英文。另有一版加了英文旁白和背景音乐（XYLab-CES2027-Extended-60s-music-voiceover.mp4）：音乐是用代码从零合成的原创配乐，旁白用开源 Kokoro-82M 语音模型（Apache-2.0）生成。
 
 </details>
