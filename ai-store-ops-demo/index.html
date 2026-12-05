@@ -5,151 +5,325 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI 店铺运营助手</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Serif+SC:wght@900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Long+Cang&family=Noto+Serif+SC:wght@600;900&display=swap">
 <style>
 /*
-VOICE: a launch film for one small dessert shop's week; big claims, each one backed by its number.
-IDEA: a scroll story; six full-bleed chapters of the operating loop, data first, results last, then round two.
-PICTURE: the hero's strawberry cloud cup plus giant outlined chapter numbers that drift as you scroll.
-COLOUR and TYPE: plum night #140d12, wine #2a0f1c, sugar pink #ffd3df, accent #ff8fb3; Anton figures, Noto Serif SC 900 headlines.
-LAYOUT: sticky chapter bar on top, one chapter per band, content up to 1240px, everything stacks below 860px.
+VOICE: a dessert shop's week, told by its AI shop manager; warm, specific, every claim tied to a number.
+IDEA: the whole operating loop happens in and around one shop window: the display case is the data, sticky notes on the glass are the diagnosis, regulars at the counter are the personas, the chalkboard menu is the ad plan, a recipe card plus a film strip is the script, and opening the door for 7 days is the simulated launch.
+PICTURE: hand-drawn SVG cakes on wooden shelves, each with a hanging sales tag.
+COLOUR and TYPE: cream #fbf1e8, cocoa #3d241b, cherry #e2507f, mint #1d7a4f, chalkboard #22322b; Noto Serif SC 900 headlines, Anton figures, Long Cang handwriting for notes.
+LAYOUT: sticky awning bar with six step tags, one scene per band, content up to 1200px, everything stacks below 860px.
 */
-:root{color-scheme:dark;--ink:#fff;--mut:#e3c8d3;--line:rgba(255,255,255,.14);--surf:rgba(255,255,255,.06);--acc:#ff8fb3;--accInk:#2a0f1c;--good:#7fe0b5;--bad:#ff8a8a;--ctl:rgba(255,255,255,.08)}
+:root{--cream:#fbf1e8;--paper:#fffaf4;--ink:#3d241b;--mut:#86665a;--cherry:#e2507f;--cherryD:#b8285a;--pink:#ffd9e3;--mint:#1d7a4f;--red:#c2213f;--wood:#c99b7f;--woodD:#9b6c52;--board:#22322b;--butter:#ffe9a8;--line:rgba(61,36,27,.14);--acc:var(--cherry);color-scheme:light}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:64px}
-body{margin:0;background:#140d12;color:var(--ink);font:16px/1.6 system-ui,-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Noto Serif SC","Songti SC",serif;font-weight:900;line-height:1.08;text-wrap:balance;margin:0}
-h1{font-size:clamp(38px,6.6vw,92px);max-width:11em;letter-spacing:-.01em}
-h2{font-size:clamp(30px,4.8vw,64px);max-width:13em;letter-spacing:-.01em}
-h3{font-size:18px;font-family:system-ui,"PingFang SC",sans-serif;font-weight:700}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Noto Serif SC","Songti SC",serif;font-weight:900;line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,6vw,84px);letter-spacing:-.01em}
+h2{font-size:clamp(28px,4.4vw,58px);max-width:14em;letter-spacing:-.01em}
+h3{font-size:clamp(19px,2vw,24px)}
+h4{font-size:17px}
 a{color:inherit}
-.wrap{max-width:1240px;margin:0 auto;position:relative;z-index:1}
-#prog{position:fixed;top:0;left:0;height:3px;width:0;background:var(--acc);z-index:40}
-.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:10px max(4vw,14px);background:rgba(20,13,18,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08);color:#fff}
-.top .brand{font-weight:700;text-decoration:none;white-space:nowrap;font-size:15px}
-.steps{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
-.steps a{flex:none;text-decoration:none;color:#cdb3be;padding:8px 12px;border-radius:99px;font-size:14px;min-height:40px;display:flex;align-items:center;gap:6px;transition:background .3s,color .3s}
-.steps a b{font:400 13px Anton,sans-serif;opacity:.7}
-.steps a.on{background:#ff8fb3;color:#2a0f1c}.steps a.on b{opacity:1}
-.top .rd{font:400 15px Anton,sans-serif;color:#ff8fb3;white-space:nowrap}
-.panel{position:relative;overflow:hidden;min-height:100vh;padding:clamp(56px,9vw,120px) max(5vw,16px) clamp(48px,7vw,96px);background:var(--bg);color:var(--ink)}
-.t-hero{--bg:radial-gradient(circle at 18% 28%,#5a1d3a,#140d12 62%);display:grid;align-content:center}
-.t-dark{--bg:#140d12}
-.t-wine{--bg:#2a0f1c}
-.t-pink{--bg:#ffd3df;--ink:#2a0f1c;--mut:#5b3343;--line:rgba(42,15,28,.16);--surf:rgba(255,255,255,.55);--acc:#c22a5c;--accInk:#fff;--good:#1d7a4f;--bad:#c2213f;--ctl:rgba(255,255,255,.7);color-scheme:light}
-.bign{position:absolute;right:3%;top:clamp(24px,5vw,64px);font:400 clamp(130px,24vw,340px)/.8 Anton,sans-serif;color:transparent;-webkit-text-stroke:1.5px var(--acc);opacity:.38;pointer-events:none;will-change:transform;z-index:0}
-.kick{font-size:14px;color:var(--acc);margin:0 0 14px;font-weight:600}
-.lead{color:var(--mut);margin:18px 0 0;max-width:58ch;font-size:17px}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--cherry);outline-offset:3px}
+.wrap{max-width:1200px;margin:0 auto;position:relative;z-index:1}
+.up{color:var(--mint);font-weight:700}.dn{color:var(--red);font-weight:700}
+.note{color:var(--mut);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.btn{appearance:none;border:0;cursor:pointer;background:var(--cherry);color:#fff;font-weight:700;padding:13px 22px;border-radius:99px;min-height:46px;box-shadow:0 4px 0 var(--cherryD);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--cherryD)}.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--cherryD)}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+.btn.ghost{background:var(--paper);color:var(--ink);box-shadow:0 3px 0 var(--wood);border:1.5px solid var(--wood)}
+.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+.f select,.f input{min-height:44px;border-radius:10px;border:1.5px solid var(--wood);background:var(--paper);padding:8px 12px;font-size:16px;color:var(--ink)}
+
+/* top awning bar */
+#prog{position:fixed;top:0;left:0;height:4px;width:0;background:var(--cherry);z-index:41}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:8px max(4vw,14px) 10px;background:var(--paper);box-shadow:0 1px 0 var(--line)}
+.top::after{content:"";position:absolute;left:0;right:0;top:100%;height:10px;background:radial-gradient(circle at 12px 0,var(--cherry) 11px,transparent 12px) 0 0/48px 10px,radial-gradient(circle at 36px 0,var(--paper) 11px,transparent 12px) 0 0/48px 10px;pointer-events:none}
+.top .brand{font:900 16px "Noto Serif SC",serif;text-decoration:none;white-space:nowrap}
+.steps{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none;padding:2px}
+.steps::-webkit-scrollbar{display:none}
+.steps a{flex:none;text-decoration:none;color:var(--mut);padding:6px 12px 6px 18px;font-size:14px;min-height:40px;display:flex;align-items:center;gap:6px;position:relative;background:var(--cream);border-radius:4px 8px 8px 4px;clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 50%)}
+.steps a b{font:400 13px Anton,sans-serif}
+.steps a.on{background:var(--cherry);color:#fff}
+.top .rd{font:900 15px "Noto Serif SC",serif;color:var(--cherry);white-space:nowrap;border:2px solid var(--cherry);border-radius:99px;padding:2px 10px}
+
+/* scenes */
+.scene{position:relative;overflow:hidden;padding:clamp(64px,9vw,120px) max(5vw,16px) clamp(56px,7vw,96px)}
+.s-cream{background:var(--cream)}
+.s-pink{background:repeating-linear-gradient(90deg,#ffe3ea 0 26px,#ffd9e3 26px 52px)}
+.s-board{background:#1b2722;color:#f6efe6;--mut:#c9c0b4;--line:rgba(255,255,255,.14)}
+.s-wood{background:linear-gradient(#f3e2d3,#ecd4bf)}
+.bign{position:absolute;right:3%;top:clamp(20px,4vw,56px);font:400 clamp(120px,22vw,300px)/.8 Anton,sans-serif;color:transparent;-webkit-text-stroke:2px var(--cherry);opacity:.22;pointer-events:none;user-select:none;will-change:transform}
+.s-board .bign{-webkit-text-stroke-color:#f6efe6;opacity:.14}
 .ph{margin-bottom:clamp(28px,4vw,48px)}
-.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(20px,4vw,56px);align-items:center}
-.cup{width:100%;max-width:380px;margin:0 auto;display:block;animation:bob 6s ease-in-out infinite}
-.idx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 24px;margin-top:36px;max-width:640px}
-.idx a{display:flex;gap:10px;align-items:baseline;text-decoration:none;padding:10px 0;border-top:1px solid var(--line);font-size:15px;transition:color .25s}
-.idx a b{font:400 20px Anton,sans-serif;color:var(--acc)}.idx a:hover{color:var(--acc)}
-.hint{position:absolute;left:50%;bottom:22px;translate:-50% 0;font-size:13px;color:var(--mut);animation:hint 2.4s ease-in-out infinite}
-.mq{background:#ff8fb3;color:#2a0f1c;overflow:hidden;white-space:nowrap;padding:14px 0;font:400 clamp(20px,2.6vw,30px)/1 Anton,"Noto Serif SC",sans-serif}
-.mq span{display:inline-block;animation:mq 40s linear infinite;padding-left:24px}
-.mq i{font-style:normal;margin:0 18px;opacity:.6}
-.panel .body>*{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
-.panel.in .body>*{opacity:1;transform:none}
-.panel.in .body>*:nth-child(2){transition-delay:.08s}.panel.in .body>*:nth-child(3){transition-delay:.16s}.panel.in .body>*:nth-child(4){transition-delay:.24s}.panel.in .body>*:nth-child(n+5){transition-delay:.32s}
-.next{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;max-width:1240px;margin:clamp(40px,6vw,72px) auto 0;padding-top:20px;border-top:1px solid var(--line);text-decoration:none;font:900 clamp(20px,2.6vw,30px)/1.2 "Noto Serif SC",serif}
-.next span{font:400 clamp(26px,3.2vw,40px) Anton,sans-serif;color:var(--acc);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-.next:hover span{transform:translateY(6px)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 0 28px}
-.kpi{background:var(--bg);padding:18px 16px 16px 0}.kpi b{display:block;font:400 clamp(32px,4.4vw,56px)/1 Anton,sans-serif;margin:8px 0 6px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.kpi span{font-size:13px;color:var(--mut)}.up{color:var(--good)}.dn{color:var(--bad)}
-.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
-.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.card{background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:20px;backdrop-filter:blur(6px);transition:transform .4s cubic-bezier(.2,.8,.2,1),border-color .4s}
-.card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--acc) 45%,transparent)}
-.card h3{margin-bottom:10px}
-.fig{position:relative;min-height:260px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.fig text{font-size:12px;fill:var(--mut)}
-table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{font-weight:600;color:var(--mut);font-size:13px}td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.scroll{overflow-x:auto}
-.bar{display:grid;grid-template-columns:7em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px;margin:8px 0}
-.bar i{display:block;height:10px;border-radius:99px;background:var(--acc);transform-origin:left;transition:transform 1s cubic-bezier(.2,.8,.2,1)}
-.panel:not(.in) .bar i{transform:scaleX(0)}
-.bar em{font-style:normal;text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
-.list{margin:0;padding:0;list-style:none}.list li{padding:12px 0;border-top:1px solid var(--line)}.list li:first-child{border-top:0}
-.list b{display:block}.list small{color:var(--mut);font-size:14px}
-.good h3{color:var(--good)}.risk h3{color:var(--bad)}.act h3{color:var(--acc)}
-.badge{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;white-space:nowrap;border:1px solid var(--line)}
-.b-ok{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}.b-bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}.b-mid{color:var(--mut)}
-.note{font-size:13px;color:var(--mut)}
-.btn{font:inherit;font-size:15px;font-weight:600;min-height:46px;padding:0 22px;border-radius:99px;border:1px solid var(--acc);background:var(--acc);color:var(--accInk);cursor:pointer;transition:transform .2s,background .2s}
-.btn:hover{transform:translateY(-2px)}
-.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}.btn:disabled{opacity:.5;cursor:default;transform:none}
-.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
-.row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
-label.f{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mut)}
-select,input,textarea{font:inherit;font-size:16px;min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--ctl);color:var(--ink)}
-option{color:#1b1016;background:#fff}
-textarea{width:100%;min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
-.persona{border-top:3px solid var(--acc)}.persona .big{font:400 34px/1 Anton,sans-serif}
-.banner{background:var(--acc);color:var(--accInk);padding:14px 18px;border-radius:14px;margin:0 0 24px;font-weight:600}
-.heat{display:grid;grid-template-columns:4em repeat(7,minmax(0,1fr));gap:3px;font-size:12px;text-align:center}
-.heat div{padding:7px 0;border-radius:4px}.heat .h{color:var(--mut)}
-details{border:1px solid var(--line);border-radius:20px;padding:16px 20px;background:var(--surf)}summary{cursor:pointer;font-weight:700;min-height:36px;font-size:18px}
-.out{white-space:pre-wrap}
-.err{color:var(--bad);font-size:14px}
+.kick{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:var(--cherry);background:var(--paper);border:1.5px solid var(--cherry);padding:4px 14px 4px 22px;border-radius:4px 99px 99px 4px;position:relative;margin:0 0 18px}
+.kick::before{content:"";position:absolute;left:8px;width:7px;height:7px;border-radius:50%;border:1.5px solid var(--cherry)}
+.s-board .kick{background:transparent;color:#ffb7cb;border-color:#ffb7cb}.s-board .kick::before{border-color:#ffb7cb}
+.lead{font-size:clamp(16px,1.6vw,19px);color:var(--mut);max-width:44em;margin:16px 0 0}
+.next{display:inline-flex;align-items:center;gap:10px;margin-top:clamp(40px,6vw,72px);font:900 clamp(18px,2vw,22px) "Noto Serif SC",serif;text-decoration:none;border-bottom:2px solid currentColor;padding-bottom:4px}
+.next span{transition:transform .3s}.next:hover span{transform:translateY(4px)}
+.pop{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.scene.in .pop{opacity:1;transform:none}
+.scene.in .pop:nth-child(2){transition-delay:.08s}.scene.in .pop:nth-child(3){transition-delay:.16s}.scene.in .pop:nth-child(4){transition-delay:.24s}
+.banner{background:var(--butter);border:1.5px dashed var(--woodD);border-radius:10px;padding:12px 16px;margin:0 0 24px;font-weight:600}
+
+/* hero: shop front */
+.hero{background:radial-gradient(120% 80% at 80% 10%,#ffe7ee,var(--cream) 60%);padding-top:0;min-height:calc(100vh - 56px);display:flex;flex-direction:column}
+.awn{height:clamp(40px,6vw,64px);background:repeating-linear-gradient(90deg,var(--cherry) 0 56px,var(--paper) 56px 112px);position:relative;margin:0 calc(-1*max(5vw,16px));box-shadow:0 10px 18px -12px rgba(61,36,27,.4)}
+.awn::after{content:"";position:absolute;left:0;right:0;bottom:-18px;height:18px;background:radial-gradient(circle at 28px 0,var(--cherry) 27px,transparent 28px) 0 0/112px 18px,radial-gradient(circle at 84px 0,var(--paper) 27px,transparent 28px) 0 0/112px 18px}
+.hero-in{flex:1;display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(24px,5vw,72px);align-items:center;padding-top:clamp(40px,6vw,80px)}
+.hero h1 em{font-style:normal;color:var(--cherry)}
+.tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.tags a{text-decoration:none;background:var(--paper);border:1.5px solid var(--wood);padding:8px 14px 8px 24px;border-radius:4px 10px 10px 4px;font-size:15px;position:relative;box-shadow:0 3px 0 var(--wood);transition:transform .2s}
+.tags a::before{content:"";position:absolute;left:9px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;border:1.5px solid var(--woodD)}
+.tags a:hover{transform:translateY(-3px) rotate(-1deg)}
+.tags b{font:400 14px Anton,sans-serif;color:var(--cherry);margin-right:6px}
+.window{position:relative;background:linear-gradient(160deg,rgba(255,255,255,.85),rgba(255,240,245,.55));border:10px solid var(--paper);outline:2px solid var(--wood);border-radius:20px 20px 8px 8px;padding:clamp(18px,3vw,34px) clamp(14px,2.5vw,28px) 0;box-shadow:0 30px 60px -30px rgba(61,36,27,.5),inset 0 0 60px rgba(255,255,255,.7);overflow:hidden}
+.window::before{content:"";position:absolute;top:-30%;left:-10%;width:30%;height:160%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:rotate(18deg);animation:glint 6s ease-in-out infinite;pointer-events:none;z-index:3}
+@keyframes glint{0%,60%{left:-40%}100%{left:130%}}
+.window .sign{text-align:center;font:900 clamp(20px,2.6vw,30px) "Noto Serif SC",serif;color:var(--cherry);letter-spacing:.2em}
+.window .sign small{display:block;font:400 13px system-ui,sans-serif;letter-spacing:.1em;color:var(--mut)}
+.window .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:6px;margin-top:14px;border-bottom:12px solid var(--wood);box-shadow:0 6px 0 var(--woodD)}
+.window .row3 svg{width:100%;height:auto;display:block}
+.window .row3 div:nth-child(2) svg{transform:scale(1.15);transform-origin:bottom center}
+.float{animation:bob 4s ease-in-out infinite}.float:nth-child(2){animation-delay:-1.3s}.float:nth-child(3){animation-delay:-2.6s}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.ribbon{background:var(--ink);color:var(--butter);overflow:hidden;white-space:nowrap;padding:12px 0;font:900 17px "Noto Serif SC",serif}
+.ribbon span{display:inline-block;animation:mq 40s linear infinite;padding-left:20px}
+.ribbon i{font-style:normal;color:var(--cherry);margin:0 18px}
 @keyframes mq{to{transform:translateX(-50%)}}
-@keyframes bob{50%{transform:translateY(-12px) rotate(-1.5deg)}}
-@keyframes hint{50%{transform:translateY(6px);opacity:.5}}
-@media(max-width:860px){.hero,.grid2,.grid3{grid-template-columns:minmax(0,1fr)}.cup{max-width:240px}.idx{grid-template-columns:repeat(2,minmax(0,1fr))}.top .brand{display:none}.panel{min-height:auto}.t-hero{min-height:92vh}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut)}.stack td:empty{display:none}.bar{grid-template-columns:5.5em minmax(0,1fr) 4em}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.panel .body>*{opacity:1;transform:none}.panel:not(.in) .bar i{transform:none}html{scroll-behavior:auto}}
+
+/* 01 display case */
+.case{background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.45));border:3px solid #fff;outline:2px solid var(--wood);border-radius:18px;padding:clamp(16px,3vw,32px) clamp(10px,2vw,24px) 8px;box-shadow:inset 0 0 50px rgba(255,255,255,.75),0 30px 40px -30px rgba(80,30,20,.45);position:relative}
+.case h3{text-align:center;margin-bottom:6px}
+.case>.note{text-align:center;margin:0 0 10px}
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:28px}
+.it{position:relative;margin:0;text-align:center;padding:10px 8px 0}
+.it::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:12px;background:var(--wood);box-shadow:0 5px 0 var(--woodD)}
+.it svg{width:min(150px,100%);height:auto;display:block;margin:0 auto;transition:transform .35s}
+.it:hover svg{transform:translateY(-6px) rotate(-2deg)}
+.it.dn svg{filter:saturate(.55) brightness(.97)}
+.tag{display:inline-grid;gap:0;margin-top:6px;margin-bottom:6px;background:var(--paper);border:1.5px solid #e3c6b4;border-radius:6px;padding:6px 12px;font-size:14px;box-shadow:0 3px 0 #e3c6b4;position:relative;transform:rotate(var(--r,-1.5deg));text-align:center}
+.tag::before{content:"";position:absolute;left:50%;top:-12px;height:12px;border-left:1.5px dashed var(--woodD)}
+.tag b{font:400 22px Anton,sans-serif;letter-spacing:.02em;line-height:1.2}
+.tag small{color:var(--mut);font-size:12px}
+.star-r{position:absolute;top:0;right:6%;background:var(--cherry);color:#fff;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;transform:rotate(8deg);box-shadow:0 3px 0 var(--cherryD);z-index:2}
+.under{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr) minmax(0,.9fr);gap:24px;margin-top:48px;align-items:start}
+.receipt{background:var(--paper);padding:22px 20px 26px;font:14px/1.7 ui-monospace,"SF Mono",Menlo,"PingFang SC",monospace;box-shadow:0 18px 30px -20px rgba(61,36,27,.5);position:relative;transform:rotate(-1deg)}
+.receipt::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:linear-gradient(-45deg,transparent 7px,var(--paper) 0) 0 0/14px 10px,linear-gradient(45deg,transparent 7px,var(--paper) 0) 0 0/14px 10px}
+.receipt h4{text-align:center;font-size:18px}.receipt h4 small{display:block;font:12px system-ui,sans-serif;color:var(--mut);margin-top:4px}
+.receipt dl{margin:12px 0 0;display:grid;grid-template-columns:1fr auto auto;gap:2px 10px;border-top:1.5px dashed var(--wood);padding-top:10px}
+.receipt dt{color:var(--mut)}.receipt dd{margin:0;text-align:right}.receipt dd b{font-weight:700}
+.receipt .sub{border-top:1.5px dashed var(--wood);margin-top:10px;padding-top:8px;font-weight:700}
+.receipt .thx{text-align:center;color:var(--mut);margin:14px 0 0;letter-spacing:.2em}
+.board{background:var(--board);color:#f6efe6;border:12px solid var(--wood);outline:2px solid var(--woodD);border-radius:6px;padding:18px 18px 14px;box-shadow:0 20px 30px -20px rgba(0,0,0,.5);--line:rgba(255,255,255,.14);--mut:#f6b9c9;--acc:#fff;--ink:#fff}
+.board h4{font-family:"Long Cang","Noto Serif SC",cursive;font-weight:400;font-size:26px}
+.board .fig{height:220px}.board svg{width:100%;height:100%;display:block;overflow:visible}
+.board svg text{fill:rgba(255,255,255,.65);font-size:11px;font-family:system-ui,sans-serif}
+.board .lg{font-size:13px;color:#d8cfc4;margin:8px 0 0}
+.hours{background:var(--paper);border-radius:12px;padding:18px;margin-top:28px;box-shadow:0 18px 30px -22px rgba(61,36,27,.5);position:relative;border:1.5px solid var(--wood)}
+.hours::before{content:"";position:absolute;left:50%;top:-26px;width:60px;height:26px;margin-left:-30px;border:1.5px solid var(--woodD);border-bottom:0;border-radius:30px 30px 0 0}
+.hb{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;align-items:end;gap:3px;height:120px;margin-top:12px}
+.hb i{display:block;background:#f2c7d3;border-radius:4px 4px 0 0;height:var(--h);min-height:2px}
+.hb i.pk{background:var(--cherry)}
+.hl{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;font-size:11px;color:var(--mut);text-align:center}
+.hours p{margin:10px 0 0;font-size:14px}
+
+/* 02 sticky notes on the glass */
+.glass{position:relative;background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.2));border:3px solid #fff;outline:2px solid var(--wood);border-radius:18px;padding:clamp(18px,3vw,36px);box-shadow:inset 0 0 70px rgba(255,255,255,.6)}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.5vw,32px)}
+.col h3{font:400 30px "Long Cang","Noto Serif SC",cursive;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.col h3 i{width:14px;height:14px;border-radius:50%;background:var(--c);display:inline-block}
+.nt{background:var(--c);padding:16px 16px 18px;margin-bottom:18px;box-shadow:0 14px 20px -14px rgba(61,36,27,.55);transform:rotate(var(--r));position:relative;transition:transform .3s}
+.nt:hover{transform:rotate(0) scale(1.02)}
+.nt::before{content:"";position:absolute;top:-9px;left:50%;width:70px;height:20px;margin-left:-35px;background:rgba(255,255,255,.6);transform:rotate(-3deg)}
+.nt b{display:block;font:400 23px/1.25 "Long Cang","Noto Serif SC",cursive;color:#2b1a14}
+.nt small{display:block;margin-top:6px;font-size:14px;color:#5a4038;line-height:1.55}
+.good{--c:#d6efc9}.risk{--c:#ffd0dc}.act{--c:#ffe9a8}
+
+/* 03 regulars */
+.guests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,3vw,32px)}
+.guest{background:var(--paper);border-radius:20px;display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;padding:22px;box-shadow:0 20px 30px -24px rgba(61,36,27,.55);border:1.5px solid var(--wood);position:relative;overflow:hidden}
+.guest::after{content:"会员卡";position:absolute;right:-30px;top:14px;transform:rotate(35deg);background:var(--cherry);color:#fff;font-size:11px;font-weight:700;padding:3px 34px}
+.gfig{background:var(--gc);border-radius:16px;display:grid;place-items:end center;padding-top:10px;align-self:start}
+.gfig svg{width:100%;height:auto;display:block}
+.guest h3{font-size:22px;margin:0 0 6px}
+.gsh{margin:0 0 10px;font-size:14px;color:var(--mut)}.gsh b{font:400 30px Anton,sans-serif;color:var(--ink);margin-right:2px}
+.gfacts{list-style:none;margin:0;padding:0;font-size:14px;display:grid;gap:4px}
+.gfacts li{display:grid;grid-template-columns:4.5em 1fr;gap:6px}.gfacts li span{color:var(--mut)}
+.mini{display:inline-flex;align-items:center;gap:4px;margin-right:8px}.mini svg{width:26px;height:24px}
+.stamps{display:flex;gap:5px;margin:12px 0 2px;flex-wrap:wrap}
+.stamps i{width:20px;height:20px;border-radius:50%;border:1.5px dashed var(--wood)}
+.stamps i.on{background:var(--cherry);border:1.5px solid var(--cherryD);box-shadow:inset 0 0 0 3px var(--paper)}
+.chip{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--pink);color:var(--cherryD);margin:4px 4px 0 0;font-weight:600}
+.play{margin:12px 0 0;padding:10px 12px;background:var(--cream);border-radius:10px;font-size:14px}
+
+/* 04 chalkboard menu */
+.ctl{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:22px}
+.ctl .f{color:#d8cfc4}
+.ctl .f select,.ctl .f input{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.35);color:#fff}
+.ctl .f select option{color:#222}
+.menu{background:var(--board);border:16px solid var(--wood);outline:3px solid var(--woodD);border-radius:6px;padding:clamp(20px,3.5vw,44px);box-shadow:0 30px 50px -30px rgba(0,0,0,.7);background-image:radial-gradient(rgba(255,255,255,.04) 1px,transparent 1px);background-size:6px 6px}
+.menu>h3{text-align:center;font:400 clamp(34px,4vw,48px) "Long Cang","Noto Serif SC",cursive;color:#fff;margin-bottom:4px}
+.menu>.sub{text-align:center;color:#d8cfc4;font-size:14px;margin:0 0 26px}
+.mi{padding:18px 0;border-top:1.5px dashed rgba(255,255,255,.22)}
+.mr{display:flex;align-items:baseline;gap:10px}
+.mr b{font:900 clamp(19px,2vw,24px) "Noto Serif SC",serif}
+.mr i{flex:1;border-bottom:2px dotted rgba(255,255,255,.4);transform:translateY(-5px)}
+.mr em{font:400 clamp(26px,3vw,34px) Anton,sans-serif;font-style:normal;color:#ffe9a8}
+.mb{height:8px;border-radius:99px;background:rgba(255,255,255,.1);margin:8px 0 10px;overflow:hidden}.mb i{display:block;height:100%;background:#ffb7cb;border-radius:99px}
+.mi p{margin:4px 0;color:#e8dfd4;font-size:15px}
+.mi p span{color:#bfb5a9;margin-right:6px}
+.mi a{color:#ffe9a8;text-decoration:underline;text-underline-offset:3px;margin-right:12px;display:inline-block;padding:2px 0}
+.chalk-note{font:400 22px "Long Cang","Noto Serif SC",cursive;color:#ffb7cb;text-align:center;margin:18px 0 0}
+.paper{background:var(--paper);color:var(--ink);border-radius:14px;padding:22px;box-shadow:0 20px 30px -24px rgba(0,0,0,.6);--mut:#86665a;--line:rgba(61,36,27,.14)}
+.paper h3{margin-bottom:12px}
+.wk{display:grid;grid-template-columns:4.5em repeat(7,minmax(0,1fr));gap:4px;align-items:center;font-size:12px;text-align:center}
+.wk .h{color:var(--mut)}.wk .h.l{text-align:left}
+.wk .c{aspect-ratio:1;display:grid;place-items:center}
+.wk .c i{width:calc(var(--v)*100%);aspect-ratio:1;border-radius:50%;background:var(--cherry);opacity:calc(.25 + var(--v)*.75);min-width:4px}
+.rules{list-style:none;margin:0;padding:0;counter-reset:r}
+.rules li{counter-increment:r;padding:10px 0 10px 40px;position:relative;border-top:1px solid var(--line);font-size:14px}
+.rules li::before{content:counter(r);position:absolute;left:0;top:10px;width:28px;height:28px;border-radius:50%;background:var(--butter);display:grid;place-items:center;font:400 15px Anton,sans-serif}
+.rules b{display:block;font-size:15px}
+.rules small{color:var(--mut)}
+.ledger{margin-top:24px;background:var(--paper) repeating-linear-gradient(transparent 0 35px,rgba(226,80,127,.12) 35px 36px);color:var(--ink);border-radius:6px;padding:22px 22px 18px 52px;position:relative;box-shadow:0 20px 30px -24px rgba(0,0,0,.6);--mut:#86665a}
+.ledger::before{content:"";position:absolute;left:34px;top:0;bottom:0;border-left:2px solid rgba(226,80,127,.4)}
+.ledger h3{margin-bottom:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.b-ok{background:#d6efc9;color:#1d5a37}.b-mid{background:#ffe9a8;color:#6b4d0a}.b-bad{background:#ffd0dc;color:#9b1c3c}
+.scroll{overflow-x:auto}
+
+/* 05 recipe card + film strip */
+.ctl2{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:26px;padding:16px;background:var(--paper);border-radius:14px;border:1.5px solid var(--wood);align-items:end}
+.recipe{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--paper);border-radius:16px;box-shadow:0 24px 40px -28px rgba(61,36,27,.6);overflow:hidden;border:1.5px solid var(--wood)}
+.recipe>div{padding:clamp(18px,3vw,32px)}
+.recipe>div+div{border-left:2px dashed var(--wood);background:repeating-linear-gradient(transparent 0 31px,rgba(61,36,27,.07) 31px 32px)}
+.rk{font:400 14px Anton,sans-serif;letter-spacing:.12em;color:var(--cherry);margin:0 0 4px}
+.recipe ol{margin:8px 0 18px;padding-left:22px}.recipe ol li{margin:4px 0}
+.steps2{list-style:none;margin:8px 0 0;padding:0}
+.steps2 li{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:10px 0;border-top:1px dashed var(--line)}
+.steps2 li span{font:400 14px Anton,sans-serif;background:var(--butter);border-radius:6px;padding:4px 6px;text-align:center;align-self:start}
+.out{white-space:pre-wrap;font-size:15px;line-height:1.9;margin:8px 0 14px}
+.film{margin-top:28px;background:#2a1a14;border-radius:10px;padding:30px 14px;position:relative;color:#fff}
+.film::before,.film::after{content:"";position:absolute;left:0;right:0;height:14px;background:repeating-linear-gradient(90deg,transparent 0 10px,#fbf1e8 10px 22px,transparent 22px 32px);opacity:.85}
+.film::before{top:8px}.film::after{bottom:8px}
+.film h3{color:#fff;margin:6px 6px 14px}
+.strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 10px}
+.fr{flex:0 0 min(240px,72vw);scroll-snap-align:start;background:var(--paper);color:var(--ink);border-radius:6px;padding:10px;display:flex;flex-direction:column}
+.fr .pic{background:var(--cream);border-radius:4px;aspect-ratio:9/12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;text-align:center;font-size:14px;position:relative;border:1.5px dashed var(--wood)}
+.fr .pic svg{width:56%;height:auto}
+.fr .no{position:absolute;top:6px;left:8px;font:400 18px Anton,sans-serif;color:var(--cherry)}
+.fr .cap{position:absolute;bottom:8px;left:8px;right:8px;background:rgba(61,36,27,.85);color:#fff;font-size:12px;padding:4px 6px;border-radius:4px}
+.fr dl{margin:8px 0 0;display:grid;grid-template-columns:3em 1fr;gap:2px 6px;font-size:13px}.fr dt{color:var(--mut)}.fr dd{margin:0}
+
+/* 06 open for 7 days */
+.door{background:var(--paper);border:2px solid var(--wood);border-radius:120px 120px 16px 16px;max-width:520px;margin:0 auto;padding:60px 28px 34px;text-align:center;position:relative;box-shadow:0 30px 50px -30px rgba(61,36,27,.6)}
+.door .hang{display:inline-block;background:var(--ink);color:var(--butter);font:900 22px "Noto Serif SC",serif;padding:10px 26px;border-radius:8px;position:relative;margin-bottom:18px;transform:rotate(-3deg)}
+.door .hang::before{content:"";position:absolute;left:20%;right:20%;top:-22px;height:22px;border:2px solid var(--ink);border-bottom:0;border-radius:30px 30px 0 0}
+.door p{color:var(--mut);margin:0 0 22px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-bottom:28px}
+.day{background:var(--paper);border-radius:8px;padding:12px 8px 14px;text-align:center;box-shadow:0 10px 18px -14px rgba(61,36,27,.6);position:relative;border-top:6px solid var(--cherry)}
+.day small{display:block;color:var(--mut);font-size:12px}
+.day b{display:block;font:400 22px Anton,sans-serif;margin-top:4px}
+.day span{font-size:12px;color:var(--mut)}
+.duels{display:grid;gap:18px}
+.duel h4{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.duel h4 small{font:600 13px system-ui,sans-serif;color:var(--mut)}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ent{border-radius:12px;padding:14px;background:var(--cream);position:relative;font-size:13px;display:grid;gap:2px}
+.ent b{font:900 17px "Noto Serif SC",serif}
+.ent .roi{font:400 30px Anton,sans-serif;line-height:1.1}
+.ent.win{background:#e6f5dc;outline:2px solid var(--mint)}
+.ent.win::after{content:"胜出";position:absolute;top:-10px;right:10px;background:var(--mint);color:#fff;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px}
+.ent em{font-style:normal;color:var(--mut)}
+.review{margin-top:28px}
+.review .nt{transform:rotate(-.6deg);max-width:760px}
+.review ul{margin:8px 0 0;padding:0;list-style:none}
+.review li{padding:8px 0;border-top:1px dashed rgba(61,36,27,.2)}
+.review li b{display:block;font:400 22px/1.3 "Long Cang","Noto Serif SC",cursive}
+.review li small{color:#5a4038}
+
+/* import (back room) */
+details{background:var(--paper);border:1.5px solid var(--wood);border-radius:14px;padding:4px 20px}
+summary{cursor:pointer;font:900 19px "Noto Serif SC",serif;padding:14px 0;min-height:44px}
+textarea{width:100%;min-height:120px;border-radius:10px;border:1.5px solid var(--wood);background:var(--cream);padding:10px;font:13px ui-monospace,Menlo,monospace;margin:8px 0}
+input[type=file]{max-width:100%;font-size:14px}
+
+@media (max-width:860px){
+ .hero-in,.grid2,.under,.notes,.guests,.recipe{grid-template-columns:minmax(0,1fr)}
+ .recipe>div+div{border-left:0;border-top:2px dashed var(--wood)}
+ .shelf{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .window{max-width:440px}
+ .days{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .ledger{padding-left:22px}.ledger::before{display:none}
+ table.stack thead{display:none}
+ table.stack tr{display:block;border-bottom:1.5px solid var(--line);padding:8px 0}
+ table.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}
+ table.stack td::before{content:attr(data-l);color:var(--mut);font-size:13px;text-align:left}
+ .top .brand{display:none}
+}
+@media (max-width:520px){
+ .guest{grid-template-columns:minmax(0,1fr)}.gfig{max-width:120px}
+ .pair{grid-template-columns:minmax(0,1fr)}
+ .tag b{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.pop{opacity:1;transform:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <div id="prog"></div>
-<nav class="top" aria-label="章节"><a href="#hero" class="brand" id="brand">云朵甜品屋 · AI 运营</a><div class="steps" id="steps"></div><span class="rd" id="rd">ROUND 1</span></nav>
-<header class="panel t-hero" id="hero">
-  <span class="bign" data-par>W1</span>
-  <div class="wrap hero">
+<nav class="top" aria-label="步骤"><a href="#hero" class="brand" id="brand">云朵甜品屋 · AI 店长</a><div class="steps" id="steps"></div><span class="rd" id="rd">第 1 周</span></nav>
+<header class="scene hero" id="hero">
+  <div class="awn" aria-hidden="true"></div>
+  <div class="wrap hero-in">
     <div>
       <p class="kick" id="shopTag">云朵甜品屋 · 虚构的模拟数据</p>
-      <h1>一周一轮，AI 帮甜品店把生意做大。</h1>
-      <p class="lead">AI 读店铺数据，找出问题，画出客户画像，按画像做投流计划，写好脚本和分镜，再把模拟投放的结果写回数据，进入下一轮。</p>
-      <nav class="idx" id="idx" aria-label="六个步骤"></nav>
+      <h1>每周一，AI 店长帮你<em>重新摆一次橱窗</em>。</h1>
+      <p class="lead">它先看橱窗里每样甜品卖得怎样，在玻璃上贴便签，认出常来的熟客，排一张推广菜单，写好拍摄配方，再开门模拟营业 7 天，把结果摆回橱窗，进入下一周。</p>
+      <nav class="tags" id="idx" aria-label="六个步骤"></nav>
     </div>
-    <svg class="cup" viewBox="0 0 300 300" aria-label="草莓云朵杯插画"><ellipse cx="150" cy="276" rx="90" ry="10" fill="#000" opacity=".35"/><path d="M88 120h124l-14 146a10 10 0 0 1-10 9h-76a10 10 0 0 1-10-9z" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.35)" stroke-width="2"/><path d="M92 160h116l-3 34H95z" fill="#ff8fb3"/><path d="M95 194h110l-4 40H99z" fill="#f3c98b"/><path d="M99 234h102l-3 30H102z" fill="#ff8fb3" opacity=".75"/><path d="M92 120c4-34 30-44 58-44s54 10 58 44z" fill="#fff4f0"/><circle cx="118" cy="98" r="16" fill="#fff4f0"/><circle cx="182" cy="98" r="16" fill="#fff4f0"/><g transform="translate(150 62)"><path d="M0 34c-22-6-30-24-26-38 3-10 14-14 26-10 12-4 23 0 26 10 4 14-4 32-26 38z" fill="#ff3d6e"/><path d="M-14-12c6 2 10 2 14-4 4 6 8 6 14 4-2-6-8-10-14-10s-12 4-14 10z" fill="#6fbf73"/><ellipse cx="-10" cy="4" rx="1.6" ry="2.6" fill="#ffe9a8"/><ellipse cx="6" cy="2" rx="1.6" ry="2.6" fill="#ffe9a8"/><ellipse cx="-2" cy="14" rx="1.6" ry="2.6" fill="#ffe9a8"/><ellipse cx="12" cy="16" rx="1.6" ry="2.6" fill="#ffe9a8"/><ellipse cx="-14" cy="18" rx="1.6" ry="2.6" fill="#ffe9a8"/></g><path d="M104 132c0 30 4 70 6 120" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".35" fill="none"/></svg>
+    <div class="window" aria-label="云朵甜品屋橱窗插画"><div class="sign">云朵甜品屋<small id="winSub">本周橱窗</small></div><div class="row3" id="heroCakes"></div></div>
   </div>
-  <span class="hint">往下滚 ↓</span>
 </header>
-<div class="mq" aria-hidden="true"><span id="mq"></span></div>
-<section class="panel t-dark" id="data"><span class="bign" data-par>01</span><div class="wrap" id="banner"></div><div class="wrap body"></div><a class="next" href="#diagnosis">下一步 · AI 诊断<span>↓</span></a></section>
-<section class="panel t-pink" id="diagnosis"><span class="bign" data-par>02</span><div class="wrap body"></div><a class="next" href="#persona">下一步 · 客户画像<span>↓</span></a></section>
-<section class="panel t-wine" id="persona"><span class="bign" data-par>03</span><div class="wrap body"></div><a class="next" href="#ads">下一步 · 投流计划<span>↓</span></a></section>
-<section class="panel t-dark" id="ads"><span class="bign" data-par>04</span><div class="wrap body"></div><a class="next" href="#content">下一步 · 脚本分镜<span>↓</span></a></section>
-<section class="panel t-pink" id="content"><span class="bign" data-par>05</span><div class="wrap body"></div><a class="next" href="#launch">下一步 · 模拟投放<span>↓</span></a></section>
-<section class="panel t-wine" id="launch"><span class="bign" data-par>06</span><div class="wrap body"></div><a class="next" href="#hero">回到开头<span>↑</span></a></section>
-<section class="panel t-dark" id="import" style="min-height:auto"><div class="wrap">
+<div class="ribbon" aria-hidden="true"><span id="mq"></span></div>
+<section class="scene s-cream" id="data"><span class="bign" data-par>01</span><div class="wrap" id="banner"></div><div class="wrap body"></div><div class="wrap"><a class="next" href="#diagnosis">下一步 · 玻璃上的便签<span>↓</span></a></div></section>
+<section class="scene s-pink" id="diagnosis"><span class="bign" data-par>02</span><div class="wrap body"></div><div class="wrap"><a class="next" href="#persona">下一步 · 认识熟客<span>↓</span></a></div></section>
+<section class="scene s-cream" id="persona"><span class="bign" data-par>03</span><div class="wrap body"></div><div class="wrap"><a class="next" href="#ads">下一步 · 推广菜单<span>↓</span></a></div></section>
+<section class="scene s-board" id="ads"><span class="bign" data-par>04</span><div class="wrap body"></div><div class="wrap"><a class="next" href="#content">下一步 · 拍摄配方<span>↓</span></a></div></section>
+<section class="scene s-wood" id="content"><span class="bign" data-par>05</span><div class="wrap body"></div><div class="wrap"><a class="next" href="#launch">下一步 · 开门营业<span>↓</span></a></div></section>
+<section class="scene s-pink" id="launch"><span class="bign" data-par>06</span><div class="wrap body"></div><div class="wrap"><a class="next" href="#hero">回到门口<span>↑</span></a></div></section>
+<section class="scene s-cream" id="import" style="padding-top:48px"><div class="wrap">
   <details>
-    <summary>换成你自己的店铺数据（CSV）</summary>
+    <summary>后厨：换成你自己的店铺数据（CSV）</summary>
     <p class="note">数据只在你这个浏览器里处理，不上传、不连接任何店铺或广告账户。准备两张表：订单表和投放表，第一行是英文列名，日期用 YYYY-MM-DD。</p>
     <div class="grid2">
       <div>
-        <h3>订单表 orders.csv</h3>
+        <h4>订单表 orders.csv</h4>
         <p class="note">date 日期, hour 下单小时 0–23, channel 渠道, product 商品, qty 件数, amount 实付金额, customer_id 顾客ID, gender 性别 F/M, age_band 年龄段 18-24/25-34/35-44/45+, area 区域, is_new 新客 1/0, refund 退款 1/0</p>
         <input type="file" accept=".csv,text/csv" id="fOrders" aria-label="上传订单表">
         <textarea id="tOrders" placeholder="或把 CSV 内容粘贴在这里"></textarea>
         <div class="row"><button class="btn ghost" data-tpl="orders">复制订单表模板</button><button class="btn ghost" data-dl="orders" hidden>下载模板</button></div>
       </div>
       <div>
-        <h3>投放表 ads.csv</h3>
+        <h4>投放表 ads.csv</h4>
         <p class="note">date 日期, platform 平台, campaign 计划名, creative 素材名, spend 花费, impressions 曝光, clicks 点击, orders 成交单数, revenue 成交金额</p>
         <input type="file" accept=".csv,text/csv" id="fAds" aria-label="上传投放表">
         <textarea id="tAds" placeholder="或把 CSV 内容粘贴在这里"></textarea>
         <div class="row"><button class="btn ghost" data-tpl="ads">复制投放表模板</button><button class="btn ghost" data-dl="ads" hidden>下载模板</button></div>
       </div>
     </div>
-    <div class="row" style="margin-top:16px"><button class="btn" id="doImport">用这些数据重新分析</button><button class="btn ghost" id="doReset">恢复示例数据</button><span id="impMsg" class="note"></span></div>
+    <div class="row" style="margin:16px 0"><button class="btn" id="doImport">用这些数据重新摆橱窗</button><button class="btn ghost" id="doReset">恢复示例数据</button><span id="impMsg" class="note"></span></div>
   </details>
-  <p class="note" style="margin-top:24px">演示说明：所有数字来自虚构的模拟数据或你导入的表格；投流计划只是建议，页面不连接任何店铺后台或广告账户，也不会花钱。诊断和脚本默认由页面内的规则生成，点「让 Claude 写」时才会调用 Claude。</p>
+  <p class="note" style="margin-top:24px">演示说明：所有数字来自虚构的模拟数据或你导入的表格；推广菜单只是建议，页面不连接任何店铺后台或广告账户，也不会花钱。便签和脚本默认由页面内的规则生成，点「让 Claude 写」时才会调用 Claude。</p>
 </div></section>
 
 <script>
@@ -374,138 +548,187 @@ function simulate(m,plan,seed=0){
   return{ads,orders,byP,tot:adStats(ads),newCust:nc};
 }
 
-/* ================= Views ================= */
+/* ================= Views: the shop window =================
+   Every view reads M (analyze), PS (personas) and PLAN (buildPlan).
+   The data layer and rules above are unchanged from the scroll-story version. */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const STEPS=[['data','店铺数据'],['diagnosis','AI 诊断'],['persona','客户画像'],['ads','投流计划'],['content','脚本分镜'],['launch','模拟投放']];
-const chg=(a,b,inv)=>{if(!b)return'';const x=a/b-1,good=inv?x<0:x>0;return`<span class="${good?'up':'dn'}">${x>=0?'+':''}${P(x)}</span>`};
+const STEPS=[['data','橱窗','店铺数据'],['diagnosis','便签','AI 诊断'],['persona','熟客','客户画像'],['ads','推广菜单','投流计划'],['content','拍摄配方','脚本分镜'],['launch','开门营业','模拟投放']];
+const chg=(a,b,inv)=>{if(!b)return'';const x=a/b-1,good=inv?x<0:x>0;return`<span class="${good?'up':'dn'}">${x>=0?'+':'−'}${P(Math.abs(x))}</span>`};
 let M,PS,PLAN,sample=null,downloads=null;
-
 function recompute(){M=analyze(DATA);PS=personas(M);PLAN=buildPlan(M,PS)}
+const starProd=()=>M.products.filter(p=>p.prev>0).sort((a,b)=>b.g-a.g)[0];
+const WD=['日','一','二','三','四','五','六'];
 
+/* ---- hand-drawn cakes (SVG) ---- */
+const SH='<ellipse cx="60" cy="106" rx="38" ry="4" fill="#9b6c52" opacity=".3"/>';
+function cup(layers,top,extra=''){
+  const y0=40,y1=104,hw=y=>30-(y-y0)*8/(y1-y0);let y=y1,s='';
+  for(const[c,f]of layers){const ya=y-(y1-y0)*f;s+=`<path d="M${(60-hw(ya)).toFixed(1)} ${ya.toFixed(1)}H${(60+hw(ya)).toFixed(1)}L${(60+hw(y)).toFixed(1)} ${y.toFixed(1)}H${(60-hw(y)).toFixed(1)}z" fill="${c}"/>`;y=ya}
+  return`<svg viewBox="0 0 120 110" aria-hidden="true">${SH}${s}${extra}${top}<path d="M30 40L38 104h44L90 40" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M37 52l5 42" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/></svg>`;
+}
+const dome=c=>`<path d="M29 41c1-15 15-21 31-21s30 6 31 21z" fill="${c}"/><circle cx="44" cy="26" r="9" fill="${c}"/><circle cx="76" cy="26" r="9" fill="${c}"/>`;
+const strawberry=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 14c-10-3-14-11-12-17 1-5 6-6 12-4 6-2 11-1 12 4 2 6-2 14-12 17z" fill="#e8365f"/><path d="M-7-6c3 1 5 1 7-3 2 4 4 4 7 3-1-4-4-6-7-6s-6 2-7 6z" fill="#5fae5f"/><circle cx="-4" cy="2" r="1" fill="#ffe9a8"/><circle cx="3" cy="1" r="1" fill="#ffe9a8"/><circle cx="0" cy="7" r="1" fill="#ffe9a8"/><circle cx="5" cy="8" r="1" fill="#ffe9a8"/></g>`;
+const CAKES={
+  '芋泥波波杯':()=>cup([['#3b2430',.2],['#c9a6e6',.42],['#efe3f7',.38]],dome('#f4ecfa')+'<circle cx="60" cy="16" r="5" fill="#c9a6e6"/>','<circle cx="48" cy="97" r="3.5" fill="#21121a"/><circle cx="58" cy="99" r="3.5" fill="#21121a"/><circle cx="68" cy="96" r="3.5" fill="#21121a"/><circle cx="54" cy="91" r="3.5" fill="#21121a"/><circle cx="73" cy="100" r="3" fill="#21121a"/>'),
+  '草莓云朵杯':()=>cup([['#ff8fb3',.28],['#fff4f0',.24],['#ff8fb3',.2],['#fff4f0',.28]],dome('#fff6f2')+strawberry(60,10,1.05)),
+  '杨枝甘露':()=>cup([['#ffcf5a',.58],['#fff1d2',.42]],'<path d="M30 41c4-8 56-8 60 0z" fill="#fff1d2"/><rect x="40" y="30" width="11" height="11" rx="2" fill="#ffad33"/><rect x="55" y="26" width="11" height="11" rx="2" fill="#ffb84d" transform="rotate(12 60 31)"/><rect x="70" y="31" width="10" height="10" rx="2" fill="#ffad33"/><circle cx="52" cy="28" r="2.5" fill="#ff7f9a"/><circle cx="68" cy="25" r="2.5" fill="#ff7f9a"/>','<circle cx="50" cy="80" r="2" fill="#ff7f9a"/><circle cx="66" cy="88" r="2" fill="#ff7f9a"/><circle cx="58" cy="70" r="2" fill="#ff7f9a"/>'),
+  '抹茶千层':()=>`<svg viewBox="0 0 120 110" aria-hidden="true">${SH}<path d="M98 50l8-14v52l-8 14z" fill="#86b06a"/>${[0,1,2,3,4,5,6,7].map(i=>`<rect x="20" y="${50+i*6.5}" width="78" height="6.5" fill="${i%2?'#f6efd8':'#a9cf8c'}"/>`).join('')}<path d="M20 50l22-14h64l-8 14z" fill="#6f9c55"/><path d="M28 47l16-9h52" stroke="#9fc77f" stroke-width="2" fill="none" opacity=".7"/><circle cx="72" cy="42" r="6" fill="#fff6f2"/><circle cx="72" cy="38" r="3" fill="#6f9c55"/></svg>`,
+  '巴斯克芝士蛋糕':()=>`<svg viewBox="0 0 120 110" aria-hidden="true">${SH}<path d="M16 54v36c0 8 20 14 44 14s44-6 44-14V54z" fill="#f2cf8e"/><path d="M16 66c10 6 20 2 28 8s24 2 32 6 20 0 28-6v-6c-10 6-22 6-30 2s-20 2-30-4-20 4-28-2z" fill="#c9884a" opacity=".55"/><ellipse cx="60" cy="54" rx="44" ry="14" fill="#5a2e14"/><ellipse cx="54" cy="52" rx="26" ry="7" fill="#7d4320"/><path d="M60 54L104 54v36c0 8-20 14-44 14z" fill="#fff0c9" opacity=".0"/><path d="M84 57l20-3v30c-6 4-12 6-20 7z" fill="#fff3cf"/><path d="M84 57l20-3" stroke="#5a2e14" stroke-width="3"/></svg>`,
+  '纸杯蛋糕礼盒':()=>`<svg viewBox="0 0 120 110" aria-hidden="true">${SH}<rect x="12" y="66" width="96" height="38" rx="6" fill="#ffd0dc"/><rect x="12" y="66" width="96" height="10" fill="#ff8fb3"/><rect x="56" y="66" width="8" height="38" fill="#e2507f"/>${[[30,'#fff6f2','#ff8fb3'],[60,'#ffe9a8','#9bd3ff'],[90,'#d6efc9','#e2507f']].map(([x,f,t])=>`<path d="M${x-13} 60l3 12h20l3-12z" fill="#f2b8c6"/><circle cx="${x-7}" cy="52" r="8" fill="${f}"/><circle cx="${x+7}" cy="52" r="8" fill="${f}"/><circle cx="${x}" cy="44" r="9" fill="${f}"/><circle cx="${x}" cy="35" r="3.5" fill="${t}"/>`).join('')}</svg>`
+};
+function hue(s){let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))%360;return h}
+function cakeSVG(name){if(CAKES[name])return CAKES[name]();const h=hue(name);
+  return`<svg viewBox="0 0 120 110" aria-hidden="true">${SH}<rect x="18" y="50" width="84" height="52" rx="10" fill="hsl(${h} 70% 82%)"/><rect x="18" y="68" width="84" height="8" fill="hsl(${h} 60% 60%)"/><path d="M18 58c8 10 14 0 21 8s14 0 21 8 14 0 21 8 14-2 21-6V50H18z" fill="#fff" opacity=".9"/>${strawberry(60,30,1)}</svg>`}
+function personSVG(i){
+  const sk=['#ffd9c4','#f6cdb0','#ffe0cc','#e9bf9f'][i%4],hair=['#3a2a2a','#5a3a2a','#2a1a1a','#6b4a3a'][i%4],top=['#9bd3ff','#ff8fb3','#ffd36b','#a9cf8c'][i%4];
+  return`<svg viewBox="0 0 120 130" aria-hidden="true"><path d="M22 130c0-30 16-46 38-46s38 16 38 46z" fill="${top}"/><rect x="52" y="74" width="16" height="14" fill="${sk}"/><circle cx="60" cy="52" r="26" fill="${sk}"/><path d="M34 50c0-24 52-28 52 0-6-12-40-14-52 0z" fill="${hair}"/>${i%2?`<path d="M34 50c-6 18-2 34 6 40l2-36z" fill="${hair}"/><path d="M86 50c6 18 2 34-6 40l-2-36z" fill="${hair}"/>`:''}<circle cx="50" cy="54" r="2.8" fill="#2a1a1a"/><circle cx="70" cy="54" r="2.8" fill="#2a1a1a"/><path d="M53 64q7 6 14 0" stroke="#2a1a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="45" cy="62" r="4" fill="#ff8fb3" opacity=".4"/><circle cx="75" cy="62" r="4" fill="#ff8fb3" opacity=".4"/></svg>`;
+}
+const GC=['#dceffd','#ffe3ea','#fff1c9','#e3f2d6'];
+
+/* ---- 01 橱窗: store data ---- */
 function vData(){
-  const c=M.cur,p=M.prev;
-  const g=pct(c.rev,p.rev)-1;
-  return`${head(1,`两周卖了 ${Y(c.rev)}，${g>=0?'比前两周多':'比前两周少'} ${P(Math.abs(g))}。`,`${esc(M.start)} 至 ${esc(M.end)}，近 14 天对比前 14 天。${ST.round>1?`已包含前 ${ST.round-1} 轮模拟投放写回的数据。`:''}`)}
-  <div class="kpis">${[['营业额',Y(c.rev),chg(c.rev,p.rev)],['订单',c.n,chg(c.n,p.n)],['客单价',Y(c.aov),chg(c.aov,p.aov)],['复购率',P(c.repeat),chg(c.repeat,p.repeat)],['退款率',P(c.refund),chg(c.refund,p.refund,1)],['投流花费',Y(c.spend),chg(c.spend,p.spend,1)],['投流 ROI',R(c.roas),chg(c.roas,p.roas)]].map(k=>`<div class="kpi"><span>${k[0]}</span><b>${k[1]}</b><span>${k[2]||'&nbsp;'}</span></div>`).join('')}</div>
-  <div class="card"><h3>每日营业额与投流花费</h3><p class="note"><span style="color:var(--acc)">━ 营业额</span>　<span>▮ 投流花费</span></p><div class="fig"><svg id="dailyChart" aria-label="每日营业额折线和投流花费柱"></svg></div></div>
-  <div class="grid2" style="margin-top:24px">
-    <div class="card"><h3>商品表现（近 14 天）</h3><table class="stack"><thead><tr><th>商品</th><th class="n">营业额</th><th class="n">件数</th><th class="n">环比</th></tr></thead><tbody>${M.products.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${Y(x.rev)}</td><td class="n">${x.units}</td><td class="n">${x.prev?chg(x.rev,x.prev):'新'}</td></tr>`).join('')}</tbody></table></div>
-    <div class="card"><h3>下单时段</h3>${(()=>{const mx=Math.max(...M.hours,1);return M.hours.map((n,h)=>n?`<div class="bar"><span>${h}:00</span><i style="width:${n/mx*100}%"></i><em>${n} 单</em></div>`:'').join('')})()}</div>
-  </div>
-  <div class="card" style="margin-top:24px"><h3>渠道</h3><table class="stack"><thead><tr><th>渠道</th><th class="n">近 14 天订单</th><th class="n">营业额</th><th class="n">退款率</th></tr></thead><tbody>${M.channels.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${x.n}</td><td class="n">${Y(x.rev)}</td><td class="n">${x.refund>0.04?`<span class="dn">${P(x.refund)}</span>`:P(x.refund)}</td></tr>`).join('')}</tbody></table></div>`;
+  const c=M.cur,p=M.prev,g=pct(c.rev,p.rev)-1,star=starProd();
+  const shelf=M.products.map((x,i)=>{const cls=x.prev?(x.g>0.05?'up':x.g<-0.05?'dn':''):'';
+    return`<figure class="it ${cls}">${star&&x.name===star.name&&star.g>0?'<span class="star-r">涨最快</span>':''}${cakeSVG(x.name)}<figcaption class="tag" style="--r:${(i%3-1)*1.6}deg"><span>${esc(x.name)}</span><b>${Y(x.rev)}</b><small>${x.units} 件 · ${x.prev?chg(x.rev,x.prev):'新品'}</small></figcaption></figure>`}).join('');
+  const kp=[['营业额',Y(c.rev),chg(c.rev,p.rev)],['订单',c.n+' 单',chg(c.n,p.n)],['客单价',Y(c.aov),chg(c.aov,p.aov)],['复购率',P(c.repeat),chg(c.repeat,p.repeat)],['退款率',P(c.refund),chg(c.refund,p.refund,1)],['投流花费',Y(c.spend),chg(c.spend,p.spend,1)],['投流 ROI',R(c.roas),chg(c.roas,p.roas)]];
+  const nz=M.hours.map((n,h)=>n?h:-1).filter(h=>h>=0),h0=Math.min(...nz,9),h1=Math.max(...nz,21),mx=Math.max(...M.hours,1);
+  const pk=M.hours.map((n,h)=>({h,n})).sort((a,b)=>b.n-a.n).slice(0,3).map(x=>x.h);
+  const hs=[];for(let h=h0;h<=h1;h++)hs.push(h);
+  return`${head(1,`两周卖了 ${Y(c.rev)}，${g>=0?'比前两周多':'比前两周少'} ${P(Math.abs(g))}。`,`${esc(M.start)} 至 ${esc(M.end)}，近 14 天对比前 14 天。每样甜品挂着它的营业额牌子，${star&&star.g>0?esc(star.name)+' 涨得最快':'涨跌一眼看到'}。${ST.round>1?`已包含前 ${ST.round-1} 周模拟营业写回的数据。`:''}`)}
+  <div class="case pop"><h3>本周橱窗</h3><p class="note">按营业额从高到低摆，牌子上是近 14 天的营业额、件数和环比</p><div class="shelf">${shelf}</div><div style="height:22px"></div></div>
+  <div class="under">
+   <div class="receipt pop"><h4>${esc(ST.shop)}<small>近 14 天小票 · 对比前 14 天</small></h4><dl>${kp.map(k=>`<dt>${k[0]}</dt><dd><b>${k[1]}</b></dd><dd>${k[2]||''}</dd>`).join('')}</dl>
+    <div class="sub">按渠道</div><dl style="border:0;margin:0;padding:0">${M.channels.map(x=>`<dt>${esc(x.name)}</dt><dd>${Y(x.rev)}</dd><dd>${x.refund>0.04?`<span class="dn">退 ${P(x.refund)}</span>`:`${x.n} 单`}</dd>`).join('')}</dl><p class="thx">*** 谢谢惠顾 ***</p></div>
+   <div class="board pop"><h4>每天卖了多少 · 粉笔记</h4><div class="fig"><svg id="dailyChart" aria-label="每日营业额折线和投流花费柱"></svg></div><p class="lg">白线：营业额　粉柱：投流花费</p></div>
+   <div class="hours pop"><h4>几点最忙</h4><div class="hb">${hs.map(h=>`<i class="${pk.includes(h)?'pk':''}" style="--h:${M.hours[h]/mx*100}%" title="${h}:00 ${M.hours[h]} 单"></i>`).join('')}</div><div class="hl">${hs.map(h=>`<span>${h%3===0?h:''}</span>`).join('')}</div><p>最忙在 <b>${pk.sort((a,b)=>a-b).map(h=>h+' 点').join('、')}</b>，${M.weekendLift>0?`周末日均比工作日高 ${P(M.weekendLift)}`:'工作日和周末差不多'}。</p></div>
+  </div>`;
 }
 function drawDaily(){
   const s=document.getElementById('dailyChart');if(!s)return;
-  const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const pl=48,pr=12,pt=12,pb=28,d=M.daily,mx=Math.max(...d.map(x=>x.rev),1)*1.1,ms=Math.max(...d.map(x=>x.spend),1)*3;
+  const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const pl=40,pr=8,pt=10,pb=24,d=M.daily,mx=Math.max(...d.map(x=>x.rev),1)*1.1,ms=Math.max(...d.map(x=>x.spend),1)*3;
     const X=i=>pl+(W-pl-pr)*(i+0.5)/d.length,Yr=v=>pt+(H-pt-pb)*(1-v/mx),bw=Math.max(2,(W-pl-pr)/d.length*0.5);
-    let h='';for(let t=0;t<=3;t++){const v=mx*t/3;h+=`<line x1="${pl}" x2="${W-pr}" y1="${Yr(v)}" y2="${Yr(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Yr(v)+4}" text-anchor="end">${W<520?Math.round(v/1000)+'k':Math.round(v)}</text>`}
-    d.forEach((x,i)=>{const bh=(H-pt-pb)*x.spend/ms;h+=`<rect x="${X(i)-bw/2}" y="${H-pb-bh}" width="${bw}" height="${bh}" fill="var(--mut)" opacity=".45"><title>${x.d} 花费 ${Y(x.spend)}</title></rect>`;
-      if(i%(W<520?7:4)===0)h+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${x.d.slice(5)}</text>`});
-    h+=`<polyline fill="none" stroke="var(--acc)" stroke-width="3" points="${d.map((x,i)=>X(i)+','+Yr(x.rev)).join(' ')}"/>`;
-    if(ST.round>1){const k=d.length-7*(ST.round-1);if(k>0)h+=`<line x1="${X(k)-((W-pl-pr)/d.length)/2}" x2="${X(k)-((W-pl-pr)/d.length)/2}" y1="${pt}" y2="${H-pb}" stroke="var(--ink)" stroke-dasharray="4 4" opacity=".6"/><text x="${X(k)}" y="${pt+12}">模拟投放起</text>`}
+    let h='';for(let t=0;t<=3;t++){const v=mx*t/3;h+=`<line x1="${pl}" x2="${W-pr}" y1="${Yr(v)}" y2="${Yr(v)}" stroke="var(--line)" stroke-dasharray="3 5"/><text x="${pl-6}" y="${Yr(v)+4}" text-anchor="end">${Math.round(v/100)/10}k</text>`}
+    d.forEach((x,i)=>{const bh=(H-pt-pb)*x.spend/ms;h+=`<rect x="${X(i)-bw/2}" y="${H-pb-bh}" width="${bw}" height="${bh}" rx="2" fill="#f6b9c9" opacity=".7"><title>${x.d} 花费 ${Y(x.spend)}</title></rect>`;
+      if(i%7===0)h+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${x.d.slice(5)}</text>`});
+    h+=`<polyline fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${d.map((x,i)=>X(i).toFixed(1)+','+Yr(x.rev).toFixed(1)).join(' ')}"/>`;
+    if(ST.round>1){const k=d.length-7*(ST.round-1);if(k>0){const xx=X(k)-((W-pl-pr)/d.length)/2;h+=`<line x1="${xx}" x2="${xx}" y1="${pt}" y2="${H-pb}" stroke="#ffe9a8" stroke-dasharray="4 4"/><text x="${xx+4}" y="${pt+10}" style="fill:#ffe9a8">模拟营业起</text>`}}
     s.innerHTML=h};
   if(window._ro)window._ro.disconnect();window._ro=new ResizeObserver(draw);window._ro.observe(s);draw();
 }
 
-function listHTML(cls,title,items){return`<div class="card ${cls}"><h3>${title}</h3><ul class="list">${items.length?items.map(x=>`<li><b>${esc(x.t)}</b><small>${esc(x.d)}</small></li>`).join(''):'<li><small>暂无</small></li>'}</ul></div>`}
+/* ---- 02 便签: diagnosis ---- */
+function notesCol(cls,title,items,seed){return`<div class="col ${cls}"><h3><i></i>${title}</h3>${items.length?items.map((x,i)=>`<div class="nt" style="--r:${((i+seed)%3-1)*1.4}deg"><b>${esc(x.t)}</b><small>${esc(x.d)}</small></div>`).join(''):'<div class="nt" style="--r:0deg"><small>这次没有</small></div>'}</div>`}
 function vDiagnosis(){
-  const dg=ST.lastAI&&ST.lastAI.round===ST.round?ST.lastAI.data:diagnose(M);
-  const star=M.products.filter(p=>p.prev>0).sort((a,b)=>b.g-a.g)[0];
-  return`${head(2,star&&star.g>0?`${esc(star.name)} 涨了 ${P(star.g)}，这周就推它。`:'先看哪里做得好，哪里要改。',ST.lastAI&&ST.lastAI.round===ST.round?'这份由 Claude 根据数据摘要写成。':'规则引擎根据数据自动生成，每条都带数字，能在 01 里核对。')}
-  <div class="grid3">${listHTML('good','做得好',dg.good)}${listHTML('risk','要注意',dg.risk)}${listHTML('act','下一步',dg.act)}</div>
-  <div class="row" style="margin-top:16px"><button class="btn ghost" id="aiDiag" hidden>让 Claude 写诊断</button><span id="aiDiagMsg" class="note"></span></div>`;
+  const ai=ST.lastAI&&ST.lastAI.round===ST.round,dg=ai?ST.lastAI.data:diagnose(M),star=starProd();
+  return`${head(2,star&&star.g>0?`AI 店长在玻璃上贴了便签：这周推 ${esc(star.name)}。`:'AI 店长在玻璃上贴了几张便签。',ai?'这几张由 Claude 根据数据摘要写成。':'每张便签都带着数字，能在橱窗和小票里核对。绿色是做得好的，粉色要注意，黄色是下一步。')}
+  <div class="glass pop"><div class="notes">${notesCol('good','做得好',dg.good,0)}${notesCol('risk','要注意',dg.risk,1)}${notesCol('act','下一步',dg.act,2)}</div></div>
+  <div class="row" style="margin-top:20px"><button class="btn ghost" id="aiDiag" hidden>让 Claude 写便签</button><span id="aiDiagMsg" class="note"></span></div>`;
 }
 
+/* ---- 03 熟客: personas ---- */
 function vPersona(){
-  const tags=p=>[p.dp==='早餐'?'通勤':p.dp==='下午茶'?'颜值':p.dp==='晚间'?'囤货':'午餐',p.age==='18-24'?'爱打卡':p.age==='35-44'?'重性价比':'重效率',p.wk>0.4?'周末型':'工作日型'];
-  const play=p=>{const k=platKey(p.plat||'');return`${esc(p.plat||'—')}；${p.dp}前 1 小时开投；${k==='小红书'?'笔记种草 + 到店暗号':k==='抖音'?'短视频 + 团购券':'搜索位 + 满减'}；主推 ${esc(p.prods[0])}`};
   if(!PS.length)return head(3,'还没有足够的顾客数据。');
-  return`${head(3,`${PS.length} 群人撑起了生意，最大的是「${esc(PS[0].label)}」。`,`按「主要下单时段 × 年龄段 × 性别」把近 28 天的顾客分群，取营业额最高的 ${PS.length} 群。`)}
-  <div class="grid2">${PS.map(p=>`<div class="card persona"><h3>${esc(p.label)}</h3>
-   <div class="row" style="gap:24px;margin:8px 0"><div><div class="big">${P(p.share)}</div><span class="note">顾客占比</span></div><div><div class="big">${P(p.revShare)}</div><span class="note">营业额占比</span></div><div><div class="big">${Y(p.aov)}</div><span class="note">客单价</span></div></div>
-   <table><tbody><tr><td>常买</td><td>${p.prods.map(esc).join('、')}</td></tr><tr><td>常用渠道</td><td>${esc(p.ch)}${p.ch2?'、'+esc(p.ch2):''}</td></tr><tr><td>高峰</td><td>${p.hours.map(h=>h+':00').join('、')}，周末单占 ${P(p.wk)}</td></tr><tr><td>区域</td><td>${esc(p.area)}</td></tr><tr><td>复购率</td><td>${P(p.repeat)}</td></tr><tr><td>标签</td><td>${tags(p).map(t=>`<span class="badge b-mid">${t}</span>`).join(' ')}</td></tr><tr><td>推广打法</td><td>${play(p)}</td></tr></tbody></table></div>`).join('')}</div>`;
+  const tags=p=>[p.dp==='早餐'?'通勤':p.dp==='下午茶'?'颜值':p.dp==='晚间'?'囤货':'午餐',p.age==='18-24'?'爱打卡':p.age==='35-44'?'重性价比':'重效率',p.wk>0.4?'周末型':'工作日型'];
+  const play=p=>{const k=platKey(p.plat||'');return`${esc(p.plat||'—')}，${p.dp}前 1 小时开投，${k==='小红书'?'笔记种草 + 到店暗号':k==='抖音'?'短视频 + 团购券':'搜索位 + 满减'}，主推 ${esc(p.prods[0])}`};
+  return`${head(3,`${PS.length} 类熟客撑起了生意，最大的是「${esc(PS[0].label)}」。`,`按「主要下单时段 × 年龄段 × 性别」把近 28 天的顾客分群，取营业额最高的 ${PS.length} 群，每群发一张会员卡。盖章数是复购率。`)}
+  <div class="guests">${PS.map((p,i)=>{const st=Math.round(p.repeat*10);return`<article class="guest pop"><div class="gfig" style="--gc:${GC[i%4]}">${personSVG(i)}</div><div>
+   <h3>${esc(p.label)}</h3><p class="gsh"><b>${P(p.share)}</b> 的顾客，带来 <b>${P(p.revShare)}</b> 营业额</p>
+   <ul class="gfacts"><li><span>常点</span><div>${p.prods.map(n=>`<span class="mini">${cakeSVG(n)}${esc(n)}</span>`).join('')}</div></li><li><span>客单价</span><div>${Y(p.aov)}</div></li><li><span>常来时间</span><div>${p.hours.map(h=>h+':00').join('、')}，周末单占 ${P(p.wk)}</div></li><li><span>从哪来</span><div>${esc(p.ch)}${p.ch2?'、'+esc(p.ch2):''}</div></li><li><span>住哪</span><div>${esc(p.area)}</div></li></ul>
+   <div class="stamps" aria-label="复购率 ${P(p.repeat)}">${Array.from({length:10},(_,k)=>`<i class="${k<st?'on':''}"></i>`).join('')}</div><span class="note">复购率 ${P(p.repeat)}</span>
+   <div>${tags(p).map(t=>`<span class="chip">${t}</span>`).join('')}</div>
+   <p class="play"><b>怎么招呼：</b>${play(p)}</p></div></article>`}).join('')}</div>`;
 }
 
+/* ---- 04 推广菜单: ad plan ---- */
 function vAds(){
-  if(!PLAN.lines.length)return head(4,'需要投放表才能做投流计划。','请在页面底部「换成你自己的店铺数据」里导入 ads.csv。');
-  const L=PLAN.lines,days=['一','二','三','四','五','六','日'];
-  const maxP=Math.max(...PLAN.pace);
-  return`${head(4,`${Y(ST.budget)} / 7 天，钱花在投入产出比最高的地方。`,`第 ${ST.round} 轮计划。这是建议，不会连接广告账户，也不会花钱。预算按各平台近 14 天的投入产出比分配，每个平台至少留 10% 做测试。`)}
-  <div class="row" style="margin:0 0 20px"><label class="f">本轮预算（7 天，元）<input type="number" id="budget" min="300" step="100" value="${ST.budget}"></label>
-  <label class="f">目标<select id="goal"><option value="sales">冲销量</option><option value="new">拉新客</option><option value="roi">提 ROI</option></select></label></div>
-  <div class="card"><h3>预算分配</h3>${L.map(l=>`<div class="bar"><span>${esc(l.name)}</span><i style="width:${l.share*100}%"></i><em>${Y(l.budget)}</em></div>`).join('')}<p class="note">平均每天 ${Y(ST.budget/7)}，周五到周日加量。</p></div>
-  <div class="card" style="margin-top:24px"><h3>人群、素材和目标</h3><div class="scroll"><table class="stack"><thead><tr><th>平台</th><th>定向人群</th><th>本轮测试素材</th><th class="n">目标 ROI</th><th class="n">单均获客上限</th></tr></thead><tbody>
-  ${L.map(l=>`<tr><td>${esc(l.name)}</td><td>${l.aud?esc(l.aud.label)+`<br><span class="note">${esc(l.aud.age)} 岁 · ${esc(l.aud.g)} · ${esc(l.aud.area)} 3–5 公里</span>`:'—'}</td><td>${l.tests.map((h,i)=>`<a href="#content" data-pre="${esc(l.name)}|${esc(h)}">${'AB'[i]}：${h}${h===ST.winners[l.name]?'（上轮胜出）':''}</a>`).join('<br>')}</td><td class="n">≥ ${R(l.targetRoas)}</td><td class="n">${Y(l.cpaCap)}</td></tr>`).join('')}</tbody></table></div><p class="note">点素材名可直接去写这条素材的脚本。</p></div>
-  <div class="grid2" style="margin-top:24px">
-   <div class="card"><h3>投放节奏</h3><div class="heat"><div></div>${days.map(d=>`<div class="h">周${d}</div>`).join('')}
-   ${PLAN.slots.map(s=>`<div class="h" style="text-align:left">${s.l.split(' ')[0]}</div>${PLAN.pace.map(p=>{const v=s.v*p/maxP;return`<div style="background:color-mix(in srgb,var(--acc) ${Math.round(v*90)}%,transparent);color:${v>0.55?'var(--accInk)':'var(--ink)'}">${Math.round(v*100)}</div>`}).join('')}`).join('')}</div><p class="note">数字是相对投放强度（100 = 最强），来自各时段的下单量和周末加量。</p></div>
-   <div class="card"><h3>止损和调整规则</h3><ul class="list"><li><b>连续 2 天 ROI 低于 1.2</b><small>该平台预算降 30%，挪给 ROI 最高的平台。</small></li><li><b>点击率低于 1%</b><small>素材不吸引人，换下一个钩子类型。</small></li><li><b>点击率高、下单率低于 2%</b><small>问题在团购价或落地页，先改价格和商品图，不换素材。</small></li><li><b>单均获客超过上限</b><small>收窄定向：只投 3 公里内和高峰时段。</small></li></ul></div>
+  if(!PLAN.lines.length)return head(4,'需要投放表才能排推广菜单。','请在页面底部「后厨」里导入 ads.csv。');
+  const L=PLAN.lines,maxP=Math.max(...PLAN.pace),days=['一','二','三','四','五','六','日'];
+  return`${head(4,`这周 ${Y(ST.budget)} 推广费，写在黑板上。`,`第 ${ST.round} 周的推广菜单。这是建议，不连接广告账户，也不会花钱。预算按各平台近 14 天的投入产出比分配，每个平台至少留 10% 做测试。`)}
+  <div class="ctl"><label class="f">本周预算（7 天，元）<input type="number" id="budget" min="300" step="100" value="${ST.budget}"></label><label class="f">这周想要<select id="goal"><option value="sales">冲销量</option><option value="new">拉新客</option><option value="roi">提 ROI</option></select></label></div>
+  <div class="menu pop"><h3>本周推广菜单</h3><p class="sub">第 ${ST.round} 周 · 平均每天 ${Y(ST.budget/7)} · 周五到周日加量</p>
+  ${L.map(l=>`<div class="mi"><div class="mr"><b>${esc(l.name)}</b><i></i><em>${Y(l.budget)}</em></div><div class="mb"><i style="width:${(l.share*100).toFixed(1)}%"></i></div>
+   <p><span>给谁看</span>${l.aud?`${esc(l.aud.label)}，${esc(l.aud.age)} 岁 · ${esc(l.aud.g)} · ${esc(l.aud.area)} 3–5 公里`:'—'}</p>
+   <p><span>两条素材比一比</span>${l.tests.map((h,i)=>`<a href="#content" data-pre="${esc(l.name)}|${esc(h)}">${'AB'[i]}：${h}${h===ST.winners[l.name]?'（上周胜出）':''}</a>`).join('')}</p>
+   <p><span>及格线</span>投入产出比 ≥ ${R(l.targetRoas)}，每单获客 ≤ ${Y(l.cpaCap)}</p></div>`).join('')}
+  <p class="chalk-note">点素材名，直接去写这条的拍摄配方 →</p></div>
+  <div class="grid2" style="margin-top:28px">
+   <div class="paper pop"><h3>一周排班表</h3><div class="wk"><div></div>${days.map(d=>`<div class="h">周${d}</div>`).join('')}${PLAN.slots.map(s=>`<div class="h l">${s.l.split(' ')[0]}</div>${PLAN.pace.map(p=>{const v=s.v*p/maxP;return`<div class="c" title="${Math.round(v*100)}"><i style="--v:${v.toFixed(2)}"></i></div>`}).join('')}`).join('')}</div><p class="note">圆点越大，那个时段投得越多。来自各时段的下单量，周末加量。</p></div>
+   <div class="paper pop"><h3>店规：什么时候停，什么时候加</h3><ol class="rules"><li><b>连续 2 天 ROI 低于 1.2</b><small>这个平台预算降 30%，挪给 ROI 最高的平台。</small></li><li><b>点击率低于 1%</b><small>素材不吸引人，换下一种开头。</small></li><li><b>点击率高、下单率低于 2%</b><small>问题在团购价或商品页，先改价格和图，不换素材。</small></li><li><b>每单获客超过及格线</b><small>收窄范围：只投 3 公里内和高峰时段。</small></li></ol></div>
   </div>
-  <div class="card" style="margin-top:24px"><h3>投放追踪（近 14 天，按素材）</h3><div class="scroll"><table class="stack"><thead><tr><th>平台 / 素材</th><th class="n">花费</th><th class="n">点击率</th><th class="n">下单率</th><th class="n">获客成本</th><th class="n">ROI</th><th>建议</th></tr></thead><tbody>
-  ${M.creatives.sort((a,b)=>b.spend-a.spend).map(c=>{const s=c.roas>=2.5?['b-ok','加预算']:c.roas<1.5?['b-bad',c.ctr>0.035?'改价格/落地页':'换素材']:['b-mid','保持观察'];return`<tr><td>${esc(c.platform)} / ${esc(c.creative)}</td><td class="n">${Y(c.spend)}</td><td class="n">${P(c.ctr)}</td><td class="n">${P(c.cvr)}</td><td class="n">${Y(c.cpa)}</td><td class="n">${R(c.roas)}</td><td><span class="badge ${s[0]}">${s[1]}</span></td></tr>`}).join('')}</tbody></table></div></div>`;
+  <div class="ledger pop"><h3>对账本：近 14 天每条素材</h3><div class="scroll"><table class="stack"><thead><tr><th>平台 / 素材</th><th class="n">花费</th><th class="n">点击率</th><th class="n">下单率</th><th class="n">获客成本</th><th class="n">ROI</th><th>建议</th></tr></thead><tbody>
+  ${M.creatives.slice().sort((a,b)=>b.spend-a.spend).map(c=>{const s=c.roas>=2.5?['b-ok','加预算']:c.roas<1.5?['b-bad',c.ctr>0.035?'改价格/商品页':'换素材']:['b-mid','保持观察'];return`<tr><td>${esc(c.platform)} / ${esc(c.creative)}</td><td class="n">${Y(c.spend)}</td><td class="n">${P(c.ctr)}</td><td class="n">${P(c.cvr)}</td><td class="n">${Y(c.cpa)}</td><td class="n">${R(c.roas)}</td><td><span class="badge ${s[0]}">${s[1]}</span></td></tr>`}).join('')}</tbody></table></div></div>`;
 }
 
+/* ---- 05 拍摄配方: script + storyboard ---- */
 function vContent(){
   const c=ST.content,prods=M.products.map(p=>p.name);
-  if(!c.prod||!prods.includes(c.prod))c.prod=(M.products.filter(p=>p.prev>0).sort((a,b)=>b.g-a.g)[0]||M.products[0]||{}).name;
+  if(!PS.length||!M.products.length)return head(5,'还没有足够的数据来写脚本。');
+  if(!c.prod||!prods.includes(c.prod))c.prod=(starProd()||M.products[0]).name;
   if(c.per==null||!PS[c.per])c.per=0;if(!c.plat||!M.platNames.includes(c.plat))c.plat=M.platNames[0]||'抖音本地推';if(!c.len)c.len=15;if(!c.hook)c.hook=HOOKS[0];
   const opt=(arr,v)=>arr.map(([val,lab])=>`<option value="${esc(val)}"${String(val)===String(v)?' selected':''}>${esc(lab)}</option>`).join('');
-  if(!PS.length||!M.products.length)return head(5,'还没有足够的数据来写脚本。');
-  return`${head(5,'按画像写好脚本和分镜，拿去就能拍。','选好商品、人群、平台和钩子，生成标题、口播、文案和分镜表。分镜可以直接交给拍摄或剪辑；本演示不直接生成视频。在 04 里点素材名也会跳到这里。')}
-  <div class="row" style="margin:0 0 20px">
-   <label class="f">商品<select id="cProd">${opt(prods.map(x=>[x,x]),c.prod)}</select></label>
-   <label class="f">人群<select id="cPer">${opt(PS.map((p,i)=>[i,p.label]),c.per)}</select></label>
+  return`${head(5,'拍摄配方写好了，照着拍就行。','选好甜品、熟客、平台和开头，生成标题、口播、文案和分镜。分镜可以直接交给拍摄或剪辑；本演示不直接生成视频。在推广菜单里点素材名也会跳到这里。')}
+  <div class="ctl2 pop">
+   <label class="f">甜品<select id="cProd">${opt(prods.map(x=>[x,x]),c.prod)}</select></label>
+   <label class="f">拍给谁<select id="cPer">${opt(PS.map((p,i)=>[i,p.label]),c.per)}</select></label>
    <label class="f">平台<select id="cPlat">${opt(M.platNames.map(x=>[x,x]),c.plat)}</select></label>
    <label class="f">时长<select id="cLen">${opt([[15,'15 秒'],[30,'30 秒']],c.len)}</select></label>
-   <label class="f">钩子<select id="cHook">${opt(HOOKS.map(x=>[x,x]),c.hook)}</select></label>
+   <label class="f">开头<select id="cHook">${opt(HOOKS.map(x=>[x,x]),c.hook)}</select></label>
    <button class="btn ghost" id="aiContent" hidden>让 Claude 写</button></div>
   <p id="aiContentMsg" class="note"></p><div id="contentOut"></div>`;
 }
 function renderContent(g,byAI){
-  const o=document.getElementById('contentOut');if(!o)return;
-  o.innerHTML=`${byAI?'<p class="banner">这版由 Claude 写成。</p>':''}<div class="grid2"><div class="card"><h3>标题备选</h3><ol>${g.titles.map(t=>`<li>${esc(t)}</li>`).join('')}</ol><h3 style="margin-top:12px">口播脚本</h3><table><tbody>${g.vo.map(v=>`<tr><td class="n">${esc(v.t)}</td><td>${esc(v.x)}</td></tr>`).join('')}</tbody></table></div>
-  <div class="card"><h3>文案 / 笔记正文</h3><p class="out" id="bodyTxt">${esc(g.body)}</p><button class="btn ghost" id="copyBody">复制文案</button><p class="note">格式：${esc(g.format)}<br>发布：${esc(g.post)}</p></div></div>
-  <div class="card" style="margin-top:24px"><h3>分镜表</h3><div class="scroll"><table class="stack"><thead><tr><th class="n">镜号</th><th>时间</th><th>画面</th><th>运镜</th><th>字幕 / 花字</th></tr></thead><tbody>${g.shots.map(s=>`<tr><td class="n">${esc(s.no)}</td><td>${esc(s.t)}</td><td>${esc(s.visual)}</td><td>${esc(s.camera)}</td><td>${esc(s.caption)}</td></tr>`).join('')}</tbody></table></div><button class="btn ghost" id="copyShots" style="margin-top:12px">复制分镜表</button></div>`;
+  const o=document.getElementById('contentOut');if(!o)return;const prod=ST.content.prod;
+  o.innerHTML=`${byAI?'<p class="banner">这版由 Claude 写成。</p>':''}<div class="recipe"><div><p class="rk">RECIPE · ${esc(prod)}</p><h3>标题备选</h3><ol>${g.titles.map(t=>`<li>${esc(t)}</li>`).join('')}</ol><h3>口播，一步一步</h3><ul class="steps2">${g.vo.map(v=>`<li><span>${esc(v.t)}</span><div>${esc(v.x)}</div></li>`).join('')}</ul></div>
+  <div><p class="rk">包装纸上的文案</p><h3>文案 / 笔记正文</h3><p class="out">${esc(g.body)}</p><button class="btn ghost" id="copyBody">复制文案</button><p class="note">格式：${esc(g.format)}<br>发布：${esc(g.post)}</p></div></div>
+  <div class="film"><h3>分镜 · ${g.shots.length} 个镜头</h3><div class="strip">${g.shots.map(s=>`<div class="fr"><div class="pic"><span class="no">${String(s.no).padStart(2,'0')}</span>${cakeSVG(prod)}<div>${esc(s.visual)}</div><span class="cap">${esc(s.caption)}</span></div><dl><dt>时间</dt><dd>${esc(s.t)}</dd><dt>运镜</dt><dd>${esc(s.camera)}</dd></dl></div>`).join('')}</div><button class="btn ghost" id="copyShots" style="margin:10px 4px 0">复制分镜表</button></div>`;
   const cp=(id,txt)=>document.getElementById(id).onclick=e=>{navigator.clipboard.writeText(txt).then(()=>e.target.textContent='已复制',()=>e.target.textContent='复制失败，请手动选择')};
   cp('copyBody',g.body);cp('copyShots',['镜号\t时间\t画面\t运镜\t字幕',...g.shots.map(s=>[s.no,s.t,s.visual,s.camera,s.caption].join('\t'))].join('\n'));
 }
 function contentNow(){const c=ST.content,prod=M.products.find(p=>p.name===c.prod)||M.products[0],per=PS[c.per]||PS[0];if(!prod||!per)return null;return{prod,per,g:genContent(prod,per,c.plat,+c.len,c.hook)}}
 
+/* ---- 06 开门营业: simulated launch ---- */
 function vLaunch(){
-  if(!PLAN.lines.length)return head(6,'需要投放表才能模拟投放。','请先在页面底部导入 ads.csv。');
+  if(!PLAN.lines.length)return head(6,'需要投放表才能模拟营业。','请先在页面底部「后厨」导入 ads.csv。');
   const s=ST.sim;
-  const hist=ST.history.length?`<div class="card" style="margin-top:24px"><h3>每轮成绩</h3><table class="stack"><thead><tr><th>轮次</th><th class="n">花费</th><th class="n">投流成交</th><th class="n">ROI</th><th class="n">新客</th></tr></thead><tbody>${ST.history.map(h=>`<tr><td>第 ${h.round} 轮</td><td class="n">${Y(h.spend)}</td><td class="n">${Y(h.rev)}</td><td class="n">${R(h.roas)}</td><td class="n">${h.newCust}</td></tr>`).join('')}</tbody></table></div>`:'';
-  if(!s)return`${head(6,'按计划跑 7 天，看哪条素材赢。',`用模拟器按第 ${ST.round} 轮投流计划（预算 ${Y(ST.budget)}）跑 7 天，生成每个平台、每条素材的模拟结果。不会真的投放或花钱。`)}<div><button class="btn" id="runSim">开始模拟投放 7 天</button></div>${hist}`;
+  const hist=ST.history.length?`<div class="ledger pop"><h3>每周流水</h3><table class="stack"><thead><tr><th>周次</th><th class="n">推广花费</th><th class="n">推广带来</th><th class="n">ROI</th><th class="n">新客</th></tr></thead><tbody>${ST.history.map(h=>`<tr><td>第 ${h.round} 周</td><td class="n">${Y(h.spend)}</td><td class="n">${Y(h.rev)}</td><td class="n">${R(h.roas)}</td><td class="n">${h.newCust}</td></tr>`).join('')}</tbody></table></div>`:'';
+  if(!s)return`${head(6,'挂上「营业中」，按菜单跑 7 天。',`模拟器按第 ${ST.round} 周的推广菜单（预算 ${Y(ST.budget)}）营业 7 天，算出每个平台、每条素材的结果。不会真的投放或花钱。`)}<div class="door pop"><div class="hang">准备营业</div><p>A/B 两条素材同时上，7 天后看谁赢</p><button class="btn" id="runSim">开门营业 7 天（模拟）</button></div>${hist}`;
+  const byD=group(s.orders,o=>o.date),dates=[...new Set(s.ads.map(a=>a.date))].sort();
   const best=[...s.byP].sort((a,b)=>b.roas-a.roas)[0],worst=[...s.byP].sort((a,b)=>a.roas-b.roas)[0];
-  return`${head(6,`第 ${ST.round} 轮跑完：投流 ROI ${R(s.tot.roas)}。`,'7 天模拟数据，不是真实投放。写回数据后，01 到 05 会按新数据重算，进入下一轮。')}
-  <div class="kpis">${[['花费',Y(s.tot.spend)],['投流成交',Y(s.tot.rev)],['ROI',R(s.tot.roas)],['成交单数',s.tot.orders],['新客',s.newCust]].map(k=>`<div class="kpi"><span>${k[0]}</span><b>${k[1]}</b></div>`).join('')}</div>
-  <div class="card"><h3>各平台和素材 A/B 结果</h3><div class="scroll"><table class="stack"><thead><tr><th>平台</th><th>素材</th><th class="n">花费</th><th class="n">点击率</th><th class="n">ROI</th><th>结论</th></tr></thead><tbody>${s.byP.map(p=>p.cr.map((c,i)=>`<tr><td>${i?'':esc(p.name)+`<br><span class="note">目标 ≥ ${R(p.target)}</span>`}</td><td>${esc(c.h)}</td><td class="n">${Y(c.spend)}</td><td class="n">${P(c.ctr)}</td><td class="n">${R(c.roas)}</td><td>${i===0?'<span class="badge b-ok">胜出，下轮保留</span>':'<span class="badge b-mid">下轮换新钩子</span>'}</td></tr>`).join('')).join('')}</tbody></table></div></div>
-  <div class="card act" style="margin-top:24px"><h3>复盘：下一轮怎么改</h3><ul class="list">
-   <li><b>${esc(best.name)} 表现最好（ROI ${R(best.roas)}）</b><small>写回数据后，下一轮会自动给它更多预算。</small></li>
-   ${best!==worst?`<li><b>${esc(worst.name)} ROI ${R(worst.roas)}${worst.roas<worst.target?'，没达到目标 '+R(worst.target):''}</b><small>${worst.ctr<0.01?'点击率太低，换素材。':'先看团购价和落地页，再决定是否减预算。'}</small></li>`:''}
-   ${s.byP.map(p=>`<li><b>${esc(p.name)}：保留「${esc(p.cr[0].h)}」</b><small>ROI ${R(p.cr[0].roas)}${p.cr[1]?` 对「${esc(p.cr[1].h)}」的 ${R(p.cr[1].roas)}`:''}；下一轮用它对比新的钩子。</small></li>`).join('')}
-  </ul></div>
-  <div class="row" style="margin-top:20px"><button class="btn" id="commit">写回数据，开始第 ${ST.round+1} 轮</button><button class="btn ghost" id="reSim">重新模拟</button></div>${hist}`;
+  return`${head(6,`第 ${ST.round} 周打烊：推广 ROI ${R(s.tot.roas)}。`,'7 天模拟营业，不是真实投放。把结果摆回橱窗后，前面五步会按新数据重算，进入下一周。')}
+  <div class="days pop">${dates.map(d=>{const os=byD.get(d)||[];return`<div class="day"><small>${d.slice(5)} 周${WD[DOW(d)]}</small><b>${Y(sum(os,o=>o.refund?0:o.amount))}</b><span>${os.length} 单</span></div>`}).join('')}</div>
+  <div class="grid2">
+   <div class="receipt pop" style="align-self:start"><h4>第 ${ST.round} 周推广小票<small>模拟 7 天</small></h4><dl>${[['推广花费',Y(s.tot.spend)],['推广带来',Y(s.tot.rev)],['ROI',R(s.tot.roas)],['推广成交',s.tot.orders+' 单'],['新客',s.newCust+' 位']].map(k=>`<dt>${k[0]}</dt><dd><b>${k[1]}</b></dd><dd></dd>`).join('')}</dl><p class="thx">*** 明天见 ***</p></div>
+   <div class="duels">${s.byP.map(p=>`<div class="paper duel pop"><h4>${esc(p.name)}<small>及格线 ROI ≥ ${R(p.target)}</small></h4><div class="pair">${p.cr.map((c,i)=>`<div class="ent ${i===0&&p.cr.length>1?'win':''}"><b>${esc(c.h)}</b><span class="roi">${R(c.roas)}</span><span>ROI · 花费 ${Y(c.spend)} · 点击率 ${P(c.ctr)}</span><em>${i===0?'下周保留':'下周换新开头'}</em></div>`).join('')}</div></div>`).join('')}</div>
+  </div>
+  <div class="review pop"><div class="nt act" style="--r:-.6deg"><b>AI 店长的复盘</b><ul>
+   <li><b>${esc(best.name)} 最赚（ROI ${R(best.roas)}）</b><small>摆回橱窗后，下周会自动多给它一些预算。</small></li>
+   ${best!==worst?`<li><b>${esc(worst.name)} ROI ${R(worst.roas)}${worst.roas<worst.target?'，没到及格线 '+R(worst.target):''}</b><small>${worst.ctr<0.01?'点击率太低，换素材。':'先看团购价和商品页，再决定要不要减预算。'}</small></li>`:''}
+   ${s.byP.map(p=>`<li><b>${esc(p.name)}：留下「${esc(p.cr[0].h)}」</b><small>ROI ${R(p.cr[0].roas)}${p.cr[1]?`，对「${esc(p.cr[1].h)}」的 ${R(p.cr[1].roas)}`:''}；下周用它对比新的开头。</small></li>`).join('')}
+  </ul></div></div>
+  <div class="row" style="margin-top:24px"><button class="btn" id="commit">把结果摆回橱窗，开始第 ${ST.round+1} 周</button><button class="btn ghost" id="reSim">重新模拟</button></div>${hist}`;
 }
 
-/* ================= Router & events (scroll story: every chapter is rendered, the bar follows the scroll) ================= */
+/* ================= Router & events ================= */
 const VIEWS={data:vData,diagnosis:vDiagnosis,persona:vPersona,ads:vAds,content:vContent,launch:vLaunch};
 function renderSec(k){const sec=document.getElementById(k);sec.querySelector('.body').innerHTML=VIEWS[k]();bind(k)}
 function renderAll(){STEPS.forEach(s=>renderSec(s[0]));renderChrome()}
 function renderChrome(){
   document.getElementById('steps').innerHTML=STEPS.map((s,i)=>`<a href="#${s[0]}" data-k="${s[0]}"><b>0${i+1}</b>${s[1]}</a>`).join('');
-  document.getElementById('idx').innerHTML=STEPS.map((s,i)=>`<a href="#${s[0]}"><b>0${i+1}</b>${s[1]}</a>`).join('');
-  document.getElementById('rd').textContent='ROUND '+ST.round;
-  document.querySelector('#hero .bign').textContent='W'+ST.round;
-  document.getElementById('mq').innerHTML=[0,1].map(()=>M.products.map(p=>`${esc(p.name)} ${Y(p.rev)}${p.prev?' '+(p.g>=0?'+':'')+P(p.g):''}<i>✦</i>`).join('')).join('');
+  document.getElementById('idx').innerHTML=STEPS.map((s,i)=>`<a href="#${s[0]}"><b>0${i+1}</b>${s[1]}<span class="note"> · ${s[2]}</span></a>`).join('');
+  document.getElementById('rd').textContent='第 '+ST.round+' 周';
+  document.getElementById('winSub').textContent='第 '+ST.round+' 周 · 本周橱窗';
+  const star=starProd(),top=M.products.slice(0,3).map(p=>p.name);let hc=top;
+  if(star&&top.length>=3){const rest=top.filter(n=>n!==star.name);hc=[rest[0],star.name,rest[1]]}
+  document.getElementById('heroCakes').innerHTML=hc.filter(Boolean).map(n=>`<div class="float">${cakeSVG(n)}</div>`).join('');
+  document.getElementById('mq').innerHTML=[0,1].map(()=>M.products.map(p=>`${esc(p.name)} ${Y(p.rev)}${p.prev?' '+(p.g>=0?'↑':'↓')+P(Math.abs(p.g)):''}<i>✿</i>`).join('')).join('');
   markActive(curStep);
 }
-const head=(i,h,lead)=>`<div class="ph"><p class="kick">0${i} · ${STEPS[i-1][1]}${i===1&&ST.round>1?` · 第 ${ST.round} 轮`:''}</p><h2>${h}</h2>${lead?`<p class="lead">${lead}</p>`:''}</div>`;
+const head=(i,h,lead)=>`<div class="ph"><p class="kick">0${i} · ${STEPS[i-1][1]} · ${STEPS[i-1][2]}${i===1&&ST.round>1?` · 第 ${ST.round} 周`:''}</p><h2>${h}</h2>${lead?`<p class="lead">${lead}</p>`:''}</div>`;
 let curStep='hero';
-function markActive(k){curStep=k;document.querySelectorAll('#steps a').forEach(a=>a.classList.toggle('on',a.dataset.k===k));const on=document.querySelector('#steps a.on');if(on&&on.scrollIntoView&&matchMedia('(max-width:860px)').matches)on.parentNode.scrollTo({left:on.offsetLeft-40,behavior:'smooth'})}
+function markActive(k){curStep=k;document.querySelectorAll('#steps a').forEach(a=>a.classList.toggle('on',a.dataset.k===k));const on=document.querySelector('#steps a.on');if(on&&matchMedia('(max-width:860px)').matches)on.parentNode.scrollTo?.({left:on.offsetLeft-40,behavior:'smooth'})}
 function countUp(root){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  root.querySelectorAll('.kpi b').forEach(el=>{const t=el.textContent,m=t.match(/[\d,]+(\.\d+)?/);if(!m)return;const dec=(m[1]||'').length?m[1].length-1:0,target=parseFloat(m[0].replace(/,/g,'')),pre=t.slice(0,m.index),post=t.slice(m.index+m[0].length),t0=performance.now();
+  root.querySelectorAll('.receipt dd b,.tag b').forEach(el=>{const t=el.textContent,m=t.match(/[\d,]+(\.\d+)?/);if(!m)return;const dec=(m[1]||'').length?m[1].length-1:0,target=parseFloat(m[0].replace(/,/g,'')),pre=t.slice(0,m.index),post=t.slice(m.index+m[0].length),t0=performance.now();
     const step=now=>{const k=Math.min(1,(now-t0)/1100),v=target*(1-Math.pow(1-k,3));el.textContent=pre+(dec?v.toFixed(dec):Math.round(v).toLocaleString('zh-CN'))+post;if(k<1)requestAnimationFrame(step);else el.textContent=t};requestAnimationFrame(step)})}
 function bind(cur){
   if(cur==='data'){drawDaily();if(document.getElementById('data').classList.contains('in'))countUp(document.getElementById('data'))}
@@ -530,7 +753,7 @@ function commit(){
   DATA.ads.push(...s.ads);DATA.orders.push(...s.orders);
   for(const p of s.byP){ST.winners[p.name]=p.cr[0].h;const q=ST.queue[p.name]||HOOKS.slice();const loser=p.cr[1]&&p.cr[1].h;ST.queue[p.name]=[...q.filter(h=>h!==loser&&h!==p.cr[0].h),loser].filter(Boolean)}
   ST.round++;ST.sim=null;reseed=0;recompute();
-  document.getElementById('banner').innerHTML=`<p class="banner">第 ${ST.round} 轮开始：上一轮 7 天的模拟结果已写回数据，诊断、画像和投流计划都按新数据重算了。</p>`;
+  document.getElementById('banner').innerHTML=`<p class="banner">第 ${ST.round} 周开张：上周 7 天的模拟营业结果已经摆回橱窗，便签、熟客和推广菜单都按新数据重算了。</p>`;
   renderAll();document.getElementById('data').scrollIntoView?.({behavior:'smooth'});
 }
 
@@ -565,17 +788,17 @@ document.getElementById('doImport').onclick=()=>{
   const no=normOrders(po.items);if(no.bad.length){msg.textContent='订单表这些行的日期或金额不对：第 '+no.bad.slice(0,5).join('、')+' 行';return}
   let ads=[];if(ta){const pa=parseCSV(ta),m2=AD_COLS.filter(c=>!pa.head.includes(c));if(m2.length){msg.textContent='投放表缺少列：'+m2.join(', ');return}const na=normAds(pa.items);if(na.bad.length){msg.textContent='投放表这些行的日期不对：第 '+na.bad.slice(0,5).join('、')+' 行';return}ads=na.out}
   DATA={orders:no.out,ads};ST={...ST,shop:'你的店铺',round:1,queue:{},winners:{},history:[],sim:null,lastAI:null,content:{}};recompute();
-  document.getElementById('shopTag').textContent=`你导入的数据：${no.out.length} 条订单，${ads.length} 条投放记录`;document.getElementById('brand').textContent='你的店铺 · AI 运营';
+  document.getElementById('shopTag').textContent=`你导入的数据：${no.out.length} 条订单，${ads.length} 条投放记录`;document.getElementById('brand').textContent='你的店铺 · AI 店长';
   document.getElementById('banner').innerHTML='';msg.textContent='已换成你的数据。';renderAll();document.getElementById('data').scrollIntoView?.({behavior:'smooth'});
 };
-document.getElementById('doReset').onclick=()=>{DATA=sampleData();ST={...ST,shop:'云朵甜品屋',round:1,queue:{},winners:{},history:[],sim:null,lastAI:null,content:{}};recompute();document.getElementById('shopTag').textContent='云朵甜品屋 · 虚构的模拟数据';document.getElementById('brand').textContent='云朵甜品屋 · AI 运营';document.getElementById('banner').innerHTML='';document.getElementById('impMsg').textContent='已恢复示例数据。';renderAll()};
+document.getElementById('doReset').onclick=()=>{DATA=sampleData();ST={...ST,shop:'云朵甜品屋',round:1,queue:{},winners:{},history:[],sim:null,lastAI:null,content:{}};recompute();document.getElementById('shopTag').textContent='云朵甜品屋 · 虚构的模拟数据';document.getElementById('brand').textContent='云朵甜品屋 · AI 店长';document.getElementById('banner').innerHTML='';document.getElementById('impMsg').textContent='已恢复示例数据。';renderAll()};
 
-/* scroll effects: reveal, active chapter, progress, parallax numbers */
-const panels=[...document.querySelectorAll('.panel')];
-const ioIn=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&!e.target.classList.contains('in')){e.target.classList.add('in');if(e.target.id==='data')countUp(e.target)}},{threshold:.08});
-panels.forEach(p=>ioIn.observe(p));
+/* scroll effects: reveal, active step, progress, parallax numbers */
+const scenes=[...document.querySelectorAll('.scene')];
+const ioIn=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&!e.target.classList.contains('in')){e.target.classList.add('in');if(e.target.id==='data')countUp(e.target)}},{threshold:.06});
+scenes.forEach(p=>ioIn.observe(p));
 const ioAct=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)markActive(e.target.id)},{rootMargin:'-45% 0px -50% 0px'});
-panels.forEach(p=>ioAct.observe(p));
+scenes.forEach(p=>ioAct.observe(p));
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;let ticking=false;
 function onScroll(){const h=document.documentElement,max=h.scrollHeight-innerHeight;document.getElementById('prog').style.width=(max>0?scrollY/max*100:0)+'%';
   if(!still)for(const n of document.querySelectorAll('[data-par]')){const r=n.parentNode.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)continue;n.style.transform=`translateY(${(r.top*-0.18).toFixed(1)}px)`}ticking=false}
