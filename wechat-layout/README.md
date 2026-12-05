@@ -3,7 +3,7 @@
 A one-page browser tool that turns Markdown or plain text into a nicely styled WeChat Official Account (公众号) article.
 
 1. Paste your article on the left.
-2. Pick a style (Ink, Mint, Editorial, Tech, Sunset), a colour and a text size.
+2. Pick one of ten styles (Ink, Mint, Editorial, Tech, Sunset, Sakura, Kraft, Night, Lavender, Black & gold), a colour and a text size.
 3. Check the phone preview on the right.
 4. Press **Copy for WeChat** and paste into the body of the WeChat editor.
 
@@ -14,7 +14,7 @@ A one-page browser tool that turns Markdown or plain text into a nicely styled W
 - `==text==` makes a highlight and `---` makes a divider.
 - Readers can't open outside links in WeChat, so links become numbered references at the end of the article. Links to `mp.weixin.qq.com` stay as links.
 - Image links show as placeholders in the preview. WeChat tries to save web images when you paste; re-upload any that fail in the editor.
-- The page opens in English. The **中文** button switches the interface and sample article to Chinese, and the choice is remembered in that browser.
+- This copy opens in English (`DEFAULT_LANG = 'en'`). The **中文** button switches the interface and sample article to Chinese, and the choice is remembered in that browser. Set `DEFAULT_LANG` to `'zh'` to open in Chinese.
 
 Open `index.html` in a browser. It needs no build step; it loads [marked](https://marked.js.org/) 4.3.0 from cdnjs.
 
@@ -24,7 +24,7 @@ Open `index.html` in a browser. It needs no build step; it loads [marked](https:
 一个网页小工具，把 Markdown 或纯文本排成好看的公众号文章。
 
 1. 左边粘贴文章。
-2. 选风格（墨白、薄荷、杂志、科技、暖橘）、主题色和字号。
+2. 从 10 套风格里选一个（墨白、薄荷、杂志、科技、暖橘、樱粉、牛皮纸、夜读、薰衣草、黑金），再选主题色和字号。
 3. 右边看手机预览。
 4. 点「复制到公众号」，到公众号编辑器正文里粘贴。
 
@@ -32,6 +32,7 @@ Open `index.html` in a browser. It needs no build step; it loads [marked](https:
 - 第一行 `# ` 会作为预览里的文章标题，请填到公众号的标题栏，复制的正文里不含它。
 - `==文字==` 是高亮，`---` 是分隔线。
 - 公众号里外部链接点不开，会变成文末的参考链接；`mp.weixin.qq.com` 的链接保留。
+- 这份代码默认英文界面；把 `DEFAULT_LANG` 改成 `'zh'` 就默认中文。
 - 预览里图片显示为占位。粘贴后公众号会尝试转存网络图片，失败的请在编辑器里重新上传。
 
 </details>

@@ -136,9 +136,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 const T={
 en:{app:'WeChat Article Layout',sub:'Paste Markdown or plain text, pick a style, copy it into the WeChat editor.',style:'Style',colour:'Colour',reset:'Reset',size:'Text size',copy:'Copy for WeChat',write:'Write',preview:'Preview',hint:'Markdown works: # title, ## heading, > quote, - list, **bold**, ==highlight==, --- divider, ![caption](image link). Outside links become numbered references at the end, because WeChat doesn\'t let readers open them.',sample:'Sample',clear:'Clear',account:'Your Official Account',untitled:'Untitled article',refs:'References',copied:'Copied. Paste it into the body of the WeChat editor. The first # line is the title: type it into WeChat\'s title field.',fail:'Couldn\'t copy here. Click into the preview, press ⌘/Ctrl+A then ⌘/Ctrl+C.',imgNote:'Shows after you paste into WeChat',stats:(n,m)=>`${n.toLocaleString()} words · ${m} min read`,lang:'中文',
-names:{ink:'Ink',mint:'Mint',editorial:'Editorial',tech:'Tech',sunset:'Sunset'}},
+names:{ink:'Ink',mint:'Mint',editorial:'Editorial',tech:'Tech',sunset:'Sunset',sakura:'Sakura',kraft:'Kraft',night:'Night',lavender:'Lavender',gold:'Black & gold'}},
 zh:{app:'公众号一键排版',sub:'粘贴 Markdown 或纯文本，选一个风格，一键复制到公众号编辑器。',style:'风格',colour:'主题色',reset:'恢复',size:'字号',copy:'复制到公众号',write:'写作',preview:'预览',hint:'支持 Markdown：# 标题、## 小标题、> 引用、- 列表、**加粗**、==高亮==、--- 分隔线、![图注](图片链接)。公众号里外部链接点不开，会自动变成文末的参考链接。',sample:'示例',clear:'清空',account:'公众号名称',untitled:'未命名文章',refs:'参考链接',copied:'已复制，去公众号编辑器正文里粘贴。第一行 # 是标题，请填到公众号的标题栏。',fail:'这里复制不了。点进右边预览，按 ⌘/Ctrl+A 再按 ⌘/Ctrl+C。',imgNote:'粘贴到公众号后显示',stats:(n,m)=>`${n.toLocaleString()} 字 · 约 ${m} 分钟读完`,lang:'EN',
-names:{ink:'墨白',mint:'薄荷',editorial:'杂志',tech:'科技',sunset:'暖橘'}}
+names:{ink:'墨白',mint:'薄荷',editorial:'杂志',tech:'科技',sunset:'暖橘',sakura:'樱粉',kraft:'牛皮纸',night:'夜读',lavender:'薰衣草',gold:'黑金'}}
 };
 
 const SAMPLE={
@@ -178,7 +178,12 @@ zh:`# 三分钟，让公众号文章好看起来
 | 薄荷 | 生活、清单 |
 | 杂志 | 长文、访谈 |
 | 科技 | 产品、教程 |
-| 暖橘 | 活动、分享会 |`,
+| 暖橘 | 活动、分享会 |
+| 樱粉 | 美妆、穿搭 |
+| 牛皮纸 | 读书、手作 |
+| 夜读 | 深夜随笔、故事 |
+| 薰衣草 | 情感、成长 |
+| 黑金 | 品牌、发布会 |`,
 en:`# Make a WeChat article look good in three minutes
 
 Writing the article is rarely the slow part. Layout is: how headings stand out, where quotes go, how much space sits around a picture. This tool hands that to a template so you can just write.
@@ -215,7 +220,12 @@ Mark a highlight with \`==text==\` and add a divider with \`---\`. Readers can't
 | Mint | Lifestyle, lists |
 | Editorial | Long reads, interviews |
 | Tech | Products, tutorials |
-| Sunset | Events, meetups |`
+| Sunset | Events, meetups |
+| Sakura | Beauty, fashion |
+| Kraft | Books, crafts |
+| Night | Late-night essays, stories |
+| Lavender | Feelings, growth |
+| Black & gold | Brands, launches |`
 };
 
 const rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`};
@@ -286,11 +296,51 @@ const TPL={
   sunset:{c:'#f2711c',make(c,z){const s=base(c,z,{ink:'#3a3330',r:10});return Object.assign(s,{
     h2in:`padding:0 4px;background-image:linear-gradient(transparent 58%,${rgba(c,0.32)} 58%)`,
     bq:`margin:1.2em 0;padding:14px 16px;background-color:${rgba(c,0.07)};border:1px dashed ${rgba(c,0.5)};border-radius:10px;color:#6b5a50;font-size:${z-1}px`,
-    mark:`background-color:${rgba(c,0.22)};color:inherit;padding:0 2px;border-radius:2px`})}}
+    mark:`background-color:${rgba(c,0.22)};color:inherit;padding:0 2px;border-radius:2px`})}},
+  sakura:{c:'#e85a8a',make(c,z){const s=base(c,z,{ink:'#4a3a40',r:12});return Object.assign(s,{
+    h2:s.h2+';text-align:center',
+    h2in:`display:inline-block;padding:4px 18px;border:1px solid ${c};border-radius:999px;color:${c}`,
+    bq:`margin:1.2em 0;padding:14px 18px;background-color:${rgba(c,0.07)};border-radius:14px;color:#7a5a66;font-size:${z-1}px`,
+    b:`font-weight:bold;color:${c}`,
+    hrText:'♡ ♡ ♡'})}},
+  kraft:{c:'#8b5e34',make(c,z){const s=base(c,z,{font:SERIF,ink:'#3b2f24',r:4});return Object.assign(s,{
+    h2:s.h2+`;padding-bottom:6px;border-bottom:4px double ${c};color:#3b2f24`,
+    bq:`margin:1.2em 0;padding:14px 16px;background-color:#f6efe4;border-left:3px solid ${c};color:#5c4a3a;font-size:${z-1}px`,
+    pre:s.pre.replace('background-color:#f6f8fa','background-color:#f6efe4'),
+    hr:`margin:2em 0;text-align:center;color:${c};font-size:${z-2}px;letter-spacing:8px;line-height:1`,
+    hrText:'— ✧ —'})}},
+  night:{c:'#ffd166',make(c,z){const s=base(c,z,{ink:'#d6d9dc',bold:'#ffffff',r:8});return Object.assign(s,{
+    wrap:s.wrap.replace('padding:0 4px','padding:20px 16px')+';background-color:#1d2126;border-radius:12px',
+    h1:s.h1.replace('color:#111','color:#ffffff'),
+    h2:s.h2.replace('color:#111','color:#ffffff')+`;padding-bottom:8px;border-bottom:1px solid ${rgba(c,0.5)}`,
+    bq:`margin:1.2em 0;padding:12px 16px;border-left:3px solid ${c};background-color:rgba(255,255,255,0.05);color:#b8bec4;font-size:${z-1}px`,
+    del:'color:#777777',
+    code:s.code.replace(`background-color:${rgba(c,0.08)}`,'background-color:rgba(255,255,255,0.08)'),
+    pre:s.pre.replace('background-color:#f6f8fa','background-color:#111418').replace('color:#24292e','color:#e6edf3'),
+    th:`border:1px solid #3a4046;padding:8px 10px;background-color:${rgba(c,0.12)};font-weight:bold;text-align:left;color:#ffffff`,
+    td:'border:1px solid #3a4046;padding:8px 10px',
+    cap:s.cap.replace('color:#999','color:#8a9196'),
+    notes:'margin-top:2.4em;padding-top:12px;border-top:1px solid #3a4046',
+    notesh:s.notesh.replace('color:#666','color:#b8bec4'),
+    note:s.note.replace('color:#888','color:#8a9196')})}},
+  lavender:{c:'#7b61ff',make(c,z){const s=base(c,z,{ink:'#3d3a4b',r:10});return Object.assign(s,{
+    h2in:`display:inline-block;padding-bottom:4px;border-bottom:2px solid ${c}`,
+    h3:s.h3+';padding-left:8px;border-left:3px solid '+rgba(c,0.5),
+    bq:`margin:1.2em 0;padding:14px 16px;background-color:${rgba(c,0.06)};border-radius:10px;border-left:3px solid ${c};color:#5b5670;font-size:${z-1}px`,
+    b:`font-weight:bold;color:${c}`})}},
+  gold:{c:'#c9a227',make(c,z){const s=base(c,z,{ink:'#2b2b2b',r:2});return Object.assign(s,{
+    h2:s.h2.replace('color:#111','color:'+c)+';display:block;padding:8px 14px;background-color:#111111;border-radius:2px',
+    h3:s.h3.replace('color:'+c,'color:#111')+';padding-bottom:4px;border-bottom:2px solid '+c,
+    bq:`margin:1.2em 0;padding:14px 16px;border:1px solid ${c};color:#555;font-size:${z-1}px`,
+    b:'font-weight:bold;color:#111111;border-bottom:2px solid '+c,
+    hr:`margin:2em 0;text-align:center;color:${c};font-size:${z-2}px;letter-spacing:12px;line-height:1`,
+    hrText:'◆ ◆ ◆'})}}
 };
 const SIZES=[14,15,16,17];
 
-let lang=store.get('lang')==='zh'?'zh':'en';
+const DEFAULT_LANG='en';
+const saved=store.get('lang');
+let lang=saved==='zh'||saved==='en'?saved:DEFAULT_LANG;
 let tpl=TPL[store.get('tpl')]?store.get('tpl'):'mint';
 let size=SIZES.includes(+store.get('size'))?+store.get('size'):15;
 let accent=store.get('accent')||'';
