@@ -11,6 +11,8 @@ A single-page tool for Xiaohongshu (小红书, RED) creators, built as a private
 
 The "fill sample posts" button loads six fictional example posts for demos.
 
+A **backup library** holds the top 20 Xiaohongshu hot-search titles with their heat scores, taken from the third-party list at 46.la (unofficial, read Dec 5, 2026). One click fills them into the input, so the demo works without pasting anything.
+
 ## How it runs
 
 - `index.html` is the whole app: plain HTML, CSS and JavaScript, no build step.
@@ -22,6 +24,6 @@ The "fill sample posts" button loads six fictional example posts for demos.
 
 小红书热词和文案助手：粘贴一批笔记（标题、正文、评论、话题标签，用 --- 分隔），页面会归纳热词和爆款套路（标题公式、开头钩子、emoji 和标签用法），把健康/科学类说法标成"可信 / 存疑 / 伪科学"并说明理由，最后按主题、风格和篇幅生成一篇新文案，并避开被标出的不实说法。
 
-页面在 claude.ai 里以私密 artifact 运行，调用 Claude 完成分析和写作；在 claude.ai 之外打开时只能看界面。"填入示例笔记"里的 6 篇笔记是虚构的示例。
+页面在 claude.ai 里以私密 artifact 运行，调用 Claude 完成分析和写作；在 claude.ai 之外打开时只能看界面。"填入示例笔记"里的 6 篇笔记是虚构的示例。"备用素材库"收录了 46.la 第三方热榜（非官方）2026 年 12 月 5 日的前 20 条小红书热搜，可一键填入。
 
 </details>

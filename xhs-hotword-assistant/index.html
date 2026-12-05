@@ -66,6 +66,11 @@ label{font-size:14px;color:var(--mute);display:grid;gap:4px}
 :root[data-theme=dark] .note .tags{color:#8cc4ff}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .note .tags{color:#8cc4ff}}
 .sample-tag{font-size:13px;color:var(--mute)}
+.lib{margin-top:18px;border-top:1px dashed var(--line);padding-top:16px}
+.lib h3{margin:0 0 4px;font-size:17px}
+.lib ol{margin:10px 0 0;padding-left:1.6em;columns:2 280px;column-gap:28px;font-size:15px}
+.lib li{break-inside:avoid;padding:2px 0}
+.lib li span{color:var(--mute);white-space:nowrap;margin-left:6px;font-size:14px}
 @media(max-width:760px){.grid2,.form3{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:no-preference){.fade{animation:f .35s ease}@keyframes f{from{opacity:0;transform:translateY(6px)}}}
 </style>
@@ -87,6 +92,12 @@ label{font-size:14px;color:var(--mute);display:grid;gap:4px}
       <span class="count" id="count">0 篇</span>
     </div>
     <div class="status" id="st1"></div>
+    <div class="lib">
+      <h3>备用素材库：今日小红书热搜</h3>
+      <p class="hint">来源：46.la 第三方热榜（非官方数据），2026 年 12 月 5 日读取。只有标题和热度，可直接拿来分析热词和标题套路。</p>
+      <button class="ghost" id="fillhot">一键填入热搜素材</button>
+      <ol id="hotlist"></ol>
+    </div>
   </section>
 
   <section class="card">
@@ -145,6 +156,10 @@ const DEMO=`标题：早上空腹一杯柠檬水，一周瘦3斤！！🍋
 评论：第四条做不到哈哈哈`;
 
 let sample=null, last=null;
+/* Backup library: Xiaohongshu hot-search titles, third-party list 46.la (unofficial), read 2026-12-05 */
+const HOT=[["用万能旅行拍照姿势美美出片","947.5万"],["耗时三年拍下古诗词里的中国","934.8万"],["我拍到了海鸥雨","903.2万"],["超日常美食教程速来get","886万"],["定格这一刻的日照金山","871.1万"],["你可以永远相信赛里木湖的美景","783.1万"],["拼豆上也可以作画了","749.8万"],["我的家庭旅行更像是打副本","737.1万"],["原来古诗词里的河南真的存在","727.8万"],["蒸出了奶香爆米花馒头","716.2万"],["这可能是江西最被低估的一座山","703万"],["海边日落赴一场温柔约会","689.4万"],["拼豆也能当火漆印章玩","241.7万"],["我创造了新型遛狗法","231.8万"],["用镜头捕捉四季如画","222.8万"],["笔墨重现课本诗意","213.5万"],["拍到了洱海的丁达尔效应","203.3万"],["珠圆玉润妆完全是淡颜天菜","193.8万"],["碎钻美甲指尖藏着细碎星光","184.5万"],["我来当旅行中的颜色猎手","175.7万"]];
+$('hotlist').innerHTML=HOT.map(([t,h])=>`<li>${esc(t)}<span>${esc(h)}</span></li>`).join('');
+$('fillhot').onclick=()=>{$('posts').value=HOT.map(([t,h],i)=>`标题：${t}\n热搜排名：第${i+1}名，热度 ${h}`).join('\n---\n');upd();$('st1').classList.remove('err');$('st1').textContent='已填入今日热搜 20 条（46.la 第三方热榜，12 月 5 日读取）。'};
 const split=t=>t.split(/\n\s*-{3,}\s*\n|\n\s*\n\s*\n/).map(s=>s.trim()).filter(Boolean);
 const upd=()=>{$('count').textContent=split($('posts').value).length+' 篇'};
 $('posts').addEventListener('input',upd);
