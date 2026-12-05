@@ -1,0 +1,37 @@
+# WeChat Article Layout
+
+A one-page browser tool that turns Markdown or plain text into a nicely styled WeChat Official Account (公众号) article.
+
+1. Paste your article on the left.
+2. Pick a style (Ink, Mint, Editorial, Tech, Sunset), a colour and a text size.
+3. Check the phone preview on the right.
+4. Press **Copy for WeChat** and paste into the body of the WeChat editor.
+
+## How it works
+
+- Every style is written as inline `style` attributes, because the WeChat editor removes `<style>` tags and classes.
+- The first `# ` line becomes the article title shown in the preview. Type it into WeChat's own title field; it is not included in the copied body.
+- `==text==` makes a highlight and `---` makes a divider.
+- Readers can't open outside links in WeChat, so links become numbered references at the end of the article. Links to `mp.weixin.qq.com` stay as links.
+- Image links show as placeholders in the preview. WeChat tries to save web images when you paste; re-upload any that fail in the editor.
+- The page opens in English. The **中文** button switches the interface and sample article to Chinese, and the choice is remembered in that browser.
+
+Open `index.html` in a browser. It needs no build step; it loads [marked](https://marked.js.org/) 4.3.0 from cdnjs.
+
+<details>
+<summary>中文说明</summary>
+
+一个网页小工具，把 Markdown 或纯文本排成好看的公众号文章。
+
+1. 左边粘贴文章。
+2. 选风格（墨白、薄荷、杂志、科技、暖橘）、主题色和字号。
+3. 右边看手机预览。
+4. 点「复制到公众号」，到公众号编辑器正文里粘贴。
+
+- 所有样式都写成行内样式，因为公众号编辑器会删掉 `<style>` 和 class。
+- 第一行 `# ` 会作为预览里的文章标题，请填到公众号的标题栏，复制的正文里不含它。
+- `==文字==` 是高亮，`---` 是分隔线。
+- 公众号里外部链接点不开，会变成文末的参考链接；`mp.weixin.qq.com` 的链接保留。
+- 预览里图片显示为占位。粘贴后公众号会尝试转存网络图片，失败的请在编辑器里重新上传。
+
+</details>
