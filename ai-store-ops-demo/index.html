@@ -5,97 +5,130 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI 店铺运营助手</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,600&family=Noto+Serif+SC:wght@600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Serif+SC:wght@900&display=swap">
 <style>
 /*
-VOICE: a sober operations desk; every claim carries its number.
-IDEA: a lab plate of one weekly cycle: data → diagnosis → persona → ads → content → launch → back.
-PICTURE: the loop ring, six stations, the current one lit, the round number at its centre.
-COLOUR and TYPE: white, ink #10131a, carmine #c1121f (risk), prussian #0b4f8a (action); Literata + Noto Serif SC titles.
-LAYOUT: loop and summary up top, one station at a time below, next-step button at the foot.
+VOICE: a launch film for one small dessert shop's week; big claims, each one backed by its number.
+IDEA: a scroll story; six full-bleed chapters of the operating loop, data first, results last, then round two.
+PICTURE: the hero's strawberry cloud cup plus giant outlined chapter numbers that drift as you scroll.
+COLOUR and TYPE: plum night #140d12, wine #2a0f1c, sugar pink #ffd3df, accent #ff8fb3; Anton figures, Noto Serif SC 900 headlines.
+LAYOUT: sticky chapter bar on top, one chapter per band, content up to 1240px, everything stacks below 860px.
 */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaf0);--mut:light-dark(#5b6170,#9aa1b2);--line:light-dark(#e3e5ea,#252a35);--soft:light-dark(#f5f6f8,#171b23);--red:light-dark(#c1121f,#ff6b6b);--blue:light-dark(#0b4f8a,#6fb0ff);--green:light-dark(#1d7a46,#5fd08f);--redbg:light-dark(#fbeaeb,#2a1517);--bluebg:light-dark(#e8f0f8,#132235)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--ink:#fff;--mut:#e3c8d3;--line:rgba(255,255,255,.14);--surf:rgba(255,255,255,.06);--acc:#ff8fb3;--accInk:#2a0f1c;--good:#7fe0b5;--bad:#ff8a8a;--ctl:rgba(255,255,255,.08)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Literata,"Noto Serif SC","Songti SC",serif;font-weight:600;line-height:1.15;text-wrap:balance;margin:0}
-h1{font-size:clamp(28px,4.4vw,44px)}h2{font-size:clamp(22px,3vw,30px)}h3{font-size:18px}
-.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:center;border-bottom:1px solid var(--line)}
-.lead{color:var(--mut);margin:12px 0 0;max-width:60ch}
-.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--soft);color:var(--mut);margin-top:14px}
-.ring{position:relative;aspect-ratio:1/1;max-height:380px;margin:0 auto;width:100%}
-.ring svg{width:100%;height:100%}
-.node{cursor:pointer}.node circle{fill:var(--bg);stroke:var(--line);stroke-width:2}.node text{fill:var(--ink);font-size:15px;text-anchor:middle}
-.node.on circle{fill:var(--blue);stroke:var(--blue)}.node.on text.n{fill:#fff}.node.done circle{stroke:var(--blue)}
-.node:focus-visible circle{stroke:var(--red);stroke-width:4}
-.steps{display:flex;gap:6px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
-.steps a{flex:none;text-decoration:none;color:var(--mut);padding:8px 14px;border-radius:99px;font-size:15px;min-height:40px;display:flex;align-items:center}
-.steps a.on{background:var(--ink);color:var(--bg)}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:20px 0}
-.kpi{background:var(--bg);padding:14px 16px}.kpi b{display:block;font:600 clamp(22px,3vw,30px)/1.1 Literata,serif;margin:4px 0;white-space:nowrap}
-.kpi span{font-size:13px;color:var(--mut)}.up{color:var(--green)}.dn{color:var(--red)}
-.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:#140d12;color:var(--ink);font:16px/1.6 system-ui,-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Serif SC","Songti SC",serif;font-weight:900;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(38px,6.6vw,92px);max-width:11em;letter-spacing:-.01em}
+h2{font-size:clamp(30px,4.8vw,64px);max-width:13em;letter-spacing:-.01em}
+h3{font-size:18px;font-family:system-ui,"PingFang SC",sans-serif;font-weight:700}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;position:relative;z-index:1}
+#prog{position:fixed;top:0;left:0;height:3px;width:0;background:var(--acc);z-index:40}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:10px max(4vw,14px);background:rgba(20,13,18,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08);color:#fff}
+.top .brand{font-weight:700;text-decoration:none;white-space:nowrap;font-size:15px}
+.steps{display:flex;gap:4px;overflow-x:auto;flex:1;scrollbar-width:none}
+.steps a{flex:none;text-decoration:none;color:#cdb3be;padding:8px 12px;border-radius:99px;font-size:14px;min-height:40px;display:flex;align-items:center;gap:6px;transition:background .3s,color .3s}
+.steps a b{font:400 13px Anton,sans-serif;opacity:.7}
+.steps a.on{background:#ff8fb3;color:#2a0f1c}.steps a.on b{opacity:1}
+.top .rd{font:400 15px Anton,sans-serif;color:#ff8fb3;white-space:nowrap}
+.panel{position:relative;overflow:hidden;min-height:100vh;padding:clamp(56px,9vw,120px) max(5vw,16px) clamp(48px,7vw,96px);background:var(--bg);color:var(--ink)}
+.t-hero{--bg:radial-gradient(circle at 18% 28%,#5a1d3a,#140d12 62%);display:grid;align-content:center}
+.t-dark{--bg:#140d12}
+.t-wine{--bg:#2a0f1c}
+.t-pink{--bg:#ffd3df;--ink:#2a0f1c;--mut:#5b3343;--line:rgba(42,15,28,.16);--surf:rgba(255,255,255,.55);--acc:#c22a5c;--accInk:#fff;--good:#1d7a4f;--bad:#c2213f;--ctl:rgba(255,255,255,.7);color-scheme:light}
+.bign{position:absolute;right:3%;top:clamp(24px,5vw,64px);font:400 clamp(130px,24vw,340px)/.8 Anton,sans-serif;color:transparent;-webkit-text-stroke:1.5px var(--acc);opacity:.38;pointer-events:none;will-change:transform;z-index:0}
+.kick{font-size:14px;color:var(--acc);margin:0 0 14px;font-weight:600}
+.lead{color:var(--mut);margin:18px 0 0;max-width:58ch;font-size:17px}
+.ph{margin-bottom:clamp(28px,4vw,48px)}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(20px,4vw,56px);align-items:center}
+.cup{width:100%;max-width:380px;margin:0 auto;display:block;animation:bob 6s ease-in-out infinite}
+.idx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 24px;margin-top:36px;max-width:640px}
+.idx a{display:flex;gap:10px;align-items:baseline;text-decoration:none;padding:10px 0;border-top:1px solid var(--line);font-size:15px;transition:color .25s}
+.idx a b{font:400 20px Anton,sans-serif;color:var(--acc)}.idx a:hover{color:var(--acc)}
+.hint{position:absolute;left:50%;bottom:22px;translate:-50% 0;font-size:13px;color:var(--mut);animation:hint 2.4s ease-in-out infinite}
+.mq{background:#ff8fb3;color:#2a0f1c;overflow:hidden;white-space:nowrap;padding:14px 0;font:400 clamp(20px,2.6vw,30px)/1 Anton,"Noto Serif SC",sans-serif}
+.mq span{display:inline-block;animation:mq 40s linear infinite;padding-left:24px}
+.mq i{font-style:normal;margin:0 18px;opacity:.6}
+.panel .body>*{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
+.panel.in .body>*{opacity:1;transform:none}
+.panel.in .body>*:nth-child(2){transition-delay:.08s}.panel.in .body>*:nth-child(3){transition-delay:.16s}.panel.in .body>*:nth-child(4){transition-delay:.24s}.panel.in .body>*:nth-child(n+5){transition-delay:.32s}
+.next{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;max-width:1240px;margin:clamp(40px,6vw,72px) auto 0;padding-top:20px;border-top:1px solid var(--line);text-decoration:none;font:900 clamp(20px,2.6vw,30px)/1.2 "Noto Serif SC",serif}
+.next span{font:400 clamp(26px,3.2vw,40px) Anton,sans-serif;color:var(--acc);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.next:hover span{transform:translateY(6px)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 0 28px}
+.kpi{background:var(--bg);padding:18px 16px 16px 0}.kpi b{display:block;font:400 clamp(32px,4.4vw,56px)/1 Anton,sans-serif;margin:8px 0 6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--mut)}.up{color:var(--good)}.dn{color:var(--bad)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.card{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}
-.card h3{margin-bottom:8px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:20px;backdrop-filter:blur(6px);transition:transform .4s cubic-bezier(.2,.8,.2,1),border-color .4s}
+.card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--acc) 45%,transparent)}
+.card h3{margin-bottom:10px}
 .fig{position:relative;min-height:260px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .fig text{font-size:12px;fill:var(--mut)}
-table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{font-weight:600;color:var(--mut);font-size:13px}td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto}
-.bar{display:grid;grid-template-columns:7em minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
-.bar i{display:block;height:12px;border-radius:3px;background:var(--blue)}.bar em{font-style:normal;text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
-.list{margin:0;padding:0;list-style:none}.list li{padding:10px 0;border-top:1px solid var(--line)}.list li:first-child{border-top:0}
+.bar{display:grid;grid-template-columns:7em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px;margin:8px 0}
+.bar i{display:block;height:10px;border-radius:99px;background:var(--acc);transform-origin:left;transition:transform 1s cubic-bezier(.2,.8,.2,1)}
+.panel:not(.in) .bar i{transform:scaleX(0)}
+.bar em{font-style:normal;text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
+.list{margin:0;padding:0;list-style:none}.list li{padding:12px 0;border-top:1px solid var(--line)}.list li:first-child{border-top:0}
 .list b{display:block}.list small{color:var(--mut);font-size:14px}
-.good h3{color:var(--green)}.risk h3{color:var(--red)}.act h3{color:var(--blue)}
-.badge{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;white-space:nowrap}
-.b-ok{background:var(--bluebg);color:var(--blue)}.b-bad{background:var(--redbg);color:var(--red)}.b-mid{background:var(--soft);color:var(--mut)}
+.good h3{color:var(--good)}.risk h3{color:var(--bad)}.act h3{color:var(--acc)}
+.badge{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;white-space:nowrap;border:1px solid var(--line)}
+.b-ok{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}.b-bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}.b-mid{color:var(--mut)}
 .note{font-size:13px;color:var(--mut)}
-.btn{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
-.btn.ghost{background:transparent;color:var(--ink)}.btn:disabled{opacity:.5;cursor:default}
-.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn{font:inherit;font-size:15px;font-weight:600;min-height:46px;padding:0 22px;border-radius:99px;border:1px solid var(--acc);background:var(--acc);color:var(--accInk);cursor:pointer;transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}.btn:disabled{opacity:.5;cursor:default;transform:none}
+.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
-label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
-select,input,textarea{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--mut)}
+select,input,textarea{font:inherit;font-size:16px;min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--ctl);color:var(--ink)}
+option{color:#1b1016;background:#fff}
 textarea{width:100%;min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
-.persona{border-top:4px solid var(--blue)}.persona .big{font:600 26px/1 Literata,serif}
-.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
-.banner{background:var(--bluebg);color:var(--blue);padding:12px 16px;border-radius:8px;margin-bottom:16px}
+.persona{border-top:3px solid var(--acc)}.persona .big{font:400 34px/1 Anton,sans-serif}
+.banner{background:var(--acc);color:var(--accInk);padding:14px 18px;border-radius:14px;margin:0 0 24px;font-weight:600}
 .heat{display:grid;grid-template-columns:4em repeat(7,minmax(0,1fr));gap:3px;font-size:12px;text-align:center}
-.heat div{padding:6px 0;border-radius:3px}.heat .h{color:var(--mut)}
-details{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-top:20px}summary{cursor:pointer;font-weight:600;min-height:32px}
-.sec{display:none}.sec.on{display:block}
+.heat div{padding:7px 0;border-radius:4px}.heat .h{color:var(--mut)}
+details{border:1px solid var(--line);border-radius:20px;padding:16px 20px;background:var(--surf)}summary{cursor:pointer;font-weight:700;min-height:36px;font-size:18px}
 .out{white-space:pre-wrap}
-.err{color:var(--red);font-size:14px}
-@media(max-width:860px){.top,.grid2,.grid3{grid-template-columns:minmax(0,1fr)}.ring{max-height:300px}}
+.err{color:var(--bad);font-size:14px}
+@keyframes mq{to{transform:translateX(-50%)}}
+@keyframes bob{50%{transform:translateY(-12px) rotate(-1.5deg)}}
+@keyframes hint{50%{transform:translateY(6px);opacity:.5}}
+@media(max-width:860px){.hero,.grid2,.grid3{grid-template-columns:minmax(0,1fr)}.cup{max-width:240px}.idx{grid-template-columns:repeat(2,minmax(0,1fr))}.top .brand{display:none}.panel{min-height:auto}.t-hero{min-height:92vh}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut)}.stack td:empty{display:none}.bar{grid-template-columns:5.5em minmax(0,1fr) 4em}}
-@media(prefers-reduced-motion:no-preference){.node circle{transition:fill .3s,stroke .3s}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.panel .body>*{opacity:1;transform:none}.panel:not(.in) .bar i{transform:none}html{scroll-behavior:auto}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header class="band top">
-  <div>
-    <h1>AI 店铺运营助手：看数据、定投流、写脚本，一周一轮</h1>
-    <p class="lead">AI 读店铺数据，诊断问题，画出客户画像，按画像做投流计划，写好脚本和分镜，再把模拟投放结果写回数据，进入下一轮优化。</p>
-    <span class="tag" id="shopTag">示例店铺：青山烘焙 · 虚构的模拟数据</span>
+<div id="prog"></div>
+<nav class="top" aria-label="章节"><a href="#hero" class="brand" id="brand">云朵甜品屋 · AI 运营</a><div class="steps" id="steps"></div><span class="rd" id="rd">ROUND 1</span></nav>
+<header class="panel t-hero" id="hero">
+  <span class="bign" data-par>W1</span>
+  <div class="wrap hero">
+    <div>
+      <p class="kick" id="shopTag">云朵甜品屋 · 虚构的模拟数据</p>
+      <h1>一周一轮，AI 帮甜品店把生意做大。</h1>
+      <p class="lead">AI 读店铺数据，找出问题，画出客户画像，按画像做投流计划，写好脚本和分镜，再把模拟投放的结果写回数据，进入下一轮。</p>
+      <nav class="idx" id="idx" aria-label="六个步骤"></nav>
+    </div>
+    <svg class="cup" viewBox="0 0 300 300" aria-label="草莓云朵杯插画"><ellipse cx="150" cy="276" rx="90" ry="10" fill="#000" opacity=".35"/><path d="M88 120h124l-14 146a10 10 0 0 1-10 9h-76a10 10 0 0 1-10-9z" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.35)" stroke-width="2"/><path d="M92 160h116l-3 34H95z" fill="#ff8fb3"/><path d="M95 194h110l-4 40H99z" fill="#f3c98b"/><path d="M99 234h102l-3 30H102z" fill="#ff8fb3" opacity=".75"/><path d="M92 120c4-34 30-44 58-44s54 10 58 44z" fill="#fff4f0"/><circle cx="118" cy="98" r="16" fill="#fff4f0"/><circle cx="182" cy="98" r="16" fill="#fff4f0"/><g transform="translate(150 62)"><path d="M0 34c-22-6-30-24-26-38 3-10 14-14 26-10 12-4 23 0 26 10 4 14-4 32-26 38z" fill="#ff3d6e"/><path d="M-14-12c6 2 10 2 14-4 4 6 8 6 14 4-2-6-8-10-14-10s-12 4-14 10z" fill="#6fbf73"/><ellipse cx="-10" cy="4" rx="1.6" ry="2.6" fill="#ffe9a8"/><ellipse cx="6" cy="2" rx="1.6" ry="2.6" fill="#ffe9a8"/><ellipse cx="-2" cy="14" rx="1.6" ry="2.6" fill="#ffe9a8"/><ellipse cx="12" cy="16" rx="1.6" ry="2.6" fill="#ffe9a8"/><ellipse cx="-14" cy="18" rx="1.6" ry="2.6" fill="#ffe9a8"/></g><path d="M104 132c0 30 4 70 6 120" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".35" fill="none"/></svg>
   </div>
-  <div class="ring"><svg id="ring" viewBox="0 0 400 400" role="img" aria-label="运营闭环"></svg></div>
+  <span class="hint">往下滚 ↓</span>
 </header>
-<nav class="steps" id="steps"></nav>
-<main class="band"><div class="wrap">
-  <div id="banner"></div>
-  <section class="sec" id="s-data"></section>
-  <section class="sec" id="s-diagnosis"></section>
-  <section class="sec" id="s-persona"></section>
-  <section class="sec" id="s-ads"></section>
-  <section class="sec" id="s-content"></section>
-  <section class="sec" id="s-launch"></section>
-  <div class="foot" id="foot"></div>
-
-  <details id="import">
+<div class="mq" aria-hidden="true"><span id="mq"></span></div>
+<section class="panel t-dark" id="data"><span class="bign" data-par>01</span><div class="wrap" id="banner"></div><div class="wrap body"></div><a class="next" href="#diagnosis">下一步 · AI 诊断<span>↓</span></a></section>
+<section class="panel t-pink" id="diagnosis"><span class="bign" data-par>02</span><div class="wrap body"></div><a class="next" href="#persona">下一步 · 客户画像<span>↓</span></a></section>
+<section class="panel t-wine" id="persona"><span class="bign" data-par>03</span><div class="wrap body"></div><a class="next" href="#ads">下一步 · 投流计划<span>↓</span></a></section>
+<section class="panel t-dark" id="ads"><span class="bign" data-par>04</span><div class="wrap body"></div><a class="next" href="#content">下一步 · 脚本分镜<span>↓</span></a></section>
+<section class="panel t-pink" id="content"><span class="bign" data-par>05</span><div class="wrap body"></div><a class="next" href="#launch">下一步 · 模拟投放<span>↓</span></a></section>
+<section class="panel t-wine" id="launch"><span class="bign" data-par>06</span><div class="wrap body"></div><a class="next" href="#hero">回到开头<span>↑</span></a></section>
+<section class="panel t-dark" id="import" style="min-height:auto"><div class="wrap">
+  <details>
     <summary>换成你自己的店铺数据（CSV）</summary>
     <p class="note">数据只在你这个浏览器里处理，不上传、不连接任何店铺或广告账户。准备两张表：订单表和投放表，第一行是英文列名，日期用 YYYY-MM-DD。</p>
     <div class="grid2">
@@ -116,8 +149,8 @@ details{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin
     </div>
     <div class="row" style="margin-top:16px"><button class="btn" id="doImport">用这些数据重新分析</button><button class="btn ghost" id="doReset">恢复示例数据</button><span id="impMsg" class="note"></span></div>
   </details>
-  <p class="note" style="margin-top:20px">演示说明：所有数字来自虚构的模拟数据或你导入的表格；投流计划只是建议，页面不连接任何店铺后台或广告账户，也不会花钱。诊断和脚本默认由页面内的规则生成，点「让 Claude 写」时才会调用 Claude。</p>
-</div></main>
+  <p class="note" style="margin-top:24px">演示说明：所有数字来自虚构的模拟数据或你导入的表格；投流计划只是建议，页面不连接任何店铺后台或广告账户，也不会花钱。诊断和脚本默认由页面内的规则生成，点「让 Claude 写」时才会调用 Claude。</p>
+</div></section>
 
 <script>
 {
@@ -135,19 +168,19 @@ const D2N=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864
 const N2D=n=>{const x=new Date(n*864e5);return x.getUTCFullYear()+'-'+String(x.getUTCMonth()+1).padStart(2,'0')+'-'+String(x.getUTCDate()).padStart(2,'0')};
 const DOW=s=>new Date(D2N(s)*864e5).getUTCDay();
 
-/* Fictional sample shop: Qingshan Bakery (青山烘焙). */
+/* Fictional sample shop: Cloud Dessert House (云朵甜品屋). */
 const PRODUCTS=[
- {name:'芋泥麻薯包',price:16,sp:['芋泥每天现蒸现压','咬开能拉丝的麻薯']},
- {name:'生吐司',price:28,sp:['不加一滴水的牛奶面团','撕开像棉花一样的拉丝']},
+ {name:'芋泥波波杯',price:22,sp:['芋泥每天现蒸现压','一口一颗的 Q 弹波波']},
+ {name:'抹茶千层',price:36,sp:['二十层手工饼皮','微苦回甘的宇治抹茶']},
  {name:'巴斯克芝士蛋糕',price:88,sp:['表面焦香、中间流心','整只 6 寸，适合分享']},
- {name:'肉松小贝',price:22,sp:['肉松铺满每一面','孩子放学最爱的那一口']},
- {name:'草莓奶油盒子',price:36,sp:['季节限定的丹东草莓','一勺挖到底的奶油层次']},
- {name:'美式可颂套餐',price:25,sp:['现磨美式配黄油可颂','8 点前出餐不排队']}];
+ {name:'纸杯蛋糕礼盒',price:58,sp:['四只四种口味的奶油霜','生日和送礼直接带走']},
+ {name:'草莓云朵杯',price:36,sp:['季节限定的丹东草莓','一勺挖到底的奶油层次']},
+ {name:'杨枝甘露',price:26,sp:['现切芒果和西柚粒','椰浆打底，不腻']}];
 const ARCH=[ // customer archetypes used only to generate sample data
- {w:33,age:'25-34',gF:.3,hours:[7,8,8,9,12],prod:[5,0,1],ch:['美团外卖','到店'],chw:[5,5],area:'写字楼区',wkd:.8,rep:.45},
- {w:30,age:'18-24',gF:.9,hours:[14,15,16,16,17],prod:[4,2,0],ch:['小红书引流','抖音团购','到店'],chw:[4,4,2],area:'商圈',wkd:.45,rep:.2},
- {w:24,age:'35-44',gF:.85,hours:[18,19,19,20,21],prod:[1,3,0],ch:['抖音团购','美团外卖'],chw:[6,4],area:'住宅区',wkd:.55,rep:.4},
- {w:13,age:'35-44',gF:.2,hours:[17,18,19,20],prod:[2,4],ch:['美团外卖','到店'],chw:[7,3],area:'住宅区',wkd:.35,rep:.15}];
+ {w:33,age:'25-34',gF:.3,hours:[12,13,13,14,15],prod:[5,0,1],ch:['美团外卖','到店'],chw:[6,4],area:'写字楼区',wkd:.8,rep:.45},
+ {w:30,age:'18-24',gF:.9,hours:[14,15,16,16,17],prod:[4,0,1],ch:['小红书引流','抖音团购','到店'],chw:[4,4,2],area:'商圈',wkd:.45,rep:.2},
+ {w:24,age:'35-44',gF:.85,hours:[18,19,19,20,21],prod:[3,0,5],ch:['抖音团购','美团外卖'],chw:[6,4],area:'住宅区',wkd:.55,rep:.4},
+ {w:13,age:'35-44',gF:.2,hours:[17,18,19,20],prod:[2,3],ch:['美团外卖','到店'],chw:[7,3],area:'住宅区',wkd:.35,rep:.15}];
 
 function sampleData(){
   const r=rng(20261204),orders=[],ads=[],start=D2N('2026-11-07'),days=28;
@@ -163,8 +196,8 @@ function sampleData(){
       if(c.seen&&r()>a.rep+.35)continue;
       let pi=pick(r,a.prod);
       if(pi===4&&r()>0.3+t*0.7)continue; // seasonal strawberry box ramps up
-      if(pi===1&&r()<t*0.45)pi=3; // toast slowly losing ground
-      const p=PRODUCTS[pi],qty=pi===2?1:pick(r,[1,1,2,3]),ch=pick(r,a.ch,a.chw);
+      if(pi===1&&r()<t*0.45)pi=0; // matcha crepe slowly losing ground
+      const p=PRODUCTS[pi],qty=pi===2||pi===3?1:pick(r,[1,1,2,3]),ch=pick(r,a.ch,a.chw);
       const disc=ch==='抖音团购'?.85:ch==='美团外卖'?.92:1;
       let refund=0;if(ch==='美团外卖'&&pi===2&&r()<0.06+t*0.2)refund=1;else if(r()<0.012)refund=1;
       orders.push({date,hour:pick(r,a.hours),channel:ch,product:p.name,qty,amount:Math.round(p.price*qty*disc*10)/10,customer_id:c.id,gender:c.g,age_band:a.age,area:a.area,is_new:c.seen?0:1,refund});
@@ -270,7 +303,7 @@ function diagnose(m){
 
 /* ================= Rules: ad plan ================= */
 const HOOKS=['产品特写','福利价钩子','人群痛点','门店现场'];
-let ST={shop:'青山烘焙',round:1,budget:2000,goal:'sales',queue:{},winners:{},history:[],sim:null,lastAI:null,content:{}};
+let ST={shop:'云朵甜品屋',round:1,budget:2000,goal:'sales',queue:{},winners:{},history:[],sim:null,lastAI:null,content:{}};
 function buildPlan(m,ps){
   const plats=m.plats.length?m.plats:[];
   const score=p=>{const c=p.cur.spend?p.cur:p.all;const nr=pct(m.O.filter(o=>o.is_new&&chan2plat(o.channel,m.platNames)===p.name).length,m.O.filter(o=>chan2plat(o.channel,m.platNames)===p.name).length);
@@ -294,19 +327,19 @@ function buildPlan(m,ps){
 }
 
 /* ================= Rules: content ================= */
-const PAIN={早餐:'早上赶地铁，来不及吃早饭？',午间:'中午只有半小时，不想再吃外卖盒饭？',下午茶:'下午三点开会犯困，想吃点甜的？',晚间:'孩子放学喊饿，晚饭前垫一口吃什么？'};
+const PAIN={早餐:'早上赶地铁，来不及吃早饭？',午间:'午饭后想来点甜的，又怕太腻？',下午茶:'下午三点开会犯困，想吃点甜的？',晚间:'孩子放学喊饿，晚饭前垫一口吃什么？'};
 const OFFER={抖音:'团购券 9.9 元尝鲜（示例优惠）',美团:'外卖满 30 减 8（示例优惠）',小红书:'到店报暗号送一份小点心（示例优惠）'};
 function platKey(p){return p.includes('抖音')?'抖音':p.includes('小红书')?'小红书':'美团'}
 function genContent(prod,per,plat,len,hook){
   const known=PRODUCTS.find(x=>x.name===prod.name),pr=known||{sp:['当天现做','用料看得见']};
-  const k=platKey(plat),offer=OFFER[k],pain=PAIN[per.dp]||'想找一家靠谱的面包店？',price=Math.round(prod.price);
-  const opening={产品特写:known?`（特写）刀切开${prod.name}的一瞬间——${pr.sp[0]}。`:`（特写）${prod.name}的第一口——${pr.sp[0]}。`,福利价钩子:`${price} 元的${prod.name}，今天${offer.replace(/（示例优惠）/,'')}，你没听错。`,人群痛点:pain,门店现场:known?`早上 5 点，我们的烤箱已经开了。今天第一炉是${prod.name}。`:`开门前一小时，我们已经在准备今天的${prod.name}。`}[hook];
+  const k=platKey(plat),offer=OFFER[k],pain=PAIN[per.dp]||'想找一家好吃的甜品店？',price=Math.round(prod.price);
+  const opening={产品特写:known?`（特写）勺子挖开${prod.name}的一瞬间——${pr.sp[0]}。`:`（特写）${prod.name}的第一口——${pr.sp[0]}。`,福利价钩子:`${price} 元的${prod.name}，今天${offer.replace(/（示例优惠）/,'')}，你没听错。`,人群痛点:pain,门店现场:known?`开门前两小时，后厨已经在打奶油了。今天第一批是${prod.name}。`:`开门前一小时，我们已经在准备今天的${prod.name}。`}[hook];
   const titles=[`${prod.name}｜${pr.sp[0]}`,hook==='人群痛点'?pain.replace(/？$/,'')+'？这一口刚好':`${per.label.split('·')[1]}都在回购的${prod.name}`,`附近${per.area||'3 公里'}的人，${k==='小红书'?'私藏':'冲'}这家店`];
   const mid=[`${pr.sp[0]}，${pr.sp[1]||'每天限量'}。`,`${per.dp==='早餐'?'8 点前到店，不用排队，拿了就走。':per.dp==='晚间'?'下单 30 分钟送到，晚饭前刚好。':'一个人吃刚好，带去办公室分着吃也够。'}`];
   const cta=k==='抖音'?`点左下角团购，${offer}。`:k==='美团'?`美团搜「${ST.shop}」，${offer}。`:`收藏这篇，到店${offer.replace(/（示例优惠）/,'')}（示例优惠）。`;
   const vo=len===15?[{t:'0–3s',x:opening},{t:'3–10s',x:mid[0]},{t:'10–15s',x:cta}]:[{t:'0–3s',x:opening},{t:'3–10s',x:mid[0]},{t:'10–18s',x:mid[1]},{t:'18–25s',x:`今天${per.dp}时段，很多${per.label.split('·')[1]}都是这样点的：${prod.name}${per.prods[1]&&per.prods[1]!==prod.name?' 加 '+per.prods[1]:''}。`},{t:'25–30s',x:cta}];
   const shots15=[['0–3s','切开/掰开产品，流心或拉丝特写','微距推近，慢动作','大字：'+titles[0].split('｜')[1]],['3–6s','产品整体 45° 摆拍，热气','缓慢环绕','价格标签 ¥'+price],['6–10s','顾客咬第一口的表情（不露全脸也可）','手持跟拍','字幕：'+pr.sp[1]],['10–13s','门头和柜台，店员递出纸袋','横移','门店名 + 距离'],['13–15s','优惠信息卡','定格','字幕：'+offer]];
-  const shots30=[shots15[0],['3–6s','原料特写：'+pr.sp[0],'俯拍','字幕：'+pr.sp[0]],['6–10s','烘焙过程，出炉开烤箱','固定机位','字幕：每天现做'],shots15[1],['14–18s',per.dp==='早餐'?'上班族在柜台扫码取餐':per.dp==='晚间'?'外卖袋放到家门口':'两三个朋友在店里分着吃','手持跟拍','字幕：'+mid[1]],shots15[2],shots15[3],['27–30s','优惠信息卡 + 下单按钮位置提示','定格','字幕：'+offer]];
+  const shots30=[shots15[0],['3–6s','原料特写：'+pr.sp[0],'俯拍','字幕：'+pr.sp[0]],['6–10s','后厨裱花、装杯过程','固定机位','字幕：每天现做'],shots15[1],['14–18s',per.dp==='早餐'?'上班族在柜台扫码取餐':per.dp==='晚间'?'外卖袋放到家门口':'两三个朋友在店里分着吃','手持跟拍','字幕：'+mid[1]],shots15[2],shots15[3],['27–30s','优惠信息卡 + 下单按钮位置提示','定格','字幕：'+offer]];
   const shots=(len===15?shots15:shots30).map((s,i)=>({no:i+1,t:s[0],visual:s[1],camera:s[2],caption:s[3]}));
   const tags=k==='美团'?['#'+prod.name,'#附近美食','#外卖推荐']:['#'+prod.name,'#'+(per.area||'本地')+'美食','#探店','#'+per.dp+'吃什么'];
   const body=`${opening}\n\n${mid.join('\n')}\n\n${cta}\n\n${tags.join(' ')}`;
@@ -349,24 +382,12 @@ let M,PS,PLAN,sample=null,downloads=null;
 
 function recompute(){M=analyze(DATA);PS=personas(M);PLAN=buildPlan(M,PS)}
 
-function drawRing(cur){
-  const svg=document.getElementById('ring'),cx=200,cy=200,R0=150;
-  let h=`<circle cx="200" cy="200" r="${R0}" fill="none" stroke="var(--line)" stroke-width="2"/>`;
-  STEPS.forEach((s,i)=>{const a=-Math.PI/2+i*Math.PI/3,a2=a+Math.PI/3-0.32,a1=a+0.32;
-    h+=`<path d="M${cx+R0*Math.cos(a1)} ${cy+R0*Math.sin(a1)} A${R0} ${R0} 0 0 1 ${cx+R0*Math.cos(a2)} ${cy+R0*Math.sin(a2)}" fill="none" stroke="var(--blue)" stroke-width="3" marker-end="url(#ah)" opacity="${i<STEPS.findIndex(x=>x[0]===cur)?1:.25}"/>`});
-  h=`<defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--blue)"/></marker></defs>`+h;
-  const ci=STEPS.findIndex(x=>x[0]===cur);
-  STEPS.forEach((s,i)=>{const a=-Math.PI/2+i*Math.PI/3,x=cx+R0*Math.cos(a),y=cy+R0*Math.sin(a),lx=cx+(R0+0)*Math.cos(a),ly=y+(Math.sin(a)>0.3?52:Math.sin(a)<-0.3?-40:46);
-    h+=`<g class="node ${i===ci?'on':i<ci?'done':''}" tabindex="0" role="link" aria-label="${s[1]}" data-go="${s[0]}"><circle cx="${x}" cy="${y}" r="26"/><text class="n" x="${x}" y="${y+5}" style="font-weight:600">${i+1}</text><text x="${lx}" y="${ly}">${s[1]}</text></g>`});
-  h+=`<text x="200" y="192" text-anchor="middle" style="font:600 46px Literata,serif;fill:var(--ink)">${ST.round}</text><text x="200" y="222" text-anchor="middle" style="font-size:15px;fill:var(--mut)">第 ${ST.round} 轮 · 每轮 7 天</text>`;
-  svg.innerHTML=h;
-}
-
 function vData(){
   const c=M.cur,p=M.prev;
-  return`<h2>店铺数据：${esc(M.start)} 至 ${esc(M.end)}</h2><p class="note">KPI 对比近 14 天和前 14 天。${ST.round>1?`已包含前 ${ST.round-1} 轮模拟投放写回的数据。`:''}</p>
+  const g=pct(c.rev,p.rev)-1;
+  return`${head(1,`两周卖了 ${Y(c.rev)}，${g>=0?'比前两周多':'比前两周少'} ${P(Math.abs(g))}。`,`${esc(M.start)} 至 ${esc(M.end)}，近 14 天对比前 14 天。${ST.round>1?`已包含前 ${ST.round-1} 轮模拟投放写回的数据。`:''}`)}
   <div class="kpis">${[['营业额',Y(c.rev),chg(c.rev,p.rev)],['订单',c.n,chg(c.n,p.n)],['客单价',Y(c.aov),chg(c.aov,p.aov)],['复购率',P(c.repeat),chg(c.repeat,p.repeat)],['退款率',P(c.refund),chg(c.refund,p.refund,1)],['投流花费',Y(c.spend),chg(c.spend,p.spend,1)],['投流 ROI',R(c.roas),chg(c.roas,p.roas)]].map(k=>`<div class="kpi"><span>${k[0]}</span><b>${k[1]}</b><span>${k[2]||'&nbsp;'}</span></div>`).join('')}</div>
-  <div class="card"><h3>每日营业额与投流花费</h3><p class="note"><span style="color:var(--blue)">━ 营业额</span>　<span style="color:var(--red)">▮ 投流花费</span></p><div class="fig"><svg id="dailyChart" aria-label="每日营业额折线和投流花费柱"></svg></div></div>
+  <div class="card"><h3>每日营业额与投流花费</h3><p class="note"><span style="color:var(--acc)">━ 营业额</span>　<span>▮ 投流花费</span></p><div class="fig"><svg id="dailyChart" aria-label="每日营业额折线和投流花费柱"></svg></div></div>
   <div class="grid2" style="margin-top:24px">
     <div class="card"><h3>商品表现（近 14 天）</h3><table class="stack"><thead><tr><th>商品</th><th class="n">营业额</th><th class="n">件数</th><th class="n">环比</th></tr></thead><tbody>${M.products.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${Y(x.rev)}</td><td class="n">${x.units}</td><td class="n">${x.prev?chg(x.rev,x.prev):'新'}</td></tr>`).join('')}</tbody></table></div>
     <div class="card"><h3>下单时段</h3>${(()=>{const mx=Math.max(...M.hours,1);return M.hours.map((n,h)=>n?`<div class="bar"><span>${h}:00</span><i style="width:${n/mx*100}%"></i><em>${n} 单</em></div>`:'').join('')})()}</div>
@@ -378,10 +399,10 @@ function drawDaily(){
   const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const pl=48,pr=12,pt=12,pb=28,d=M.daily,mx=Math.max(...d.map(x=>x.rev),1)*1.1,ms=Math.max(...d.map(x=>x.spend),1)*3;
     const X=i=>pl+(W-pl-pr)*(i+0.5)/d.length,Yr=v=>pt+(H-pt-pb)*(1-v/mx),bw=Math.max(2,(W-pl-pr)/d.length*0.5);
     let h='';for(let t=0;t<=3;t++){const v=mx*t/3;h+=`<line x1="${pl}" x2="${W-pr}" y1="${Yr(v)}" y2="${Yr(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${Yr(v)+4}" text-anchor="end">${W<520?Math.round(v/1000)+'k':Math.round(v)}</text>`}
-    d.forEach((x,i)=>{const bh=(H-pt-pb)*x.spend/ms;h+=`<rect x="${X(i)-bw/2}" y="${H-pb-bh}" width="${bw}" height="${bh}" fill="var(--red)" opacity=".55"><title>${x.d} 花费 ${Y(x.spend)}</title></rect>`;
+    d.forEach((x,i)=>{const bh=(H-pt-pb)*x.spend/ms;h+=`<rect x="${X(i)-bw/2}" y="${H-pb-bh}" width="${bw}" height="${bh}" fill="var(--mut)" opacity=".45"><title>${x.d} 花费 ${Y(x.spend)}</title></rect>`;
       if(i%(W<520?7:4)===0)h+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${x.d.slice(5)}</text>`});
-    h+=`<polyline fill="none" stroke="var(--blue)" stroke-width="2.5" points="${d.map((x,i)=>X(i)+','+Yr(x.rev)).join(' ')}"/>`;
-    if(ST.round>1){const k=d.length-7*(ST.round-1);if(k>0)h+=`<line x1="${X(k)-((W-pl-pr)/d.length)/2}" x2="${X(k)-((W-pl-pr)/d.length)/2}" y1="${pt}" y2="${H-pb}" stroke="var(--ink)" stroke-dasharray="4 4"/><text x="${X(k)}" y="${pt+12}">模拟投放起</text>`}
+    h+=`<polyline fill="none" stroke="var(--acc)" stroke-width="3" points="${d.map((x,i)=>X(i)+','+Yr(x.rev)).join(' ')}"/>`;
+    if(ST.round>1){const k=d.length-7*(ST.round-1);if(k>0)h+=`<line x1="${X(k)-((W-pl-pr)/d.length)/2}" x2="${X(k)-((W-pl-pr)/d.length)/2}" y1="${pt}" y2="${H-pb}" stroke="var(--ink)" stroke-dasharray="4 4" opacity=".6"/><text x="${X(k)}" y="${pt+12}">模拟投放起</text>`}
     s.innerHTML=h};
   if(window._ro)window._ro.disconnect();window._ro=new ResizeObserver(draw);window._ro.observe(s);draw();
 }
@@ -389,33 +410,35 @@ function drawDaily(){
 function listHTML(cls,title,items){return`<div class="card ${cls}"><h3>${title}</h3><ul class="list">${items.length?items.map(x=>`<li><b>${esc(x.t)}</b><small>${esc(x.d)}</small></li>`).join(''):'<li><small>暂无</small></li>'}</ul></div>`}
 function vDiagnosis(){
   const dg=ST.lastAI&&ST.lastAI.round===ST.round?ST.lastAI.data:diagnose(M);
-  return`<h2>AI 诊断：哪里做得好，哪里要改</h2><p class="note">${ST.lastAI&&ST.lastAI.round===ST.round?'这份由 Claude 根据下面的数据摘要写成。':'规则引擎根据数据自动生成，数字都能在「店铺数据」里核对。'}</p>
-  <div class="grid3" style="margin-top:16px">${listHTML('good','做得好',dg.good)}${listHTML('risk','要注意',dg.risk)}${listHTML('act','下一步',dg.act)}</div>
+  const star=M.products.filter(p=>p.prev>0).sort((a,b)=>b.g-a.g)[0];
+  return`${head(2,star&&star.g>0?`${esc(star.name)} 涨了 ${P(star.g)}，这周就推它。`:'先看哪里做得好，哪里要改。',ST.lastAI&&ST.lastAI.round===ST.round?'这份由 Claude 根据数据摘要写成。':'规则引擎根据数据自动生成，每条都带数字，能在 01 里核对。')}
+  <div class="grid3">${listHTML('good','做得好',dg.good)}${listHTML('risk','要注意',dg.risk)}${listHTML('act','下一步',dg.act)}</div>
   <div class="row" style="margin-top:16px"><button class="btn ghost" id="aiDiag" hidden>让 Claude 写诊断</button><span id="aiDiagMsg" class="note"></span></div>`;
 }
 
 function vPersona(){
   const tags=p=>[p.dp==='早餐'?'通勤':p.dp==='下午茶'?'颜值':p.dp==='晚间'?'囤货':'午餐',p.age==='18-24'?'爱打卡':p.age==='35-44'?'重性价比':'重效率',p.wk>0.4?'周末型':'工作日型'];
   const play=p=>{const k=platKey(p.plat||'');return`${esc(p.plat||'—')}；${p.dp}前 1 小时开投；${k==='小红书'?'笔记种草 + 到店暗号':k==='抖音'?'短视频 + 团购券':'搜索位 + 满减'}；主推 ${esc(p.prods[0])}`};
-  return`<h2>客户画像：谁在买，什么时候买，买什么</h2><p class="note">按「主要下单时段 × 年龄段 × 性别」把近 28 天的顾客分群，取营业额最高的 ${PS.length} 群。</p>
-  <div class="grid2" style="margin-top:16px">${PS.map(p=>`<div class="card persona"><h3>${esc(p.label)}</h3>
+  if(!PS.length)return head(3,'还没有足够的顾客数据。');
+  return`${head(3,`${PS.length} 群人撑起了生意，最大的是「${esc(PS[0].label)}」。`,`按「主要下单时段 × 年龄段 × 性别」把近 28 天的顾客分群，取营业额最高的 ${PS.length} 群。`)}
+  <div class="grid2">${PS.map(p=>`<div class="card persona"><h3>${esc(p.label)}</h3>
    <div class="row" style="gap:24px;margin:8px 0"><div><div class="big">${P(p.share)}</div><span class="note">顾客占比</span></div><div><div class="big">${P(p.revShare)}</div><span class="note">营业额占比</span></div><div><div class="big">${Y(p.aov)}</div><span class="note">客单价</span></div></div>
    <table><tbody><tr><td>常买</td><td>${p.prods.map(esc).join('、')}</td></tr><tr><td>常用渠道</td><td>${esc(p.ch)}${p.ch2?'、'+esc(p.ch2):''}</td></tr><tr><td>高峰</td><td>${p.hours.map(h=>h+':00').join('、')}，周末单占 ${P(p.wk)}</td></tr><tr><td>区域</td><td>${esc(p.area)}</td></tr><tr><td>复购率</td><td>${P(p.repeat)}</td></tr><tr><td>标签</td><td>${tags(p).map(t=>`<span class="badge b-mid">${t}</span>`).join(' ')}</td></tr><tr><td>推广打法</td><td>${play(p)}</td></tr></tbody></table></div>`).join('')}</div>`;
 }
 
 function vAds(){
-  if(!PLAN.lines.length)return`<h2>投流计划</h2><p class="note">需要投放表才能做投流计划。请在下方「换成你自己的店铺数据」里导入 ads.csv。</p>`;
+  if(!PLAN.lines.length)return head(4,'需要投放表才能做投流计划。','请在页面底部「换成你自己的店铺数据」里导入 ads.csv。');
   const L=PLAN.lines,days=['一','二','三','四','五','六','日'];
   const maxP=Math.max(...PLAN.pace);
-  return`<h2>投流计划：第 ${ST.round} 轮（7 天）</h2><p class="note">这是建议，不会连接广告账户，也不会花钱。预算按各平台近 14 天的投入产出比分配，每个平台至少留 10% 做测试。</p>
-  <div class="row" style="margin:16px 0"><label class="f">本轮预算（7 天，元）<input type="number" id="budget" min="300" step="100" value="${ST.budget}"></label>
+  return`${head(4,`${Y(ST.budget)} / 7 天，钱花在投入产出比最高的地方。`,`第 ${ST.round} 轮计划。这是建议，不会连接广告账户，也不会花钱。预算按各平台近 14 天的投入产出比分配，每个平台至少留 10% 做测试。`)}
+  <div class="row" style="margin:0 0 20px"><label class="f">本轮预算（7 天，元）<input type="number" id="budget" min="300" step="100" value="${ST.budget}"></label>
   <label class="f">目标<select id="goal"><option value="sales">冲销量</option><option value="new">拉新客</option><option value="roi">提 ROI</option></select></label></div>
   <div class="card"><h3>预算分配</h3>${L.map(l=>`<div class="bar"><span>${esc(l.name)}</span><i style="width:${l.share*100}%"></i><em>${Y(l.budget)}</em></div>`).join('')}<p class="note">平均每天 ${Y(ST.budget/7)}，周五到周日加量。</p></div>
   <div class="card" style="margin-top:24px"><h3>人群、素材和目标</h3><div class="scroll"><table class="stack"><thead><tr><th>平台</th><th>定向人群</th><th>本轮测试素材</th><th class="n">目标 ROI</th><th class="n">单均获客上限</th></tr></thead><tbody>
   ${L.map(l=>`<tr><td>${esc(l.name)}</td><td>${l.aud?esc(l.aud.label)+`<br><span class="note">${esc(l.aud.age)} 岁 · ${esc(l.aud.g)} · ${esc(l.aud.area)} 3–5 公里</span>`:'—'}</td><td>${l.tests.map((h,i)=>`<a href="#content" data-pre="${esc(l.name)}|${esc(h)}">${'AB'[i]}：${h}${h===ST.winners[l.name]?'（上轮胜出）':''}</a>`).join('<br>')}</td><td class="n">≥ ${R(l.targetRoas)}</td><td class="n">${Y(l.cpaCap)}</td></tr>`).join('')}</tbody></table></div><p class="note">点素材名可直接去写这条素材的脚本。</p></div>
   <div class="grid2" style="margin-top:24px">
    <div class="card"><h3>投放节奏</h3><div class="heat"><div></div>${days.map(d=>`<div class="h">周${d}</div>`).join('')}
-   ${PLAN.slots.map(s=>`<div class="h" style="text-align:left">${s.l.split(' ')[0]}</div>${PLAN.pace.map(p=>{const v=s.v*p/maxP;return`<div style="background:color-mix(in srgb,var(--blue) ${Math.round(v*85)}%,transparent);color:${v>0.55?'#fff':'var(--ink)'}">${Math.round(v*100)}</div>`}).join('')}`).join('')}</div><p class="note">数字是相对投放强度（100 = 最强），来自各时段的下单量和周末加量。</p></div>
+   ${PLAN.slots.map(s=>`<div class="h" style="text-align:left">${s.l.split(' ')[0]}</div>${PLAN.pace.map(p=>{const v=s.v*p/maxP;return`<div style="background:color-mix(in srgb,var(--acc) ${Math.round(v*90)}%,transparent);color:${v>0.55?'var(--accInk)':'var(--ink)'}">${Math.round(v*100)}</div>`}).join('')}`).join('')}</div><p class="note">数字是相对投放强度（100 = 最强），来自各时段的下单量和周末加量。</p></div>
    <div class="card"><h3>止损和调整规则</h3><ul class="list"><li><b>连续 2 天 ROI 低于 1.2</b><small>该平台预算降 30%，挪给 ROI 最高的平台。</small></li><li><b>点击率低于 1%</b><small>素材不吸引人，换下一个钩子类型。</small></li><li><b>点击率高、下单率低于 2%</b><small>问题在团购价或落地页，先改价格和商品图，不换素材。</small></li><li><b>单均获客超过上限</b><small>收窄定向：只投 3 公里内和高峰时段。</small></li></ul></div>
   </div>
   <div class="card" style="margin-top:24px"><h3>投放追踪（近 14 天，按素材）</h3><div class="scroll"><table class="stack"><thead><tr><th>平台 / 素材</th><th class="n">花费</th><th class="n">点击率</th><th class="n">下单率</th><th class="n">获客成本</th><th class="n">ROI</th><th>建议</th></tr></thead><tbody>
@@ -427,8 +450,9 @@ function vContent(){
   if(!c.prod||!prods.includes(c.prod))c.prod=(M.products.filter(p=>p.prev>0).sort((a,b)=>b.g-a.g)[0]||M.products[0]||{}).name;
   if(c.per==null||!PS[c.per])c.per=0;if(!c.plat||!M.platNames.includes(c.plat))c.plat=M.platNames[0]||'抖音本地推';if(!c.len)c.len=15;if(!c.hook)c.hook=HOOKS[0];
   const opt=(arr,v)=>arr.map(([val,lab])=>`<option value="${esc(val)}"${String(val)===String(v)?' selected':''}>${esc(lab)}</option>`).join('');
-  return`<h2>脚本和分镜：按画像和投流计划写素材</h2><p class="note">选好商品、人群、平台和钩子，自动生成标题、口播、文案和分镜表。分镜可以直接交给拍摄或剪辑；本演示不直接生成视频。</p>
-  <div class="row" style="margin:16px 0">
+  if(!PS.length||!M.products.length)return head(5,'还没有足够的数据来写脚本。');
+  return`${head(5,'按画像写好脚本和分镜，拿去就能拍。','选好商品、人群、平台和钩子，生成标题、口播、文案和分镜表。分镜可以直接交给拍摄或剪辑；本演示不直接生成视频。在 04 里点素材名也会跳到这里。')}
+  <div class="row" style="margin:0 0 20px">
    <label class="f">商品<select id="cProd">${opt(prods.map(x=>[x,x]),c.prod)}</select></label>
    <label class="f">人群<select id="cPer">${opt(PS.map((p,i)=>[i,p.label]),c.per)}</select></label>
    <label class="f">平台<select id="cPlat">${opt(M.platNames.map(x=>[x,x]),c.plat)}</select></label>
@@ -448,12 +472,12 @@ function renderContent(g,byAI){
 function contentNow(){const c=ST.content,prod=M.products.find(p=>p.name===c.prod)||M.products[0],per=PS[c.per]||PS[0];if(!prod||!per)return null;return{prod,per,g:genContent(prod,per,c.plat,+c.len,c.hook)}}
 
 function vLaunch(){
-  if(!PLAN.lines.length)return`<h2>模拟投放</h2><p class="note">需要投放表才能模拟投放。请先导入 ads.csv。</p>`;
+  if(!PLAN.lines.length)return head(6,'需要投放表才能模拟投放。','请先在页面底部导入 ads.csv。');
   const s=ST.sim;
   const hist=ST.history.length?`<div class="card" style="margin-top:24px"><h3>每轮成绩</h3><table class="stack"><thead><tr><th>轮次</th><th class="n">花费</th><th class="n">投流成交</th><th class="n">ROI</th><th class="n">新客</th></tr></thead><tbody>${ST.history.map(h=>`<tr><td>第 ${h.round} 轮</td><td class="n">${Y(h.spend)}</td><td class="n">${Y(h.rev)}</td><td class="n">${R(h.roas)}</td><td class="n">${h.newCust}</td></tr>`).join('')}</tbody></table></div>`:'';
-  if(!s)return`<h2>模拟投放：按计划跑 7 天，看结果</h2><p class="note">用模拟器按第 ${ST.round} 轮投流计划（预算 ${Y(ST.budget)}）跑 7 天，生成每个平台、每条素材的模拟结果。不会真的投放或花钱。</p><button class="btn" id="runSim" style="margin-top:16px">开始模拟投放 7 天</button>${hist}`;
+  if(!s)return`${head(6,'按计划跑 7 天，看哪条素材赢。',`用模拟器按第 ${ST.round} 轮投流计划（预算 ${Y(ST.budget)}）跑 7 天，生成每个平台、每条素材的模拟结果。不会真的投放或花钱。`)}<div><button class="btn" id="runSim">开始模拟投放 7 天</button></div>${hist}`;
   const best=[...s.byP].sort((a,b)=>b.roas-a.roas)[0],worst=[...s.byP].sort((a,b)=>a.roas-b.roas)[0];
-  return`<h2>第 ${ST.round} 轮模拟结果：投流 ROI ${R(s.tot.roas)}</h2><p class="note">7 天模拟数据，不是真实投放。</p>
+  return`${head(6,`第 ${ST.round} 轮跑完：投流 ROI ${R(s.tot.roas)}。`,'7 天模拟数据，不是真实投放。写回数据后，01 到 05 会按新数据重算，进入下一轮。')}
   <div class="kpis">${[['花费',Y(s.tot.spend)],['投流成交',Y(s.tot.rev)],['ROI',R(s.tot.roas)],['成交单数',s.tot.orders],['新客',s.newCust]].map(k=>`<div class="kpi"><span>${k[0]}</span><b>${k[1]}</b></div>`).join('')}</div>
   <div class="card"><h3>各平台和素材 A/B 结果</h3><div class="scroll"><table class="stack"><thead><tr><th>平台</th><th>素材</th><th class="n">花费</th><th class="n">点击率</th><th class="n">ROI</th><th>结论</th></tr></thead><tbody>${s.byP.map(p=>p.cr.map((c,i)=>`<tr><td>${i?'':esc(p.name)+`<br><span class="note">目标 ≥ ${R(p.target)}</span>`}</td><td>${esc(c.h)}</td><td class="n">${Y(c.spend)}</td><td class="n">${P(c.ctr)}</td><td class="n">${R(c.roas)}</td><td>${i===0?'<span class="badge b-ok">胜出，下轮保留</span>':'<span class="badge b-mid">下轮换新钩子</span>'}</td></tr>`).join('')).join('')}</tbody></table></div></div>
   <div class="card act" style="margin-top:24px"><h3>复盘：下一轮怎么改</h3><ul class="list">
@@ -464,33 +488,39 @@ function vLaunch(){
   <div class="row" style="margin-top:20px"><button class="btn" id="commit">写回数据，开始第 ${ST.round+1} 轮</button><button class="btn ghost" id="reSim">重新模拟</button></div>${hist}`;
 }
 
-/* ================= Router & events ================= */
-function route(){
-  let cur=(location.hash||'#data').slice(1);if(!STEPS.some(s=>s[0]===cur))cur='data';
-  document.getElementById('steps').innerHTML=STEPS.map((s,i)=>`<a href="#${s[0]}" class="${s[0]===cur?'on':''}">${i+1} ${s[1]}</a>`).join('');
-  drawRing(cur);
-  for(const[k]of STEPS){const el=document.getElementById('s-'+k);el.classList.toggle('on',k===cur)}
-  const el=document.getElementById('s-'+cur);
-  el.innerHTML={data:vData,diagnosis:vDiagnosis,persona:vPersona,ads:vAds,content:vContent,launch:vLaunch}[cur]();
-  const i=STEPS.findIndex(s=>s[0]===cur),nx=STEPS[(i+1)%STEPS.length];
-  document.getElementById('foot').innerHTML=`${i>0?`<a class="btn ghost" style="display:inline-flex;align-items:center;text-decoration:none" href="#${STEPS[i-1][0]}">← ${STEPS[i-1][1]}</a>`:'<span></span>'}${cur==='launch'?'':`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#${nx[0]}">下一步：${nx[1]} →</a>`}`;
-  bind(cur);
+/* ================= Router & events (scroll story: every chapter is rendered, the bar follows the scroll) ================= */
+const VIEWS={data:vData,diagnosis:vDiagnosis,persona:vPersona,ads:vAds,content:vContent,launch:vLaunch};
+function renderSec(k){const sec=document.getElementById(k);sec.querySelector('.body').innerHTML=VIEWS[k]();bind(k)}
+function renderAll(){STEPS.forEach(s=>renderSec(s[0]));renderChrome()}
+function renderChrome(){
+  document.getElementById('steps').innerHTML=STEPS.map((s,i)=>`<a href="#${s[0]}" data-k="${s[0]}"><b>0${i+1}</b>${s[1]}</a>`).join('');
+  document.getElementById('idx').innerHTML=STEPS.map((s,i)=>`<a href="#${s[0]}"><b>0${i+1}</b>${s[1]}</a>`).join('');
+  document.getElementById('rd').textContent='ROUND '+ST.round;
+  document.querySelector('#hero .bign').textContent='W'+ST.round;
+  document.getElementById('mq').innerHTML=[0,1].map(()=>M.products.map(p=>`${esc(p.name)} ${Y(p.rev)}${p.prev?' '+(p.g>=0?'+':'')+P(p.g):''}<i>✦</i>`).join('')).join('');
+  markActive(curStep);
 }
+const head=(i,h,lead)=>`<div class="ph"><p class="kick">0${i} · ${STEPS[i-1][1]}${i===1&&ST.round>1?` · 第 ${ST.round} 轮`:''}</p><h2>${h}</h2>${lead?`<p class="lead">${lead}</p>`:''}</div>`;
+let curStep='hero';
+function markActive(k){curStep=k;document.querySelectorAll('#steps a').forEach(a=>a.classList.toggle('on',a.dataset.k===k));const on=document.querySelector('#steps a.on');if(on&&on.scrollIntoView&&matchMedia('(max-width:860px)').matches)on.parentNode.scrollTo({left:on.offsetLeft-40,behavior:'smooth'})}
+function countUp(root){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  root.querySelectorAll('.kpi b').forEach(el=>{const t=el.textContent,m=t.match(/[\d,]+(\.\d+)?/);if(!m)return;const dec=(m[1]||'').length?m[1].length-1:0,target=parseFloat(m[0].replace(/,/g,'')),pre=t.slice(0,m.index),post=t.slice(m.index+m[0].length),t0=performance.now();
+    const step=now=>{const k=Math.min(1,(now-t0)/1100),v=target*(1-Math.pow(1-k,3));el.textContent=pre+(dec?v.toFixed(dec):Math.round(v).toLocaleString('zh-CN'))+post;if(k<1)requestAnimationFrame(step);else el.textContent=t};requestAnimationFrame(step)})}
 function bind(cur){
-  if(cur==='data')drawDaily();
+  if(cur==='data'){drawDaily();if(document.getElementById('data').classList.contains('in'))countUp(document.getElementById('data'))}
   if(cur==='ads'&&document.getElementById('goal')){const g=document.getElementById('goal');g.value=ST.goal;
-    g.onchange=()=>{ST.goal=g.value;PLAN=buildPlan(M,PS);route()};
-    const b=document.getElementById('budget');b.onchange=()=>{const v=Math.max(300,+b.value||2000);ST.budget=v;PLAN=buildPlan(M,PS);route()};
-    document.querySelectorAll('[data-pre]').forEach(a=>a.onclick=()=>{const[p,h]=a.dataset.pre.split('|');ST.content.plat=p;ST.content.hook=h;const l=PLAN.lines.find(x=>x.name===p);if(l&&l.aud)ST.content.per=PS.indexOf(l.aud)})}
+    g.onchange=()=>{ST.goal=g.value;PLAN=buildPlan(M,PS);renderSec('ads');renderSec('launch')};
+    const b=document.getElementById('budget');b.onchange=()=>{const v=Math.max(300,+b.value||2000);ST.budget=v;PLAN=buildPlan(M,PS);renderSec('ads');renderSec('launch')};
+    document.querySelectorAll('[data-pre]').forEach(a=>a.onclick=()=>{const[p,h]=a.dataset.pre.split('|');ST.content.plat=p;ST.content.hook=h;const l=PLAN.lines.find(x=>x.name===p);if(l&&l.aud)ST.content.per=PS.indexOf(l.aud);renderSec('content')})}
   if(cur==='content'){
     const upd=()=>{const c=ST.content;c.prod=document.getElementById('cProd').value;c.per=+document.getElementById('cPer').value;c.plat=document.getElementById('cPlat').value;c.len=+document.getElementById('cLen').value;c.hook=document.getElementById('cHook').value;const x=contentNow();if(x)renderContent(x.g)};
-    ['cProd','cPer','cPlat','cLen','cHook'].forEach(id=>document.getElementById(id).onchange=upd);upd();
-    const ab=document.getElementById('aiContent');if(sample){ab.hidden=false;ab.onclick=aiContent}}
-  if(cur==='diagnosis'){const ab=document.getElementById('aiDiag');if(sample){ab.hidden=false;ab.onclick=aiDiag}}
+    if(document.getElementById('cProd')){['cProd','cPer','cPlat','cLen','cHook'].forEach(id=>document.getElementById(id).onchange=upd);upd()}
+    const ab=document.getElementById('aiContent');if(ab&&sample){ab.hidden=false;ab.onclick=aiContent}}
+  if(cur==='diagnosis'){const ab=document.getElementById('aiDiag');if(ab&&sample){ab.hidden=false;ab.onclick=aiDiag}}
   if(cur==='launch'){
-    const run=()=>{ST.sim=simulate(M,PLAN);route()};
-    const rs=document.getElementById('runSim');if(rs)rs.onclick=run;
-    const re=document.getElementById('reSim');if(re)re.onclick=()=>{reseed++;ST.sim=simulate(M,PLAN,reseed);route()};
+    const rs=document.getElementById('runSim');if(rs)rs.onclick=()=>{ST.sim=simulate(M,PLAN);renderSec('launch')};
+    const re=document.getElementById('reSim');if(re)re.onclick=()=>{reseed++;ST.sim=simulate(M,PLAN,reseed);renderSec('launch')};
     const cm=document.getElementById('commit');if(cm)cm.onclick=commit}
 }
 let reseed=0;
@@ -501,7 +531,7 @@ function commit(){
   for(const p of s.byP){ST.winners[p.name]=p.cr[0].h;const q=ST.queue[p.name]||HOOKS.slice();const loser=p.cr[1]&&p.cr[1].h;ST.queue[p.name]=[...q.filter(h=>h!==loser&&h!==p.cr[0].h),loser].filter(Boolean)}
   ST.round++;ST.sim=null;reseed=0;recompute();
   document.getElementById('banner').innerHTML=`<p class="banner">第 ${ST.round} 轮开始：上一轮 7 天的模拟结果已写回数据，诊断、画像和投流计划都按新数据重算了。</p>`;
-  location.hash='#data';if(location.hash==='#data')route();window.scrollTo(0,0);
+  renderAll();document.getElementById('data').scrollIntoView?.({behavior:'smooth'});
 }
 
 /* ---- Claude (optional, only when the artifact runtime grants it) ---- */
@@ -510,7 +540,7 @@ function summaryForAI(){return JSON.stringify({window:[M.start,M.end],last14:M.c
 async function aiDiag(){
   const msg=document.getElementById('aiDiagMsg'),btn=document.getElementById('aiDiag');btn.disabled=true;msg.textContent='Claude 正在读数据…';
   try{const r=await sample(`你是本地小店「${ST.shop}」的运营顾问。下面是店铺近 28 天的数据摘要（JSON，金额单位元，比例是小数）。请用简体中文写诊断，只依据这些数字，不要编造。\n只返回 JSON：{"good":[{"t":"一句结论","d":"依据和数字"}],"risk":[...],"act":[...]}，每类 2-4 条，act 是下一步可执行的动作。\n数据：${summaryForAI()}`,{modelTier:'default'});
-    const d=parseJSON(r.text);ST.lastAI={round:ST.round,data:{good:d.good||[],risk:d.risk||[],act:d.act||[]}};route()}
+    const d=parseJSON(r.text);ST.lastAI={round:ST.round,data:{good:d.good||[],risk:d.risk||[],act:d.act||[]}};renderSec('diagnosis')}
   catch(e){btn.disabled=false;msg.textContent=e&&e.code==='not_granted'?'没有获得调用 Claude 的许可。':e&&e.code==='rate_limited'?'请求太频繁，稍后再试。':'这次没写成，规则版诊断仍然可用。'}
 }
 async function aiContent(){
@@ -535,18 +565,25 @@ document.getElementById('doImport').onclick=()=>{
   const no=normOrders(po.items);if(no.bad.length){msg.textContent='订单表这些行的日期或金额不对：第 '+no.bad.slice(0,5).join('、')+' 行';return}
   let ads=[];if(ta){const pa=parseCSV(ta),m2=AD_COLS.filter(c=>!pa.head.includes(c));if(m2.length){msg.textContent='投放表缺少列：'+m2.join(', ');return}const na=normAds(pa.items);if(na.bad.length){msg.textContent='投放表这些行的日期不对：第 '+na.bad.slice(0,5).join('、')+' 行';return}ads=na.out}
   DATA={orders:no.out,ads};ST={...ST,shop:'你的店铺',round:1,queue:{},winners:{},history:[],sim:null,lastAI:null,content:{}};recompute();
-  document.getElementById('shopTag').textContent=`你导入的数据：${no.out.length} 条订单，${ads.length} 条投放记录`;
-  document.getElementById('banner').innerHTML='';msg.textContent='已换成你的数据。';location.hash='#data';route();
+  document.getElementById('shopTag').textContent=`你导入的数据：${no.out.length} 条订单，${ads.length} 条投放记录`;document.getElementById('brand').textContent='你的店铺 · AI 运营';
+  document.getElementById('banner').innerHTML='';msg.textContent='已换成你的数据。';renderAll();document.getElementById('data').scrollIntoView?.({behavior:'smooth'});
 };
-document.getElementById('doReset').onclick=()=>{DATA=sampleData();ST={...ST,shop:'青山烘焙',round:1,queue:{},winners:{},history:[],sim:null,lastAI:null,content:{}};recompute();document.getElementById('shopTag').textContent='示例店铺：青山烘焙 · 虚构的模拟数据';document.getElementById('banner').innerHTML='';document.getElementById('impMsg').textContent='已恢复示例数据。';route()};
+document.getElementById('doReset').onclick=()=>{DATA=sampleData();ST={...ST,shop:'云朵甜品屋',round:1,queue:{},winners:{},history:[],sim:null,lastAI:null,content:{}};recompute();document.getElementById('shopTag').textContent='云朵甜品屋 · 虚构的模拟数据';document.getElementById('brand').textContent='云朵甜品屋 · AI 运营';document.getElementById('banner').innerHTML='';document.getElementById('impMsg').textContent='已恢复示例数据。';renderAll()};
 
-document.getElementById('ring').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)location.hash='#'+g.dataset.go});
-document.getElementById('ring').addEventListener('keydown',e=>{const g=e.target.closest('[data-go]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();location.hash='#'+g.dataset.go}});
-window.addEventListener('hashchange',()=>{route();if(location.hash!=='#data')document.getElementById('steps').scrollIntoView?.({block:'start'})});
+/* scroll effects: reveal, active chapter, progress, parallax numbers */
+const panels=[...document.querySelectorAll('.panel')];
+const ioIn=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&!e.target.classList.contains('in')){e.target.classList.add('in');if(e.target.id==='data')countUp(e.target)}},{threshold:.08});
+panels.forEach(p=>ioIn.observe(p));
+const ioAct=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)markActive(e.target.id)},{rootMargin:'-45% 0px -50% 0px'});
+panels.forEach(p=>ioAct.observe(p));
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;let ticking=false;
+function onScroll(){const h=document.documentElement,max=h.scrollHeight-innerHeight;document.getElementById('prog').style.width=(max>0?scrollY/max*100:0)+'%';
+  if(!still)for(const n of document.querySelectorAll('[data-par]')){const r=n.parentNode.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)continue;n.style.transform=`translateY(${(r.top*-0.18).toFixed(1)}px)`}ticking=false}
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
 
-DATA=sampleData();recompute();route();
+DATA=sampleData();recompute();renderAll();onScroll();
 if(window.claude&&window.claude.use){
-  window.claude.use('sample').then(s=>{if(s){sample=s;const c=(location.hash||'#data').slice(1);if(c==='content'||c==='diagnosis')route()}},()=>{});
+  window.claude.use('sample').then(s=>{if(s){sample=s;bind('diagnosis');bind('content')}},()=>{});
   window.claude.use('downloads').then(d=>{if(d){downloads=d;document.querySelectorAll('[data-dl]').forEach(b=>b.hidden=false)}},()=>{});
 }
 }

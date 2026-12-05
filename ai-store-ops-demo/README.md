@@ -1,8 +1,10 @@
 # AI Store Operations Assistant (demo)
 
-A single-page demo of an AI assistant that runs one weekly operating loop for a small local shop (Douyin / Meituan / Xiaohongshu style), built as a private claude.ai artifact.
+A single-page demo of an AI assistant that runs one weekly operating loop for a small local dessert shop (Douyin / Meituan / Xiaohongshu style), built as a private claude.ai artifact.
 
-**All data is fictional.** The sample shop "Qingshan Bakery" and every number in it are generated in the browser. The page does not connect to any store back office or ad account and never spends money. The ad plan is a suggestion only.
+The page is a scroll story: a hero, then six full-width chapters, one per step of the loop, with a sticky chapter bar, scroll progress, reveal-on-scroll, drifting outlined chapter numbers and a product ticker (design cues from the Godly / Recent gallery). Motion is turned off for viewers who ask for reduced motion.
+
+**All data is fictional.** The sample dessert shop "Cloud Dessert House" (云朵甜品屋) and every number in it are generated in the browser. The page does not connect to any store back office or ad account and never spends money. The ad plan is a suggestion only.
 
 ## The loop
 
@@ -37,9 +39,9 @@ The UI text is in Chinese because the tool is for Chinese shops.
 <details>
 <summary>中文说明</summary>
 
-AI 店铺运营助手演示：一个单页工具，按「店铺数据 → AI 诊断 → 客户画像 → 投流计划 → 脚本分镜 → 模拟投放复盘」跑一周一轮的运营闭环，复盘结果写回数据后进入下一轮。
+AI 店铺运营助手演示：一个滚动叙事式的单页工具，按「店铺数据 → AI 诊断 → 客户画像 → 投流计划 → 脚本分镜 → 模拟投放复盘」跑一周一轮的运营闭环，复盘结果写回数据后进入下一轮。
 
-- 示例店铺「青山烘焙」和所有数字都是虚构的，在浏览器里生成。页面不连接任何店铺后台或广告账户，不会花钱，投流计划只是建议。
+- 示例甜品店「云朵甜品屋」和所有数字都是虚构的，在浏览器里生成。页面不连接任何店铺后台或广告账户，不会花钱，投流计划只是建议。
 - 诊断、计划、脚本和模拟由页面内的规则生成；在 claude.ai 里打开时，可以点「让 Claude 写」改写诊断和脚本。
 - `ui-options/` 是甜品店版本的 10 个界面方案预览页，用来挑风格。
 - 以后接真实数据：在页面底部导入订单表和投放表两张 CSV，列名见上方和 `templates/` 里的模板。数据只在浏览器里处理。真实店铺数据不要提交到这个公开仓库。
