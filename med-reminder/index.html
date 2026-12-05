@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Med Reminder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, caring, clinical-clean; a tool you open three times a day.
+   IDEA: a weekly pill organiser — each dose is a capsule that fills when taken.
+   PICTURE: today's capsule row in the header band, then the schedule list with big hanging times.
+   COLOUR and TYPE: sky-blue band, deep ink, capsule coral accent; Noto Sans SC + Outfit for times.
+   LAYOUT: one phone-width column, sticky tab bar, sheets for editing. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f6f2,#11141b);--ink:light-dark(#1b2130,#eef0f5);--mut:light-dark(#5d6577,#a3abbb);
+--card:light-dark(#ffffff,#1a1f29);--line:light-dark(#e4e2dc,#2a303c);--band:light-dark(#d9e7f6,#172338);
+--acc:light-dark(#e2523a,#ff7a5f);--accs:light-dark(#fde6e0,#3a211c);--blue:light-dark(#2b5aa3,#7fa7ea);
+--warn:light-dark(#a35f00,#f2b54d);--warns:light-dark(#fff2dc,#33270f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:var(--band);padding:22px 0 26px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:30px;line-height:1.1;margin:0;font-weight:700}
+.date{color:var(--mut);font-size:15px;margin-top:4px}
+.lang{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:40px;padding:0 14px;font:inherit;font-size:14px;cursor:pointer}
+.caps{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 10px}
+.cap{width:58px;height:24px;border-radius:12px;border:2px solid var(--ink);position:relative;overflow:hidden;background:var(--card)}
+.cap::after{content:"";position:absolute;inset:0 50% 0 0;background:var(--c,var(--acc));opacity:.18}
+.cap.on{background:var(--c,var(--acc))}.cap.on::after{inset:0 0 0 50%;background:#fff;opacity:.35}
+.cap.sk{border-style:dashed;opacity:.5}
+.prog{font-size:17px;font-weight:500}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px}
+nav button{flex:1;border:0;background:none;color:var(--mut);font:inherit;font-size:15px;min-height:50px;border-bottom:3px solid transparent;cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);font-weight:700;border-color:var(--acc)}
+main{padding:18px 0 60px}
+.note{font-size:13px;color:var(--mut);margin:0 0 14px}
+.alert{background:var(--accs);border-radius:14px;padding:12px 16px;margin-bottom:14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.alert b{font-size:17px}
+.low{background:var(--warns);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.low h3{margin:0 0 8px;font-size:16px;color:var(--warn)}
+.lowrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 0}
+.lowrow+.lowrow{border-top:1px solid var(--line)}
+.dose{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.t{font:600 26px/1 Outfit,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.nm{font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.sub{color:var(--mut);font-size:14px}
+.st{font-size:13px;font-weight:500;white-space:nowrap}
+.st.due{color:var(--acc)}.st.over{color:var(--warn)}.st.ok{color:var(--blue)}
+.acts{display:flex;gap:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:500}
+.btn.ghost{background:none}
+.btn.danger{color:var(--acc)}
+.btn:focus-visible,input:focus-visible,nav button:focus-visible,.lang:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.card h3{margin:0;font-size:18px;display:flex;align-items:center;gap:8px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mut);font-size:14px;margin:8px 0 12px}
+.meta b{color:var(--ink);font-weight:500}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.inl{display:flex;gap:8px;margin-top:10px}
+input,select{font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink);width:100%}
+label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.times{display:flex;flex-direction:column;gap:8px}
+.times .row{flex-wrap:nowrap}
+.sw{display:flex;gap:10px}
+.sw button{width:36px;height:36px;border-radius:50%;border:3px solid transparent;background:var(--c);cursor:pointer}
+.sw button[aria-pressed=true]{border-color:var(--ink)}
+.empty{color:var(--mut);text-align:center;padding:40px 10px}
+.week{display:grid;grid-template-columns:minmax(0,1fr) repeat(7,28px) 48px;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.week .h{color:var(--mut);font-size:12px;text-align:center}
+.cell{width:24px;height:24px;border-radius:7px;background:var(--line);margin:auto}
+.cell.ok{background:var(--blue)}.cell.sk{background:var(--warn);opacity:.7}.cell.part{background:linear-gradient(90deg,var(--blue) 50%,var(--line) 50%)}
+.pct{text-align:right;font:600 15px Outfit,sans-serif}
+.day{margin-top:20px}.day h4{margin:0 0 4px;font-size:14px;color:var(--mut);font-weight:500}
+.ent{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.ent span:last-child{white-space:nowrap;color:var(--mut)}
+.sheet{position:fixed;inset:0;background:rgba(10,14,22,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.sheet[hidden]{display:none}
+.panel{background:var(--card);width:min(720px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:20px max(4vw,18px) 28px}
+.panel h2{margin:0 0 4px;font-size:22px}
+.err{color:var(--acc);font-size:14px;min-height:20px;margin-top:8px}
+.foot{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap}
+section h2{font-size:18px;margin:22px 0 6px}
+p.mut{color:var(--mut);font-size:14px;margin:4px 0 10px}
+@media(max-width:520px){.dose{grid-template-columns:62px minmax(0,1fr)}.dose .acts{grid-column:2}.t{font-size:22px}.grid2{grid-template-columns:minmax(0,1fr)}.week{grid-template-columns:minmax(0,1fr) repeat(7,22px) 40px;gap:4px}.cell{width:20px;height:20px}}
+@media(prefers-reduced-motion:no-preference){.cap.on{animation:fill .35s ease-out}@keyframes fill{from{transform:scale(.85)}to{transform:none}}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><div><h1 id="title">Med Reminder</h1><div class="date" id="date"></div></div><button class="lang" id="lang" type="button">中文</button></div>
+  <div class="caps" id="caps" aria-hidden="true"></div>
+  <div class="prog" id="prog"></div>
+</div></header>
+<nav><div class="wrap" role="tablist" id="tabs"></div></nav>
+<main><div class="wrap" id="view"></div></main>
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+<script>
+{
+const DEFAULT_LANG = "en";
+const KEY = "medrem.v1";
+const COLORS = ["#e2523a","#2b5aa3","#d18a00","#7b4fc9","#1f8a8a"];
+const T = {
+zh:{title:"服药提醒",today:"今天",meds:"药品",history:"记录",settings:"设置",langBtn:"EN",
+ prog:"今天已服 {0} / {1} 次",noDoses:"今天没有服药安排。去“药品”添加一个吧。",sample:"现在显示的是示例数据，可在“设置”里清空。",
+ take:"已服",skip:"跳过",undo:"撤销",up:"待服",due:"该吃了",over:"已过时",taken:"{0} 已服",skipped:"已跳过",
+ lowTitle:"快吃完了",daysLeft:"约剩 {0} 天",stock:"库存 {0} {1}",reorder:"去药房复购",setLink:"添加复购链接",
+ reorderNote:"会打开你自己填写的药房页面，下单和付款在药房完成。",refill:"补货",add:"增加",addQty:"增加数量",
+ addMed:"添加药品",editMed:"编辑药品",edit:"编辑",save:"保存",cancel:"取消",del:"删除",delSure:"再点一次确认删除",
+ name:"药品名称",dose:"每次剂量说明（如 1片）",qty:"每次用量（数量）",unit:"单位",times:"服药时间",addTime:"＋ 添加时间",
+ stockL:"当前库存",lowDays:"剩余几天时提醒复购",url:"复购链接（药房网页）",urlHint:"你自己填写的网址，以 https:// 开头。",color:"颜色",notes:"备注（可选）",
+ perDay:"每天 {0} 次",noMeds:"还没有药品。",needName:"请填写药品名称。",needTime:"至少需要一个服药时间。",badUrl:"链接需以 https:// 或 http:// 开头。",
+ last7:"近 7 天",rate:"服药率",noLog:"还没有记录。",
+ remTitle:"提醒",remLimit:"提醒只在这个页面打开时有效。关掉页面或锁屏后不会响。",notifBtn:"开启浏览器通知",sound:"试听提示音",
+ nGranted:"浏览器通知已开启。",nDenied:"这个页面不能发浏览器通知，到点时会在页面顶部提醒并响铃。",nDefault:"还没开启浏览器通知。",nNone:"这个浏览器不支持通知，到点时会在页面顶部提醒并响铃。",
+ defUrl:"默认药房链接（药品没填链接时使用）",dataTitle:"数据",dataNote:"所有数据只保存在这个浏览器里，不会上传到任何地方。",
+ clearAll:"清空全部数据",clearSure:"再点一次确认清空",noStore:"这个浏览器不能保存数据，刷新后会丢失。",
+ alert:"该吃 {0} 了（{1}）",ok:"知道了",unitDef:"片"},
+en:{title:"Med Reminder",today:"Today",meds:"Medicines",history:"History",settings:"Settings",langBtn:"中文",
+ prog:"{0} of {1} doses taken today",noDoses:"Nothing scheduled today. Add a medicine to get started.",sample:"Showing sample data. Clear it in Settings.",
+ take:"Taken",skip:"Skip",undo:"Undo",up:"Upcoming",due:"Due now",over:"Overdue",taken:"Taken {0}",skipped:"Skipped",
+ lowTitle:"Running low",daysLeft:"About {0} days left",stock:"{0} {1} left",reorder:"Reorder at pharmacy",setLink:"Add a reorder link",
+ reorderNote:"Opens the pharmacy page you entered. You order and pay there.",refill:"Restock",add:"Add",addQty:"Quantity to add",
+ addMed:"Add medicine",editMed:"Edit medicine",edit:"Edit",save:"Save",cancel:"Cancel",del:"Delete",delSure:"Tap again to delete",
+ name:"Name",dose:"Dose label (e.g. 1 tablet)",qty:"Amount per dose",unit:"Unit",times:"Times",addTime:"+ Add time",
+ stockL:"Current stock",lowDays:"Warn when days left ≤",url:"Reorder link (pharmacy page)",urlHint:"A link you enter yourself, starting with https://",color:"Colour",notes:"Notes (optional)",
+ perDay:"{0}× a day",noMeds:"No medicines yet.",needName:"Please enter a name.",needTime:"Add at least one time.",badUrl:"The link must start with https:// or http://",
+ last7:"Last 7 days",rate:"Taken",noLog:"No entries yet.",
+ remTitle:"Reminders",remLimit:"Reminders only work while this page is open. Nothing fires once it's closed or the screen is locked.",notifBtn:"Turn on browser notifications",sound:"Test sound",
+ nGranted:"Browser notifications are on.",nDenied:"This page can't send browser notifications, so it shows a banner and plays a tone instead.",nDefault:"Browser notifications are off.",nNone:"This browser has no notifications, so the page shows a banner and plays a tone instead.",
+ defUrl:"Default pharmacy link (used when a medicine has none)",dataTitle:"Data",dataNote:"Everything stays in this browser. Nothing is uploaded.",
+ clearAll:"Clear all data",clearSure:"Tap again to clear",noStore:"This browser can't save data; it will be lost on refresh.",
+ alert:"Time for {0} ({1})",ok:"OK",unitDef:"tab"}};
+
+let S, canStore = true, tab = "today", alertMsg = null, sure = null, actx = null;
+const fired = new Set();
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const t = (k, ...a) => (T[S.lang][k] ?? k).replace(/\{(\d)\}/g, (_, i) => a[i]);
+const pad = n => String(n).padStart(2, "0");
+const dkey = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const hm = d => pad(d.getHours()) + ":" + pad(d.getMinutes());
+const mins = s => { const [h, m] = s.split(":").map(Number); return h * 60 + m; };
+const uid = () => Math.random().toString(36).slice(2, 10);
+const safeUrl = u => { try { const x = new URL(String(u).trim()); return /^https?:$/.test(x.protocol) ? x.href : ""; } catch { return ""; } };
+
+function seed(lang) {
+  const zh = lang === "zh";
+  const m = [
+    {id:uid(),name:zh?"降压药（示例）":"Blood pressure med (sample)",dose:zh?"1片":"1 tablet",qty:1,unit:zh?"片":"tab",times:["08:00"],stock:6,lowDays:7,url:"",color:COLORS[0],notes:""},
+    {id:uid(),name:zh?"维生素 D3":"Vitamin D3",dose:zh?"1粒":"1 softgel",qty:1,unit:zh?"粒":"softgel",times:["08:00"],stock:52,lowDays:7,url:"",color:COLORS[2],notes:zh?"随早饭吃":"With breakfast"},
+    {id:uid(),name:zh?"钙片":"Calcium",dose:zh?"1片":"1 tablet",qty:1,unit:zh?"片":"tab",times:["12:30","20:30"],stock:40,lowDays:5,url:"",color:COLORS[1],notes:""}];
+  const log = [], now = new Date();
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(now); d.setDate(d.getDate() - i); const k = dkey(d);
+    m.forEach((x, j) => x.times.forEach(tm => {
+      if (i === 0 && mins(tm) + 20 > now.getHours() * 60 + now.getMinutes()) return;
+      const skip = (i === 3 && j === 2 && tm === "20:30") || (i === 5 && j === 1);
+      const at = new Date(d); at.setHours(+tm.slice(0, 2), +tm.slice(3) + 6, 0, 0);
+      log.push({id:uid(),med:x.id,date:k,time:tm,st:skip?"skipped":"taken",at:at.getTime(),qty:x.qty});
+    }));
+  }
+  return {lang, meds:m, log, defUrl:"", sample:true};
+}
+function load() {
+  try { const r = localStorage.getItem(KEY); if (r) { S = JSON.parse(r); return; } } catch { canStore = false; }
+  S = seed(DEFAULT_LANG);
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); canStore = true; } catch { canStore = false; } }
+
+const medBy = id => S.meds.find(m => m.id === id);
+const entry = (med, date, time) => S.log.find(e => e.med === med && e.date === date && e.time === time);
+const daysLeft = m => { const per = (m.qty || 1) * m.times.length; return per ? Math.floor(m.stock / per) : Infinity; };
+const reorderUrl = m => safeUrl(m.url) || safeUrl(S.defUrl);
+function todayDoses() {
+  const k = dkey(new Date()), out = [];
+  S.meds.forEach(m => m.times.forEach(tm => out.push({m, tm, e: entry(m.id, k, tm)})));
+  return out.sort((a, b) => mins(a.tm) - mins(b.tm) || a.m.name.localeCompare(b.m.name));
+}
+function status(d) {
+  if (d.e) return d.e.st === "taken" ? ["ok", t("taken", hm(new Date(d.e.at)))] : ["", t("skipped")];
+  const now = new Date(), diff = now.getHours() * 60 + now.getMinutes() - mins(d.tm);
+  if (diff < 0) return ["", t("up")];
+  return diff <= 60 ? ["due", t("due")] : ["over", t("over")];
+}
+
+function header() {
+  document.documentElement.lang = S.lang === "zh" ? "zh-CN" : "en";
+  document.title = t("title"); $("title").textContent = t("title"); $("lang").textContent = t("langBtn");
+  const now = new Date();
+  $("date").textContent = now.toLocaleDateString(S.lang === "zh" ? "zh-CN" : "en-US", {month:"long", day:"numeric", weekday:"long"});
+  const ds = todayDoses();
+  $("caps").innerHTML = ds.map(d => `<span class="cap ${d.e ? (d.e.st === "taken" ? "on" : "sk") : ""}" style="--c:${esc(d.m.color)}"></span>`).join("");
+  $("prog").textContent = ds.length ? t("prog", ds.filter(d => d.e && d.e.st === "taken").length, ds.length) : "";
+  $("tabs").innerHTML = ["today","meds","history","settings"].map(k => `<button role="tab" type="button" data-tab="${k}" aria-selected="${tab === k}">${esc(t(k))}</button>`).join("");
+}
+
+function lowBlock() {
+  const low = S.meds.filter(m => daysLeft(m) <= (m.lowDays ?? 5));
+  if (!low.length) return "";
+  return `<div class="low"><h3>${esc(t("lowTitle"))}</h3>${low.map(m => {
+    const u = reorderUrl(m);
+    return `<div class="lowrow"><div><b>${esc(m.name)}</b><div class="sub">${esc(t("stock", m.stock, m.unit))} · ${esc(t("daysLeft", daysLeft(m)))}</div></div>
+    ${u ? `<a class="btn pri" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t("reorder"))}</a>` : `<button class="btn" type="button" data-edit="${esc(m.id)}">${esc(t("setLink"))}</button>`}</div>`;
+  }).join("")}<p class="note" style="margin:8px 0 0">${esc(t("reorderNote"))}</p></div>`;
+}
+
+function vToday() {
+  const ds = todayDoses();
+  let h = "";
+  if (alertMsg) h += `<div class="alert" role="alert"><b>${esc(alertMsg)}</b><button class="btn" type="button" data-act="dismiss">${esc(t("ok"))}</button></div>`;
+  if (!canStore) h += `<p class="note">${esc(t("noStore"))}</p>`;
+  if (S.sample) h += `<p class="note">${esc(t("sample"))}</p>`;
+  h += lowBlock();
+  if (!ds.length) return h + `<div class="empty">${esc(t("noDoses"))}</div>`;
+  return h + ds.map(d => {
+    const [cls, txt] = status(d), id = `${d.m.id}|${d.tm}`;
+    return `<div class="dose"><div class="t">${esc(d.tm)}</div>
+      <div><div class="nm"><span class="dot" style="--c:${esc(d.m.color)}"></span>${esc(d.m.name)}</div>
+      <div class="sub">${esc(d.m.dose)}${d.m.notes ? " · " + esc(d.m.notes) : ""}</div><div class="st ${cls}">${esc(txt)}</div></div>
+      <div class="acts">${d.e ? `<button class="btn ghost" type="button" data-undo="${esc(id)}">${esc(t("undo"))}</button>`
+        : `<button class="btn pri" type="button" data-take="${esc(id)}">${esc(t("take"))}</button><button class="btn" type="button" data-skip="${esc(id)}">${esc(t("skip"))}</button>`}</div></div>`;
+  }).join("");
+}
+
+function vMeds() {
+  let h = `<div class="row" style="justify-content:flex-end;margin-bottom:12px"><button class="btn pri" type="button" data-edit="">${esc(t("addMed"))}</button></div>`;
+  if (!S.meds.length) return h + `<div class="empty">${esc(t("noMeds"))}</div>`;
+  return h + S.meds.map(m => {
+    const u = reorderUrl(m), low = daysLeft(m) <= (m.lowDays ?? 5);
+    return `<div class="card"><h3><span class="dot" style="--c:${esc(m.color)}"></span>${esc(m.name)}</h3>
+    <div class="meta"><span>${esc(m.dose)}</span><span>${esc(m.times.join(" · "))}</span><span>${esc(t("perDay", m.times.length))}</span>
+    <span><b style="${low ? "color:var(--warn)" : ""}">${esc(t("stock", m.stock, m.unit))}</b> · ${esc(t("daysLeft", daysLeft(m) === Infinity ? "–" : daysLeft(m)))}</span></div>
+    <div class="row"><button class="btn" type="button" data-edit="${esc(m.id)}">${esc(t("edit"))}</button>
+    <button class="btn" type="button" data-refill="${esc(m.id)}">${esc(t("refill"))}</button>
+    ${u ? `<a class="btn ${low ? "pri" : ""}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t("reorder"))}</a>` : ""}</div>
+    <div class="inl" id="rf-${esc(m.id)}" hidden><input type="number" inputmode="numeric" min="1" placeholder="${esc(t("addQty"))}" aria-label="${esc(t("addQty"))}"><button class="btn pri" type="button" data-addstock="${esc(m.id)}">${esc(t("add"))}</button></div></div>`;
+  }).join("");
+}
+
+function vHistory() {
+  if (!S.log.length) return `<div class="empty">${esc(t("noLog"))}</div>`;
+  const days = [], now = new Date();
+  for (let i = 6; i >= 0; i--) { const d = new Date(now); d.setDate(d.getDate() - i); days.push(d); }
+  const wd = d => d.toLocaleDateString(S.lang === "zh" ? "zh-CN" : "en-US", {weekday:"narrow"});
+  let h = `<section><h2>${esc(t("last7"))}</h2><div class="week"><span></span>${days.map(d => `<span class="h">${esc(wd(d))}</span>`).join("")}<span class="h">${esc(t("rate"))}</span></div>`;
+  h += S.meds.map(m => {
+    let tk = 0, due = 0;
+    const cells = days.map((d, i) => {
+      const k = dkey(d), es = m.times.map(tm => entry(m.id, k, tm));
+      const n = es.filter(e => e && e.st === "taken").length, sk = es.some(e => e && e.st === "skipped");
+      const counted = i === 6 ? es.filter(Boolean).length : m.times.length;
+      tk += n; due += counted;
+      const c = n === m.times.length ? "ok" : n > 0 ? "part" : sk ? "sk" : "";
+      return `<span class="cell ${c}"></span>`;
+    }).join("");
+    return `<div class="week"><span>${esc(m.name)}</span>${cells}<span class="pct">${due ? Math.round(tk / due * 100) + "%" : "–"}</span></div>`;
+  }).join("") + `</section>`;
+  const byDay = {};
+  [...S.log].sort((a, b) => b.at - a.at).forEach(e => (byDay[e.date] ||= []).push(e));
+  h += Object.keys(byDay).sort().reverse().slice(0, 14).map(k => {
+    const [y, mo, da] = k.split("-").map(Number), d = new Date(y, mo - 1, da);
+    return `<div class="day"><h4>${esc(d.toLocaleDateString(S.lang === "zh" ? "zh-CN" : "en-US", {month:"long", day:"numeric", weekday:"short"}))}</h4>${byDay[k].map(e => {
+      const m = medBy(e.med);
+      return `<div class="ent"><span>${esc(e.time)} · ${esc(m ? m.name : "—")}</span><span>${esc(e.st === "taken" ? t("taken", hm(new Date(e.at))) : t("skipped"))}</span></div>`;
+    }).join("")}</div>`;
+  }).join("");
+  return h;
+}
+
+function nState() {
+  if (!("Notification" in window)) return t("nNone");
+  const p = Notification.permission;
+  return p === "granted" ? t("nGranted") : p === "denied" ? t("nDenied") : t("nDefault");
+}
+function vSettings() {
+  return `<section><h2>${esc(t("remTitle"))}</h2><p class="mut">${esc(t("remLimit"))}</p><p class="mut" id="nst">${esc(nState())}</p>
+  <div class="row"><button class="btn" type="button" data-act="notif">${esc(t("notifBtn"))}</button><button class="btn" type="button" data-act="sound">${esc(t("sound"))}</button></div></section>
+  <section><h2>${esc(t("reorder"))}</h2><label for="defurl">${esc(t("defUrl"))}</label>
+  <div class="row" style="flex-wrap:nowrap"><input id="defurl" type="url" inputmode="url" placeholder="https://" value="${esc(S.defUrl)}"><button class="btn" type="button" data-act="saveurl">${esc(t("save"))}</button></div>
+  <div class="err" id="urlerr"></div></section>
+  <section><h2>${esc(t("dataTitle"))}</h2><p class="mut">${esc(t("dataNote"))}</p>
+  <button class="btn danger" type="button" data-act="clear">${esc(sure === "clear" ? t("clearSure") : t("clearAll"))}</button></section>`;
+}
+
+function render() {
+  header();
+  $("view").innerHTML = {today:vToday, meds:vMeds, history:vHistory, settings:vSettings}[tab]();
+}
+
+function openForm(id) {
+  const m = id ? medBy(id) : {name:"",dose:"",qty:1,unit:t("unitDef"),times:["08:00"],stock:30,lowDays:5,url:"",color:COLORS[S.meds.length % COLORS.length],notes:""};
+  const f = {...m, times:[...m.times]};
+  sure = null;
+  const draw = () => {
+    $("panel").innerHTML = `<h2>${esc(id ? t("editMed") : t("addMed"))}</h2>
+    <label for="f-name">${esc(t("name"))}</label><input id="f-name" value="${esc(f.name)}">
+    <div class="grid2"><div><label for="f-dose">${esc(t("dose"))}</label><input id="f-dose" value="${esc(f.dose)}"></div>
+    <div class="grid2" style="gap:0 8px"><div><label for="f-qty">${esc(t("qty"))}</label><input id="f-qty" type="number" min="0.5" step="0.5" value="${esc(f.qty)}"></div>
+    <div><label for="f-unit">${esc(t("unit"))}</label><input id="f-unit" value="${esc(f.unit)}"></div></div></div>
+    <label>${esc(t("times"))}</label><div class="times">${f.times.map((tm, i) => `<div class="row"><input type="time" data-ti="${i}" value="${esc(tm)}" aria-label="${esc(t("times"))} ${i + 1}">${f.times.length > 1 ? `<button class="btn ghost" type="button" data-rmtime="${i}" aria-label="${esc(t("del"))}">✕</button>` : ""}</div>`).join("")}
+    <div><button class="btn ghost" type="button" data-addtime="1">${esc(t("addTime"))}</button></div></div>
+    <div class="grid2"><div><label for="f-stock">${esc(t("stockL"))}</label><input id="f-stock" type="number" min="0" value="${esc(f.stock)}"></div>
+    <div><label for="f-low">${esc(t("lowDays"))}</label><input id="f-low" type="number" min="0" value="${esc(f.lowDays)}"></div></div>
+    <label for="f-url">${esc(t("url"))}</label><input id="f-url" type="url" inputmode="url" placeholder="https://" value="${esc(f.url)}"><div class="sub">${esc(t("urlHint"))}</div>
+    <label>${esc(t("color"))}</label><div class="sw">${COLORS.map(c => `<button type="button" data-color="${c}" style="--c:${c}" aria-pressed="${f.color === c}" aria-label="${c}"></button>`).join("")}</div>
+    <label for="f-notes">${esc(t("notes"))}</label><input id="f-notes" value="${esc(f.notes)}">
+    <div class="err" id="ferr"></div>
+    <div class="foot"><div>${id ? `<button class="btn danger" type="button" data-fdel="1">${esc(sure === "del" ? t("delSure") : t("del"))}</button>` : ""}</div>
+    <div class="row"><button class="btn" type="button" data-fcancel="1">${esc(t("cancel"))}</button><button class="btn pri" type="button" data-fsave="1">${esc(t("save"))}</button></div></div>`;
+  };
+  const grab = () => {
+    f.name = $("f-name").value.trim(); f.dose = $("f-dose").value.trim(); f.qty = Math.max(0.5, +$("f-qty").value || 1);
+    f.unit = $("f-unit").value.trim(); f.stock = Math.max(0, +$("f-stock").value || 0); f.lowDays = Math.max(0, +$("f-low").value || 0);
+    f.url = $("f-url").value.trim(); f.notes = $("f-notes").value.trim();
+    f.times = [...$("panel").querySelectorAll("[data-ti]")].map(x => x.value);
+  };
+  draw(); $("sheet").hidden = false; $("f-name").focus();
+  $("panel").onclick = ev => {
+    const b = ev.target.closest("button"); if (!b) return;
+    if (b.dataset.addtime) { grab(); f.times.push("12:00"); draw(); }
+    else if (b.dataset.rmtime) { grab(); f.times.splice(+b.dataset.rmtime, 1); draw(); }
+    else if (b.dataset.color) { grab(); f.color = b.dataset.color; draw(); }
+    else if (b.dataset.fcancel) closeForm();
+    else if (b.dataset.fdel) {
+      if (sure !== "del") { grab(); sure = "del"; draw(); return; }
+      S.meds = S.meds.filter(x => x.id !== id); S.log = S.log.filter(e => e.med !== id); save(); closeForm(); render();
+    } else if (b.dataset.fsave) {
+      grab();
+      const times = [...new Set(f.times.filter(Boolean))].sort();
+      const err = !f.name ? t("needName") : !times.length ? t("needTime") : (f.url && !safeUrl(f.url)) ? t("badUrl") : "";
+      if (err) { $("ferr").textContent = err; return; }
+      const rec = {...f, times, url: f.url ? safeUrl(f.url) : "", id: id || uid()};
+      if (id) S.meds = S.meds.map(x => x.id === id ? rec : x); else S.meds.push(rec);
+      save(); closeForm(); render();
+    }
+  };
+}
+function closeForm() { $("sheet").hidden = true; $("panel").onclick = null; sure = null; }
+
+function beep() {
+  try {
+    actx ||= new (window.AudioContext || window.webkitAudioContext)();
+    actx.resume?.();
+    [0, 0.35].forEach(off => {
+      const o = actx.createOscillator(), g = actx.createGain(), s = actx.currentTime + off;
+      o.frequency.value = 880; o.connect(g); g.connect(actx.destination);
+      g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.25, s + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, s + 0.3);
+      o.start(s); o.stop(s + 0.32);
+    });
+  } catch {}
+}
+function tick() {
+  const now = new Date(), k = dkey(now), cur = now.getHours() * 60 + now.getMinutes();
+  const due = todayDoses().filter(d => !d.e && cur >= mins(d.tm) && cur - mins(d.tm) <= 60 && !fired.has(k + d.m.id + d.tm));
+  if (due.length) {
+    due.forEach(d => fired.add(k + d.m.id + d.tm));
+    alertMsg = due.map(d => t("alert", d.m.name, d.m.dose)).join("；");
+    beep();
+    try { if ("Notification" in window && Notification.permission === "granted") new Notification(t("title"), {body: alertMsg}); } catch {}
+  }
+  if (!$("sheet").hidden) return;
+  const a = document.activeElement;
+  if (a && a.tagName === "INPUT") return;
+  render();
+}
+
+function log(id, st) {
+  const [med, tm] = id.split("|"), m = medBy(med); if (!m) return;
+  const k = dkey(new Date()); if (entry(med, k, tm)) return;
+  S.log.push({id:uid(), med, date:k, time:tm, st, at:Date.now(), qty:m.qty});
+  if (st === "taken") m.stock = Math.max(0, +(m.stock - m.qty).toFixed(2));
+  alertMsg = null; save(); render();
+}
+function undo(id) {
+  const [med, tm] = id.split("|"), k = dkey(new Date()), e = entry(med, k, tm), m = medBy(med);
+  if (!e) return;
+  if (e.st === "taken" && m) m.stock = +(m.stock + e.qty).toFixed(2);
+  S.log = S.log.filter(x => x !== e); save(); render();
+}
+
+document.addEventListener("click", ev => {
+  if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch {} }
+  const b = ev.target.closest("button"); if (!b || b.closest("#panel")) return;
+  const d = b.dataset;
+  if (b.id === "lang") { S.lang = S.lang === "zh" ? "en" : "zh"; save(); render(); }
+  else if (d.tab) { tab = d.tab; sure = null; render(); }
+  else if (d.take) log(d.take, "taken");
+  else if (d.skip) log(d.skip, "skipped");
+  else if (d.undo) undo(d.undo);
+  else if (d.edit !== undefined) openForm(d.edit);
+  else if (d.refill) { const r = $("rf-" + d.refill); r.hidden = !r.hidden; if (!r.hidden) r.querySelector("input").focus(); }
+  else if (d.addstock) {
+    const m = medBy(d.addstock), n = +$("rf-" + d.addstock).querySelector("input").value;
+    if (m && n > 0) { m.stock = +(m.stock + n).toFixed(2); save(); render(); }
+  }
+  else if (d.act === "dismiss") { alertMsg = null; render(); }
+  else if (d.act === "sound") beep();
+  else if (d.act === "notif") {
+    try { Notification.requestPermission().then(() => { const n = $("nst"); if (n) n.textContent = nState(); }).catch(() => {}); } catch {}
+    const n = $("nst"); if (n) n.textContent = nState();
+  }
+  else if (d.act === "saveurl") {
+    const v = $("defurl").value.trim();
+    if (v && !safeUrl(v)) { $("urlerr").textContent = t("badUrl"); return; }
+    S.defUrl = v ? safeUrl(v) : ""; save(); render();
+  }
+  else if (d.act === "clear") {
+    if (sure !== "clear") { sure = "clear"; render(); return; }
+    S = {lang:S.lang, meds:[], log:[], defUrl:"", sample:false}; sure = null; save(); tab = "today"; render();
+  }
+});
+$("sheet").addEventListener("click", ev => { if (ev.target === $("sheet")) closeForm(); });
+document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !$("sheet").hidden) closeForm(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+
+load();
+if (!T[S.lang]) S.lang = DEFAULT_LANG;
+S.meds = Array.isArray(S.meds) ? S.meds : []; S.log = Array.isArray(S.log) ? S.log : [];
+save();
+S.meds.forEach(m => m.times.forEach(tm => { const e = entry(m.id, dkey(new Date()), tm); if (e) fired.add(dkey(new Date()) + m.id + tm); }));
+render(); tick(); setInterval(tick, 20000);
+}
+</script>
+</body>
+</html>
