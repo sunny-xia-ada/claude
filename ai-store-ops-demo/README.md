@@ -30,6 +30,10 @@ Example headers with fictional rows are in [`templates/`](templates/). Imported 
 
 The UI text is in Chinese because the tool is for Chinese shops.
 
+## UI options
+
+[`ui-options/index.html`](ui-options/index.html) shows ten visual directions for a dessert-shop version of the dashboard (same fictional data, one rendered screen each), inspired by patterns common on the Godly / Recent gallery. It is a picker, not part of the app.
+
 <details>
 <summary>中文说明</summary>
 
@@ -37,6 +41,7 @@ AI 店铺运营助手演示：一个单页工具，按「店铺数据 → AI 诊
 
 - 示例店铺「青山烘焙」和所有数字都是虚构的，在浏览器里生成。页面不连接任何店铺后台或广告账户，不会花钱，投流计划只是建议。
 - 诊断、计划、脚本和模拟由页面内的规则生成；在 claude.ai 里打开时，可以点「让 Claude 写」改写诊断和脚本。
+- `ui-options/` 是甜品店版本的 10 个界面方案预览页，用来挑风格。
 - 以后接真实数据：在页面底部导入订单表和投放表两张 CSV，列名见上方和 `templates/` 里的模板。数据只在浏览器里处理。真实店铺数据不要提交到这个公开仓库。
 
 </details>

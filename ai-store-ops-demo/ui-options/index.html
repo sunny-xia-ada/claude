@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>甜品店 10 个界面方案</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Long+Cang&family=Noto+Serif+SC:wght@600;900&family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Quicksand:wght@600;700&family=ZCOOL+KuaiLe&display=swap">
+<style>
+/*
+VOICE: a design review wall; ten finished screens side by side, nothing explained twice.
+IDEA: a pattern book of one dessert shop's dashboard, each page a different hand.
+PICTURE: every option is a real rendered screen in a browser frame, same data, different style.
+COLOUR and TYPE: the wall itself stays quiet (warm white, near-black ink) so the ten options carry colour.
+LAYOUT: numbered chips on top, one option per band, frame full width, stacks on a phone.
+*/
+:root{color-scheme:light;--bg:#f6f3f1;--ink:#1d1819;--mut:#6f6668;--line:#e4dedb}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+.hd{padding:clamp(28px,5vw,64px) max(5vw,16px) 20px;max-width:1240px;margin:0 auto}
+.hd h1{font:900 clamp(30px,5vw,52px)/1.08 "Noto Serif SC",serif;margin:0;text-wrap:balance}
+.hd p{color:var(--mut);margin:12px 0 0;max-width:62ch}
+.chips{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line)}
+.chips a{flex:none;min-width:44px;min-height:40px;display:flex;align-items:center;justify-content:center;padding:0 12px;border-radius:99px;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);font-size:14px}
+.chips a:focus-visible{outline:3px solid #ff5c8a;outline-offset:2px}
+.opt{max-width:1240px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,16px) 0;scroll-margin-top:64px}
+.oh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:baseline;margin-bottom:18px}
+.oh b{font:600 clamp(40px,6vw,64px)/1 "Playfair Display",serif;grid-row:span 2}
+.oh h2{font:600 clamp(22px,3vw,28px)/1.2 "Noto Serif SC",serif;margin:0}
+.oh p{margin:0;color:var(--mut);font-size:15px}
+.frame{border-radius:14px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 24px 60px -30px rgba(40,20,20,.35);background:#fff}
+.bar{display:flex;align-items:center;gap:6px;height:34px;padding:0 14px;background:#ece8e6;font-size:12px;color:#8a8183}
+.bar i{width:10px;height:10px;border-radius:50%;background:#d6cfcc}.bar span{margin-left:10px;background:#fff;border-radius:6px;padding:2px 10px}
+.scr{position:relative;overflow:hidden}
+.foot{max-width:1240px;margin:0 auto;padding:48px max(5vw,16px) 64px;color:var(--mut);font-size:14px}
+svg.sp{display:block;width:100%;height:100%}
+.cu{font-variant-numeric:tabular-nums}
+
+/* 1 奶油杂志风 */
+.o1{background:#fbf6ee;color:#2b1d16;padding:clamp(18px,3vw,36px);font-family:"Noto Serif SC",serif}
+.o1 .mast{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #2b1d16;padding-bottom:10px;gap:12px;flex-wrap:wrap}
+.o1 .mast b{font:800 clamp(20px,3vw,30px)/1 "Playfair Display",serif;letter-spacing:-.01em}
+.o1 .mast span{font:italic 600 15px "Playfair Display",serif}
+.o1 .hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:center;padding:clamp(16px,3vw,32px) 0}
+.o1 h3{font:900 clamp(34px,6vw,72px)/1.02 "Noto Serif SC",serif;margin:0;letter-spacing:-.02em}
+.o1 h3 em{font-style:normal;color:#d6334f}
+.o1 .dek{font:500 16px/1.6 system-ui,sans-serif;color:#6b5a50;margin:14px 0 0;max-width:36ch}
+.o1 .art{aspect-ratio:1/1;max-height:300px;margin:0 auto;width:100%}
+.o1 .k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #2b1d16;border-bottom:1px solid #2b1d16}
+.o1 .k div{padding:12px 14px;border-left:1px solid #d9cbbb}.o1 .k div:first-child{border-left:0;padding-left:0}
+.o1 .k small{display:block;font:500 12px system-ui,sans-serif;color:#7d6a5d}.o1 .k strong{font:600 clamp(22px,3vw,34px)/1.1 "Playfair Display",serif}
+.o1 .row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;padding-top:18px}
+.o1 .ch{height:120px}.o1 .lst div{display:flex;justify-content:space-between;border-bottom:1px dotted #bba893;padding:7px 0;font-size:15px}
+.o1 .tick{overflow:hidden;white-space:nowrap;border-top:1px solid #2b1d16;margin-top:18px;padding-top:8px;font:italic 600 15px "Playfair Display",serif;color:#d6334f}
+.o1 .tick span{display:inline-block;animation:mq 26s linear infinite}
+
+/* 2 马卡龙柔彩 */
+.o2{background:#fff;padding:clamp(16px,3vw,32px);font-family:Quicksand,system-ui,sans-serif;color:#3b3046}
+.o2 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:10px;flex-wrap:wrap}
+.o2 .top b{font:700 22px Quicksand,sans-serif}.o2 .dots{display:flex;gap:6px}.o2 .dots i{width:22px;height:22px;border-radius:50%}
+.o2 .g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.o2 .c{border-radius:28px;padding:18px;transition:transform .35s cubic-bezier(.2,.9,.3,1.3)}
+.o2 .c:hover{transform:translateY(-4px) rotate(-.6deg)}
+.o2 .c small{font-weight:700;font-size:13px;opacity:.7}.o2 .c strong{display:block;font:700 clamp(26px,3.4vw,38px)/1.1 Quicksand,sans-serif;margin-top:6px}
+.o2 .c em{font-style:normal;font-size:13px;font-weight:700;background:#fff8;border-radius:99px;padding:2px 8px}
+.o2 .w2{grid-column:span 2}.o2 .h2{grid-row:span 2}
+.o2 .ch{height:130px;margin-top:8px}
+.o2 .bud div{display:flex;align-items:center;gap:8px;margin:9px 0;font-weight:700;font-size:14px}
+.o2 .bud i{height:14px;border-radius:99px;background:#fff}
+.o2 .bud span{width:6.5em;flex:none}
+
+/* 3 法式甜品店 */
+.o3{background:#f4ece1;color:#5c1a28;padding:clamp(18px,3.4vw,44px);font-family:"Noto Serif SC",serif}
+.o3 .card{border:1px solid #5c1a28;outline:1px solid #5c1a28;outline-offset:5px;padding:clamp(16px,3vw,36px);max-width:860px;margin:6px auto;text-align:center}
+.o3 .script{font:italic 500 clamp(26px,4vw,40px)/1 "Cormorant Garamond",serif}
+.o3 h3{font:600 clamp(18px,2.4vw,22px) "Noto Serif SC",serif;margin:8px 0 0;letter-spacing:.2em}
+.o3 .orn{margin:14px auto;width:160px;height:14px}
+.o3 .menu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 36px;text-align:left;margin-top:12px}
+.o3 .menu div{display:flex;align-items:baseline;gap:8px;font-size:16px}
+.o3 .menu div::after{content:"";order:1;flex:1;border-bottom:1px dotted #5c1a28;transform:translateY(-4px)}
+.o3 .menu b{order:2;font:500 22px "Cormorant Garamond",serif;white-space:nowrap}
+.o3 .ch{height:110px;margin:16px 0 4px}
+.o3 .note{font:italic 500 18px/1.5 "Cormorant Garamond","Noto Serif SC",serif;max-width:46ch;margin:12px auto 0}
+
+/* 4 果冻玻璃感 */
+.o4{min-height:520px;padding:clamp(16px,3vw,32px);color:#2a2040;background:#fdf1f3;isolation:isolate}
+.o4 .blob{position:absolute;border-radius:50%;filter:blur(40px);opacity:.85;z-index:-1;animation:fl 14s ease-in-out infinite alternate}
+.o4 .gl{background:rgba(255,255,255,.42);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.7);border-radius:24px;padding:18px;box-shadow:0 10px 30px -12px rgba(120,60,120,.25)}
+.o4 .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.o4 .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+.o4 .top b{font:700 20px system-ui,sans-serif}.o4 .pill{background:rgba(255,255,255,.6);border-radius:99px;padding:6px 14px;font-size:13px}
+.o4 small{font-size:13px;opacity:.7}.o4 strong{display:block;font:650 clamp(28px,3.6vw,42px)/1.1 system-ui,sans-serif;letter-spacing:-.02em}
+.o4 .wide{grid-column:span 2}.o4 .ch{height:150px}
+.o4 .beam{position:relative}
+.o4 .beam::before{content:"";position:absolute;inset:-1px;border-radius:25px;padding:1.5px;background:conic-gradient(from var(--a),transparent 70%,#ff7aa8,#ffd27a,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 4s linear infinite}
+.o4 .bud div{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;margin:8px 0}
+.o4 .bud i{height:10px;border-radius:99px;background:linear-gradient(90deg,#ff8fb3,#ffc27a)}
+
+/* 5 巧克力暗色 */
+.o5{background:#1b110f;color:#f1e3d3;padding:clamp(18px,3vw,36px);font-family:system-ui,sans-serif}
+.o5::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+.o5 .glow{position:absolute;width:420px;height:420px;right:-120px;top:-160px;border-radius:50%;background:radial-gradient(#d6a35c55,transparent 65%)}
+.o5 .top{display:flex;justify-content:space-between;border-bottom:1px solid #4a3426;padding-bottom:12px;gap:10px;flex-wrap:wrap}
+.o5 .top b{font:600 18px "Playfair Display",serif;color:#d6a35c}
+.o5 h3{font:600 clamp(30px,5vw,58px)/1.05 "Noto Serif SC",serif;margin:22px 0 6px;max-width:16em}
+.o5 h3 span{color:#d6a35c}
+.o5 .g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#4a3426;margin-top:22px;border:1px solid #4a3426}
+.o5 .g div{background:#1b110f;padding:14px}
+.o5 small{color:#a98f7a;font-size:12px}.o5 strong{display:block;font:600 clamp(24px,3vw,36px)/1.1 "Playfair Display",serif;color:#f5d9a8}
+.o5 .row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;margin-top:20px}
+.o5 .ch{height:130px}
+.o5 .bud div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #3a281e;font-size:14px}.o5 .bud b{color:#d6a35c;font-weight:600}
+
+/* 6 日系便当盒 */
+.o6{background:#c9a882;padding:clamp(10px,2vw,16px);font-family:system-ui,sans-serif;color:#4a3626}
+.o6 .g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(92px,auto);gap:10px}
+.o6 .c{background:#f6eee3;border-radius:14px;padding:14px;box-shadow:inset 0 2px 0 #fff8,inset 0 -3px 0 #0000000d}
+.o6 .t{background:#efe0cc}.o6 .m{background:#e2cbb0}.o6 .p{background:#f3d9d2}
+.o6 small{font-size:12px;color:#8a6f58}.o6 strong{display:block;font:700 clamp(22px,2.8vw,30px)/1.15 system-ui,sans-serif}
+.o6 .s2{grid-column:span 2}.o6 .s3{grid-column:span 3}.o6 .s4{grid-column:span 4}.o6 .r2{grid-row:span 2}
+.o6 h3{font:700 18px system-ui,sans-serif;margin:0}
+.o6 .ch{height:120px;margin-top:6px}
+.o6 .bud div{display:flex;gap:8px;align-items:center;margin:7px 0;font-size:13px}.o6 .bud i{height:12px;border-radius:4px;background:#b88d63}.o6 .bud span{width:6em;flex:none}
+
+/* 7 手绘插画风 */
+.o7{background:#fffdf6 repeating-linear-gradient(#fffdf6 0 31px,#e7eef7 31px 32px);padding:clamp(18px,3vw,36px);color:#2f2a28;font-family:"Long Cang","ZCOOL KuaiLe",cursive}
+.o7 h3{font:400 clamp(34px,5vw,56px)/1.05 "Long Cang",cursive;margin:0}
+.o7 .hand{border:2.5px solid #2f2a28;border-radius:255px 18px 225px 18px/18px 225px 18px 255px;padding:14px 16px;background:#fffdf6}
+.o7 .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px}
+.o7 small{font:600 20px Caveat,"Long Cang",cursive;color:#7a6f6a}.o7 strong{display:block;font:600 clamp(32px,4vw,46px)/1 Caveat,cursive}
+.o7 .sticky{background:#fff3a6;transform:rotate(-2deg);box-shadow:3px 6px 0 #00000014;padding:16px;font-size:24px;line-height:1.3}
+.o7 .row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;margin-top:22px;align-items:start}
+.o7 .ch{height:120px}
+.o7 .bud div{display:flex;gap:8px;align-items:center;font-size:22px;margin:4px 0}.o7 .bud i{height:14px;border:2px solid #2f2a28;border-radius:8px 3px 9px 2px;background:repeating-linear-gradient(45deg,#ff8fa8 0 4px,transparent 4px 8px)}
+.o7 .bud span{width:5.2em;flex:none}
+
+/* 8 糖果撞色 */
+.o8{background:#ffe14d;color:#111;padding:clamp(16px,3vw,32px);font-family:"Noto Sans SC",system-ui,sans-serif}
+.o8 .mq{background:#ff2e55;color:#ffe14d;border:3px solid #111;font:400 22px/1 Anton,sans-serif;white-space:nowrap;overflow:hidden;padding:8px 0;margin:-4px 0 18px}
+.o8 .mq span{display:inline-block;animation:mq 14s linear infinite}
+.o8 h3{font:900 clamp(36px,6.5vw,80px)/.95 system-ui,"Noto Sans SC",sans-serif;margin:0;letter-spacing:-.03em}
+.o8 .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.o8 .c{background:#fff;border:3px solid #111;box-shadow:6px 6px 0 #111;padding:14px;transition:transform .15s,box-shadow .15s}
+.o8 .c:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 #111}
+.o8 .red{background:#ff2e55;color:#fff}
+.o8 small{font-weight:900;font-size:13px}.o8 strong{display:block;font:400 clamp(40px,6vw,68px)/1 Anton,sans-serif}
+.o8 .w2{grid-column:span 2}.o8 .ch{height:120px}
+.o8 .bud div{display:flex;gap:8px;align-items:center;font-weight:900;margin:8px 0}.o8 .bud i{height:20px;background:#111}.o8 .bud span{width:6em;flex:none}
+
+/* 9 极简黑白 + 一抹粉 */
+.o9{background:#fff;color:#0d0d0d;padding:clamp(18px,3vw,40px);font-family:system-ui,-apple-system,"PingFang SC",sans-serif}
+.o9 .top{display:flex;justify-content:space-between;font-size:13px;border-bottom:1px solid #0d0d0d;padding-bottom:10px;gap:10px;flex-wrap:wrap}
+.o9 .big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:end;padding:26px 0;border-bottom:1px solid #0d0d0d}
+.o9 .big strong{font:700 clamp(54px,10vw,128px)/.9 system-ui,sans-serif;letter-spacing:-.05em}
+.o9 .big p{margin:0;font-size:15px;color:#555;max-width:30ch}
+.o9 .pk{color:#ff4d85}
+.o9 .g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid #0d0d0d}
+.o9 .g div{padding:14px 14px 14px 0;border-right:1px solid #e6e6e6}.o9 .g div:last-child{border-right:0}
+.o9 small{font-size:12px;color:#777}.o9 .g b{display:block;font:600 26px/1.2 system-ui,sans-serif}
+.o9 .row{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;padding-top:18px}
+.o9 .ch{height:120px}
+.o9 .bud div{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:13px;margin:9px 0}.o9 .bud i{height:2px;background:#0d0d0d}.o9 .bud div:first-child i{background:#ff4d85;height:4px}
+.o9 .btn{display:inline-block;margin-top:14px;background:#ff4d85;color:#fff;border-radius:99px;padding:10px 18px;font-size:14px}
+
+/* 10 滚动叙事 */
+.o10{height:min(78vh,620px);overflow-y:auto;scroll-snap-type:y mandatory;background:#140d12;color:#fff;font-family:system-ui,sans-serif}
+.o10 section{min-height:100%;scroll-snap-align:start;display:grid;align-content:center;padding:clamp(20px,4vw,56px);position:relative;overflow:hidden}
+.o10 .n{font:400 clamp(90px,16vw,200px)/.8 Anton,sans-serif;color:transparent;-webkit-text-stroke:1.5px #ff8fb3;position:absolute;right:4%;bottom:6%;opacity:.5}
+.o10 h3{font:900 clamp(30px,5.5vw,64px)/1.02 "Noto Serif SC",serif;margin:0;max-width:12em}
+.o10 p{color:#e9cfd9;max-width:40ch}
+.o10 .rv{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}
+.o10 .in .rv{opacity:1;transform:none}
+.o10 .k{display:flex;gap:28px;flex-wrap:wrap;margin-top:18px}.o10 .k strong{display:block;font:400 clamp(36px,5vw,60px)/1 Anton,sans-serif;color:#ff8fb3}
+.o10 .s1{background:radial-gradient(circle at 20% 30%,#5a1d3a,#140d12 60%)}
+.o10 .s2{background:#ffd3df;color:#2a0f1c}.o10 .s2 p{color:#5b3343}.o10 .s2 .n{-webkit-text-stroke-color:#2a0f1c}
+.o10 .s3{background:#2a0f1c}
+.o10 .ch{height:140px;margin-top:16px;max-width:560px}
+.o10 .bud{max-width:520px;margin-top:16px}.o10 .bud div{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3em;gap:10px;align-items:center;margin:10px 0}.o10 .bud i{height:12px;border-radius:99px;background:#ff8fb3}
+.o10 .hint{position:absolute;bottom:14px;left:50%;translate:-50% 0;font-size:12px;opacity:.7}
+
+@keyframes mq{to{transform:translateX(-50%)}}
+@keyframes fl{to{transform:translate(40px,30px) scale(1.15)}}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.o10 .rv{opacity:1;transform:none}}
+@media(max-width:720px){
+ .o1 .hero,.o1 .row,.o5 .row,.o7 .row,.o9 .row,.o9 .big,.o3 .menu{grid-template-columns:minmax(0,1fr)}
+ .o1 .k,.o5 .g,.o9 .g{grid-template-columns:repeat(2,minmax(0,1fr))}.o1 .k div:nth-child(3){border-left:0;padding-left:0}
+ .o2 .g{grid-template-columns:repeat(2,minmax(0,1fr))}.o2 .h2{grid-row:auto}
+ .o4 .g,.o7 .g,.o8 .g{grid-template-columns:minmax(0,1fr)}.o4 .wide,.o8 .w2{grid-column:auto}
+ .o6 .g{grid-template-columns:repeat(2,minmax(0,1fr))}.o6 .s3,.o6 .s4{grid-column:span 2}.o6 .r2{grid-row:auto}
+ .o1 .art{max-height:220px}
+}
+</style>
+</head>
+<body>
+<header class="hd">
+  <h1>甜品店 10 个界面方案</h1>
+  <p>同一屏内容：店铺数据、AI 诊断一句话、投流预算分配。每个方案是能直接看的界面，滑动对比，选一个或说要混搭哪几个。数据是虚构的示例店铺「云朵甜品屋」。</p>
+</header>
+<nav class="chips" id="chips"></nav>
+<main id="opts"></main>
+<p class="foot">参考了 Godly（现改名 Recent）上常见的做法：超大标题、便当格布局、磨砂玻璃、暗色光晕、粗边框撞色、滚动叙事和细小的动效。每个方案都是为这家甜品店重新画的，不照搬任何一个网站。</p>
+
+<script>
+{
+const V={shop:'云朵甜品屋',rev:'¥31,188',revC:'+1.0%',ord:'676',ordC:'+4.5%',aov:'¥46',aovC:'−3.3%',roi:'2.19',roiC:'−1.3%',star:'草莓云朵杯',starC:'+67%',risk:'抹茶千层 −36%',
+ tip:'草莓云朵杯两周营业额 +67%，本周主推；抖音点击率高但下单率低，先改团购价再加预算。',
+ bud:[['美团推广通',51,'¥1,027'],['小红书聚光',32,'¥635'],['抖音本地推',17,'¥339']],
+ prods:[['芋泥波波杯','¥8,235'],['杨枝甘露','¥6,165'],['抹茶千层','¥5,265'],['纸杯蛋糕礼盒','¥5,150'],['草莓云朵杯','¥3,631']]};
+const S=[980,1020,1150,1290,1010,990,1040,1060,1100,1240,1380,1050,1000,1070,1030,1090,1210,1330,1080,1060,1120,1150,1180,1310,1460,1150,1120,1190];
+function spark(stroke,fill,w=2){const mx=Math.max(...S)*1.06,mn=Math.min(...S)*.88,pts=S.map((v,i)=>[(i/(S.length-1)*300).toFixed(1),(90-(v-mn)/(mx-mn)*90).toFixed(1)]);
+ const id='g'+Math.random().toString(36).slice(2,7);
+ return`<svg class="sp" viewBox="0 0 300 90" preserveAspectRatio="none" aria-label="28 天营业额走势">${fill?`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${fill}" stop-opacity=".45"/><stop offset="1" stop-color="${fill}" stop-opacity="0"/></linearGradient></defs><path d="M0 90L${pts.map(p=>p.join(' ')).join('L')}L300 90Z" fill="url(#${id})"/>`:''}<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${stroke}" stroke-width="${w}" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
+const bud=(f)=>V.bud.map(b=>f(b)).join('');
+const cup=(c)=>`<svg viewBox="0 0 300 300" class="art" aria-label="草莓云朵杯插画"><ellipse cx="150" cy="272" rx="92" ry="12" fill="${c.sh}"/><path d="M88 120h124l-14 146a10 10 0 0 1-10 9h-76a10 10 0 0 1-10-9z" fill="${c.glass}" stroke="${c.edge}" stroke-width="2"/><path d="M92 160h116l-3 34H95z" fill="${c.pink}"/><path d="M95 194h110l-4 40H99z" fill="${c.cake}"/><path d="M99 234h102l-3 30H102z" fill="${c.pink}" opacity=".8"/><path d="M92 120c4-34 30-44 58-44s54 10 58 44z" fill="${c.cream}"/><circle cx="118" cy="98" r="16" fill="${c.cream}"/><circle cx="182" cy="98" r="16" fill="${c.cream}"/>
+<g transform="translate(150 62)"><path d="M0 34c-22-6-30-24-26-38 3-10 14-14 26-10 12-4 23 0 26 10 4 14-4 32-26 38z" fill="${c.berry}"/><path d="M-14-12c6 2 10 6 14 10 4-4 8-8 14-10-4-6-9-8-14-6-5-2-10 0-14 6z" fill="${c.leaf}"/>${[[-10,4],[6,2],[-2,14],[12,16],[-14,18],[2,26]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="1.6" ry="2.6" fill="#ffe9a8"/>`).join('')}</g><path d="M104 132c0 30 4 70 6 120" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55" fill="none"/></svg>`;
+const doodleCake=`<svg viewBox="0 0 160 160" width="120" height="120" aria-label="手绘纸杯蛋糕" fill="none" stroke="#2f2a28" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M38 86h84l-12 52H50z" fill="#ffd6e0"/><path d="M52 90l6 46M70 90l2 46M90 90l-2 46M108 90l-6 46"/><path d="M34 86c-6-16 8-26 18-22-2-16 18-24 28-12 10-12 30-4 28 12 10-4 24 6 18 22z" fill="#fff"/><circle cx="80" cy="34" r="9" fill="#ff5c7a"/><path d="M80 25c2-8 8-12 14-12"/></svg>`;
+const arrow=`<svg viewBox="0 0 120 50" width="110" height="46" fill="none" stroke="#e0476a" stroke-width="3" stroke-linecap="round"><path d="M6 40C30 6 70 4 108 22"/><path d="M96 10l12 12-16 6"/></svg>`;
+
+const O=[
+['奶油杂志风','奶油白底、大号衬线标题、大片留白和甜品插画，像高端甜品杂志的封面跨页。',`<div class="scr o1">
+ <div class="mast"><b>Cloud Dessert Weekly</b><span>第 1 轮 · 11.07 — 12.04</span></div>
+ <div class="hero"><div><h3>这两周，<em>草莓</em>卖疯了。</h3><p class="dek">${V.tip}</p></div>${cup({sh:'#efe3d2',glass:'#fffdf9',edge:'#e6d6c3',pink:'#f7b7c3',cake:'#f3d6a4',cream:'#fffaf2',berry:'#d6334f',leaf:'#5d8a4e'})}</div>
+ <div class="k"><div><small>营业额</small><strong class="cu">${V.rev}</strong></div><div><small>订单</small><strong class="cu">${V.ord}</strong></div><div><small>客单价</small><strong>${V.aov}</strong></div><div><small>投流 ROI</small><strong>${V.roi}</strong></div></div>
+ <div class="row"><div><small style="font:500 12px system-ui;color:#7d6a5d">28 天营业额</small><div class="ch">${spark('#2b1d16','#d6334f',1.6)}</div></div><div class="lst"><small style="font:500 12px system-ui;color:#7d6a5d">本周投流预算</small>${bud(b=>`<div><span>${b[0]}</span><span>${b[2]}</span></div>`)}</div></div>
+ <div class="tick"><span>${Array(2).fill(V.prods.map(p=>p[0]+' '+p[1]).join('　·　')+'　·　').join('')}</span></div></div>`],
+['马卡龙柔彩','粉、薄荷、淡紫、奶黄的圆角色块，便当格排布，悬停会轻轻弹起。',`<div class="scr o2">
+ <div class="top"><b>${V.shop} · 本周</b><div class="dots"><i style="background:#ffc9d6"></i><i style="background:#bfeedd"></i><i style="background:#ddd3ff"></i><i style="background:#ffecaa"></i></div></div>
+ <div class="g">
+  <div class="c w2" style="background:#ffd6e0"><small>营业额（近 14 天）</small><strong class="cu">${V.rev}</strong><em>${V.revC}</em><div class="ch">${spark('#d94a74','#ff8fb3',2.5)}</div></div>
+  <div class="c" style="background:#c9f0e1"><small>订单</small><strong class="cu">${V.ord}</strong><em>${V.ordC}</em></div>
+  <div class="c h2" style="background:#e3dcff"><small>投流预算</small><div class="bud">${bud(b=>`<div><span>${b[0]}</span><i style="width:${b[1]}%"></i></div>`)}</div><small>平均每天 ¥286</small></div>
+  <div class="c" style="background:#fff1b8"><small>投流 ROI</small><strong>${V.roi}</strong><em>${V.roiC}</em></div>
+  <div class="c w2" style="background:#ffe4d6"><small>AI 说</small><p style="margin:6px 0 0;font-weight:700">${V.tip}</p></div>
+  <div class="c" style="background:#d9f1ff"><small>主推</small><strong style="font-size:22px">${V.star}</strong><em>${V.starC}</em></div>
+ </div></div>`],
+['法式甜品店','米色配深酒红，双线描边、意式花体和点线连接，像巴黎甜品店的菜单。',`<div class="scr o3"><div class="card">
+ <div class="script">La Carte de la Semaine</div><h3>${V.shop} · 本周运营</h3>
+ <svg class="orn" viewBox="0 0 160 14"><path d="M0 7h60M100 7h60" stroke="#5c1a28"/><path d="M70 7c5-8 15-8 10 0s5 8 10 0" stroke="#5c1a28" fill="none"/></svg>
+ <div class="menu"><div>营业额<b>${V.rev}</b></div><div>订单<b>${V.ord}</b></div><div>客单价<b>${V.aov}</b></div><div>投流 ROI<b>${V.roi}</b></div>${bud(b=>`<div>${b[0]}<b>${b[2]}</b></div>`)}<div>主推 · ${V.star}<b>${V.starC}</b></div></div>
+ <div class="ch">${spark('#5c1a28',null,1.4)}</div>
+ <p class="note">« ${V.tip} »</p></div></div>`],
+['果冻玻璃感','半透明磨砂卡片浮在缓慢流动的柔光渐变上，关键卡片有一圈流光描边。',`<div class="scr o4">
+ <i class="blob" style="width:340px;height:340px;background:#ffb3c9;left:-60px;top:-40px"></i><i class="blob" style="width:300px;height:300px;background:#ffd8a8;right:-40px;top:120px;animation-delay:-5s"></i><i class="blob" style="width:280px;height:280px;background:#d9c8ff;left:30%;bottom:-80px;animation-delay:-9s"></i>
+ <div class="top"><b>${V.shop}</b><span class="pill">第 1 轮 · 每轮 7 天</span></div>
+ <div class="g">
+  <div class="gl beam wide"><small>营业额（近 14 天）</small><strong class="cu">${V.rev}</strong><small>${V.revC} · 前 14 天对比</small><div class="ch">${spark('#e2507f','#ff8fb3',2.5)}</div></div>
+  <div class="gl"><small>投流 ROI</small><strong>${V.roi}</strong><small>${V.roiC}</small><div style="margin-top:16px"><small>订单</small><strong class="cu">${V.ord}</strong></div></div>
+  <div class="gl wide"><small>本周投流预算 ¥2,000</small><div class="bud">${bud(b=>`<div><span>${b[0]}</span><i style="width:${b[1]}%"></i><span>${b[1]}%</span></div>`)}</div></div>
+  <div class="gl"><small>AI 诊断</small><p style="margin:6px 0 0;font-size:14px">${V.tip}</p></div>
+ </div></div>`],
+['巧克力暗色','深可可底配焦糖金，细金线分隔、颗粒质感和一团暖光，夜间看数字很醒目。',`<div class="scr o5"><i class="glow"></i>
+ <div class="top"><b>Cloud Dessert</b><span style="font-size:13px;color:#a98f7a">第 1 轮 · 11.07 — 12.04</span></div>
+ <h3>营业额 ${V.rev}，<span>草莓云朵杯</span> 两周涨了 67%。</h3>
+ <div class="g"><div><small>订单</small><strong class="cu">${V.ord}</strong></div><div><small>客单价</small><strong>${V.aov}</strong></div><div><small>投流 ROI</small><strong>${V.roi}</strong></div><div><small>要注意</small><strong style="font-size:20px;font-family:system-ui">${V.risk}</strong></div></div>
+ <div class="row"><div><small>28 天营业额</small><div class="ch">${spark('#d6a35c','#d6a35c',2)}</div></div><div class="bud"><small>本周投流预算</small>${bud(b=>`<div><span>${b[0]}</span><b>${b[2]}</b></div>`)}</div></div></div>`],
+['日系便当盒','浅木色底板上的奶茶色分格，大小格子整齐咬合，干净有秩序。',`<div class="scr o6"><div class="g">
+ <div class="c s4"><small>${V.shop}</small><h3>本周运营便当 · 第 1 轮</h3><p style="margin:6px 0 0;font-size:14px">${V.tip}</p></div>
+ <div class="c p s2"><small>主推</small><strong style="font-size:22px">${V.star}</strong><small>${V.starC}</small></div>
+ <div class="c t"><small>营业额</small><strong class="cu">${V.rev}</strong></div>
+ <div class="c"><small>订单</small><strong class="cu">${V.ord}</strong></div>
+ <div class="c m s2 r2"><small>投流预算 ¥2,000</small><div class="bud">${bud(b=>`<div><span>${b[0]}</span><i style="width:${b[1]*.8}%"></i></div>`)}</div></div>
+ <div class="c t"><small>客单价</small><strong>${V.aov}</strong></div>
+ <div class="c"><small>投流 ROI</small><strong>${V.roi}</strong></div>
+ <div class="c s4"><small>28 天营业额</small><div class="ch">${spark('#8a5a36','#c9a882',2)}</div></div>
+ <div class="c p s2"><small>要注意</small><strong style="font-size:18px">${V.risk}</strong></div>
+ </div></div>`],
+['手绘插画风','横线本、手写字、手绘纸杯蛋糕和涂鸦箭头，便利贴写 AI 的建议，像店主的笔记本。',`<div class="scr o7">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h3>${V.shop} 的运营小本本</h3>${doodleCake}</div>
+ <div class="g"><div class="hand"><small>营业额</small><strong class="cu">${V.rev}</strong></div><div class="hand" style="transform:rotate(1deg)"><small>订单</small><strong class="cu">${V.ord}</strong></div><div class="hand" style="transform:rotate(-1deg)"><small>投流 ROI</small><strong>${V.roi}</strong></div></div>
+ <div class="row"><div class="hand"><small>这 28 天</small><div class="ch">${spark('#e0476a',null,3)}</div><div class="bud">${bud(b=>`<div><span>${b[0]}</span><i style="width:${b[1]}%"></i></div>`)}</div></div>
+ <div><div class="sticky">AI 小纸条：${V.tip}</div><div style="margin-top:8px;display:flex;align-items:center;gap:6px;font-size:22px">${arrow}本周主推！</div></div></div></div>`],
+['糖果撞色','柠檬黄配草莓红，粗黑边和硬投影，超大数字和滚动字条，有冲劲。',`<div class="scr o8">
+ <div class="mq"><span>${Array(6).fill('草莓云朵杯 +67% ★ 本周主推 ★ ').join('')}</span></div>
+ <h3>营业额 ${V.rev}<br>这周冲一把！</h3>
+ <div class="g"><div class="c red"><small>投流 ROI</small><strong>${V.roi}</strong></div><div class="c"><small>订单</small><strong class="cu">${V.ord}</strong></div><div class="c"><small>客单价</small><strong>${V.aov}</strong></div>
+ <div class="c w2"><small>28 天营业额</small><div class="ch">${spark('#111',null,3)}</div></div><div class="c"><small>投流预算</small><div class="bud">${bud(b=>`<div><span>${b[0]}</span><i style="width:${b[1]}%"></i></div>`)}</div></div></div></div>`],
+['极简黑白加一抹粉','几乎全黑白的瑞士网格排版，只有最重要的数字和按钮用草莓粉。',`<div class="scr o9">
+ <div class="top"><span>${V.shop}</span><span>第 1 轮 · 11.07 — 12.04</span></div>
+ <div class="big"><strong class="cu">${V.rev}</strong><p>近 14 天营业额。<span class="pk">${V.star} ${V.starC}</span>，是这周最该推的商品。</p></div>
+ <div class="g"><div><small>订单</small><b class="cu">${V.ord}</b></div><div><small>客单价</small><b>${V.aov}</b></div><div><small>投流 ROI</small><b>${V.roi}</b></div><div><small>要注意</small><b style="font-size:18px">${V.risk}</b></div></div>
+ <div class="row"><div><small>28 天</small><div class="ch">${spark('#0d0d0d',null,1.5)}</div></div><div class="bud"><small>本周投流预算</small>${bud(b=>`<div><span>${b[0]}</span><i style="width:${b[1]}%"></i><span>${b[2]}</span></div>`)}<span class="btn">生成投流计划</span></div></div></div>`],
+['滚动叙事','闭环六步一屏一步往下滚，每屏全幅展开、文字滑入，像品牌官网。（在框里往下滚）',`<div class="scr o10">
+ <section class="s1"><span class="n">01</span><div class="rv"><p style="margin:0 0 8px">${V.shop} · 第 1 轮</p><h3>先看数据：两周卖了 ${V.rev}。</h3><div class="k"><div><strong class="cu">${V.ord}</strong>订单</div><div><strong>${V.aov}</strong>客单价</div><div><strong>${V.roi}</strong>投流 ROI</div></div><div class="ch">${spark('#ff8fb3','#ff8fb3',2.5)}</div></div><span class="hint">往下滚 ↓</span></section>
+ <section class="s2"><span class="n">02</span><div class="rv"><p style="margin:0 0 8px">AI 诊断</p><h3>${V.star} 涨了 67%，这周就推它。</h3><p>${V.tip}</p></div></section>
+ <section class="s3"><span class="n">04</span><div class="rv"><p style="margin:0 0 8px">投流计划 · ¥2,000 / 7 天</p><h3>钱花在 ROI 最高的地方。</h3><div class="bud">${bud(b=>`<div><span>${b[0]}</span><i style="width:${b[1]}%"></i><span>${b[1]}%</span></div>`)}</div></div></section>
+ </div>`]
+];
+
+document.getElementById('chips').innerHTML=O.map((o,i)=>`<a href="#o${i+1}" title="${o[0]}">${i+1}</a>`).join('');
+document.getElementById('opts').innerHTML=O.map((o,i)=>`<section class="opt" id="o${i+1}"><div class="oh"><b>${i+1}</b><h2>${o[0]}</h2><p>${o[1]}</p></div><div class="frame"><div class="bar"><i></i><i></i><i></i><span>cloud-dessert · 运营助手</span></div>${o[2]}</div></section>`).join('');
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const count=el=>{const t=el.textContent,m=t.match(/[\d,]+/);if(!m||reduce)return;const target=+m[0].replace(/,/g,''),pre=t.slice(0,m.index),post=t.slice(m.index+m[0].length),t0=performance.now();
+ const step=now=>{const k=Math.min(1,(now-t0)/900),v=Math.round(target*(1-Math.pow(1-k,3)));el.textContent=pre+v.toLocaleString('en-US')+post;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.querySelectorAll('.cu').forEach(count);io.unobserve(e.target)}},{threshold:.35});
+document.querySelectorAll('.frame').forEach(f=>io.observe(f));
+const box=document.querySelector('.o10');
+const io2=new IntersectionObserver(es=>{for(const e of es)e.target.classList.toggle('in',e.isIntersecting)},{root:box,threshold:.4});
+box.querySelectorAll('section').forEach(s=>io2.observe(s));
+}
+</script>
+</body>
+</html>
