@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>不是 dashboard 的 10 种形式</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Long+Cang&family=Noto+Serif+SC:wght@600;900&family=ZCOOL+KuaiLe&display=swap">
+<style>
+/*
+VOICE: a pitch wall of ten ways to feel the same week, none of them a dashboard.
+IDEA: a dessert-shop concept book; each page is a different object: a chat, a magazine, a comic, a letter, a counter.
+PICTURE: every concept is a working mock-up in a phone or a window, with the same 云朵甜品屋 week inside.
+COLOUR and TYPE: the wall stays quiet warm white; each concept carries its own colour and lettering.
+LAYOUT: number chips on top, one concept per band, phones centred, windows full width, stacks on a phone.
+*/
+:root{color-scheme:light;--bg:#f6f3f1;--ink:#1d1819;--mut:#6f6668;--line:#e4dedb;--pk:#ff5c8a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+.hd{padding:clamp(28px,5vw,64px) max(5vw,16px) 20px;max-width:1240px;margin:0 auto}
+.hd h1{font:900 clamp(30px,5vw,52px)/1.08 "Noto Serif SC",serif;margin:0;text-wrap:balance}
+.hd p{color:var(--mut);margin:12px 0 0;max-width:62ch}
+.chips{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line)}
+.chips a{flex:none;min-height:40px;display:flex;align-items:center;gap:6px;padding:0 12px;border-radius:99px;text-decoration:none;color:var(--ink);background:#fff;border:1px solid var(--line);font-size:14px}
+.chips a b{font:400 14px Anton,sans-serif}
+a:focus-visible,button:focus-visible{outline:3px solid var(--pk);outline-offset:2px}
+.opt{max-width:1240px;margin:0 auto;padding:clamp(28px,5vw,64px) max(5vw,16px) 0;scroll-margin-top:64px}
+.oh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:baseline;margin-bottom:18px}
+.oh b{font:400 clamp(44px,6vw,68px)/1 Anton,sans-serif;grid-row:span 2}
+.oh h2{font:900 clamp(22px,3vw,30px)/1.2 "Noto Serif SC",serif;margin:0}
+.oh p{margin:0;color:var(--mut);font-size:15px;max-width:60ch}
+.win{border-radius:14px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 24px 60px -30px rgba(40,20,20,.35);background:#fff}
+.bar{display:flex;align-items:center;gap:6px;height:34px;padding:0 14px;background:#ece8e6;font-size:12px;color:#8a8183}
+.bar i{width:10px;height:10px;border-radius:50%;background:#d6cfcc}.bar span{margin-left:10px;background:#fff;border-radius:6px;padding:2px 10px}
+.stage{display:flex;justify-content:center;padding:clamp(16px,3vw,32px);border-radius:24px;background:var(--st,#efe9e6)}
+.phone{width:min(100%,360px);height:680px;border-radius:44px;background:#111;padding:10px;box-shadow:0 30px 60px -30px rgba(0,0,0,.5)}
+.ph{position:relative;height:100%;border-radius:36px;overflow:hidden;background:#fff}
+.ph::before{content:"";position:absolute;top:8px;left:50%;translate:-50% 0;width:96px;height:26px;border-radius:99px;background:#111;z-index:9}
+.foot{max-width:1240px;margin:0 auto;padding:48px max(5vw,16px) 64px;color:var(--mut);font-size:14px}
+.btn0{font:inherit;cursor:pointer;border:0}
+.rv{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}.go .rv{opacity:1;transform:none}
+
+/* 1 对话 */
+.c1{display:flex;flex-direction:column;background:#fff6f8}
+.c1 .top{padding:46px 16px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #f3dfe5;background:#fff}
+.c1 .av{width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffb3c9,#e2507f)}
+.c1 .top b{display:block;font-size:15px}.c1 .top small{color:#9a8088;font-size:12px}
+.c1 .msgs{flex:1;overflow:auto;padding:14px 12px;display:flex;flex-direction:column;gap:10px}
+.c1 .me{align-self:flex-end;background:#2a0f1c;color:#fff;border-radius:18px 18px 4px 18px;padding:9px 13px;font-size:14px;max-width:80%}
+.c1 .ai{align-self:flex-start;background:#fff;border-radius:18px 18px 18px 4px;padding:10px 13px;font-size:14px;max-width:88%;box-shadow:0 2px 8px rgba(226,80,127,.08)}
+.c1 .kc{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.c1 .kc div{background:#fff0f4;border-radius:12px;padding:8px}.c1 .kc small{font-size:11px;color:#9a8088}.c1 .kc strong{display:block;font:400 22px Anton,sans-serif;color:#2a0f1c}
+.c1 .pl div{display:grid;grid-template-columns:5.5em 1fr 2.6em;gap:6px;align-items:center;font-size:12px;margin:6px 0}.c1 .pl i{height:8px;border-radius:99px;background:#e2507f}
+.c1 .cta{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}.c1 .cta span{background:#e2507f;color:#fff;border-radius:99px;padding:5px 11px;font-size:12px}
+.c1 .in{display:flex;gap:6px;overflow-x:auto;padding:8px 12px 4px}.c1 .in span{flex:none;border:1px solid #f0c9d5;border-radius:99px;padding:6px 11px;font-size:12px;color:#c2386a;background:#fff}
+.c1 .box{margin:6px 12px 14px;border-radius:99px;background:#fff;border:1px solid #f3dfe5;padding:10px 14px;font-size:13px;color:#b9a2a9}
+
+/* 2 周刊 */
+.c2{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:#f1ebe3;scrollbar-width:none}
+.c2 .pg{flex:none;width:100%;scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:440px}
+.c2 .l,.c2 .r{padding:clamp(18px,3vw,40px);position:relative}
+.c2 .l{background:#fbf7f1;border-right:1px solid #e3d8ca;box-shadow:inset -18px 0 24px -20px rgba(0,0,0,.18)}.c2 .r{background:#fffdf9}
+.c2 .cov{background:#e2405f;color:#fff8f0}
+.c2 .mast{font:900 clamp(40px,6vw,76px)/.95 "Noto Serif SC",serif;letter-spacing:-.02em}
+.c2 .iss{font:italic 500 18px "Cormorant Garamond",serif;margin-top:8px}
+.c2 h3{font:900 clamp(24px,3.2vw,38px)/1.1 "Noto Serif SC",serif;margin:0 0 12px}
+.c2 p{font:16px/1.75 "Noto Serif SC",serif;color:#4a3a33;margin:0 0 10px}
+.c2 .dc::first-letter{float:left;font:900 64px/0.9 "Noto Serif SC",serif;margin:6px 8px 0 0;color:#e2405f}
+.c2 .fig{font:400 clamp(56px,8vw,96px)/1 Anton,sans-serif;color:#e2405f}
+.c2 .pn{position:absolute;bottom:14px;font:italic 500 15px "Cormorant Garamond",serif;color:#9b8a7d}.c2 .l .pn{left:20px}.c2 .r .pn{right:20px}
+.c2 table{width:100%;border-collapse:collapse;font:15px "Noto Serif SC",serif}.c2 td{border-bottom:1px solid #e8dccd;padding:8px 0}.c2 td:last-child{text-align:right}
+.fl{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#ece8e6;font-size:13px;color:#6f6668}
+.fl button{min-height:40px;padding:0 16px;border-radius:99px;background:#fff;border:1px solid #ddd4d0;font:inherit;cursor:pointer}
+
+/* 3 连环画 */
+.c3{background:#fff;padding:clamp(12px,2vw,20px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-family:"ZCOOL KuaiLe",system-ui,sans-serif}
+.c3 .p{border:3px solid #1a1a1a;border-radius:6px;min-height:230px;position:relative;overflow:hidden;padding:12px;display:flex;flex-direction:column;justify-content:flex-end}
+.c3 .cap{position:absolute;top:0;left:0;background:#ffe14d;border-right:3px solid #1a1a1a;border-bottom:3px solid #1a1a1a;padding:4px 10px;font-size:15px}
+.c3 .sb{position:relative;background:#fff;border:2.5px solid #1a1a1a;border-radius:18px;padding:8px 12px;font-size:16px;line-height:1.35;margin-bottom:auto;margin-top:34px}
+.c3 .sb::after{content:"";position:absolute;bottom:-12px;left:26px;border:10px solid transparent;border-top-color:#1a1a1a}
+.c3 .big{font:400 54px/1 Anton,sans-serif}
+.c3 svg{display:block;margin:6px auto 0}
+
+/* 4 卡片流 */
+.c4{background:linear-gradient(#fff3f6,#ffe1ea);display:flex;flex-direction:column}
+.c4 .top{padding:50px 20px 6px}.c4 .top b{font:900 22px "Noto Serif SC",serif}.c4 .top small{display:block;color:#a17b88;font-size:13px}
+.c4 .deck{position:relative;flex:1;margin:14px 20px}
+.c4 .cd{position:absolute;inset:0 0 auto 0;height:390px;border-radius:28px;padding:22px;color:#fff;box-shadow:0 20px 40px -20px rgba(150,30,70,.5);transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s;display:flex;flex-direction:column}
+.c4 .cd small{font-size:12px;opacity:.85}.c4 .cd h3{font:900 28px/1.15 "Noto Serif SC",serif;margin:8px 0}.c4 .cd p{font-size:14px;opacity:.92;margin:0}
+.c4 .cd .n{font:400 72px/1 Anton,sans-serif;margin-top:auto}
+.c4 .acts{display:flex;justify-content:center;gap:18px;padding:0 0 26px}
+.c4 .acts button{width:62px;height:62px;border-radius:50%;font:600 14px system-ui;cursor:pointer;border:0;box-shadow:0 8px 18px -8px rgba(0,0,0,.3)}
+.c4 .no{background:#fff;color:#8a6a75}.c4 .yes{background:#e2507f;color:#fff}
+
+/* 5 日志 */
+.c5{background:#0e0b10;color:#e9e3ea;font:14px/1.6 ui-monospace,"SF Mono",Menlo,"PingFang SC",monospace;padding:clamp(14px,2.4vw,28px);min-height:470px}
+.c5 .hd5{display:flex;justify-content:space-between;color:#8d8193;border-bottom:1px solid #2a2230;padding-bottom:10px;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+.c5 .st{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px dashed #241c29}
+.c5 .ok{color:#7fe0b5}.c5 .wt{color:#ffb86b}.c5 .pk{color:#ff8fb3}
+.c5 .res{color:#b9adbe;font-size:13px;margin-top:2px}
+.c5 .ask{margin-top:14px;border:1px solid #ff8fb3;border-radius:12px;padding:14px;background:#1c1219}
+.c5 .ask span{display:inline-block;margin:10px 8px 0 0;padding:6px 14px;border-radius:99px;background:#ff8fb3;color:#1c1219}.c5 .ask span+span{background:transparent;color:#ff8fb3;border:1px solid #ff8fb3}
+.c5 .cur::after{content:"▍";animation:blink 1s steps(1) infinite;color:#ff8fb3}
+
+/* 6 橱窗 */
+.c6{background:linear-gradient(#f7e9df,#efd9c9);padding:clamp(14px,3vw,32px);font-family:"Noto Serif SC",serif;color:#4a2c22}
+.c6 .awn{height:44px;background:repeating-linear-gradient(90deg,#e2507f 0 40px,#fff6f0 40px 80px);border-radius:10px 10px 0 0;position:relative}
+.c6 .awn::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:14px;background:radial-gradient(circle at 20px 0,#e2507f 19px,transparent 20px) 0 0/80px 14px,radial-gradient(circle at 60px 0,#fff6f0 19px,transparent 20px) 0 0/80px 14px}
+.c6 .sign{text-align:center;font:900 clamp(22px,3vw,30px) "Noto Serif SC",serif;margin:26px 0 8px}
+.c6 .case{background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.35));border:3px solid #fff;border-radius:12px;padding:16px;box-shadow:inset 0 0 40px rgba(255,255,255,.6),0 18px 30px -20px rgba(80,30,20,.5)}
+.c6 .shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-bottom:8px solid #c99b7f;padding-bottom:6px;margin-bottom:16px}
+.c6 .it{text-align:center;cursor:pointer;border-radius:10px;padding:6px;transition:transform .3s}.c6 .it:hover{transform:translateY(-4px)}
+.c6 .tag{display:inline-block;background:#fff;border:1px solid #e3c6b4;border-radius:6px;padding:3px 8px;font-size:13px;margin-top:4px;box-shadow:0 2px 0 #e3c6b4}
+.c6 .tag b{font-family:Anton,sans-serif;font-weight:400}.c6 .up{color:#1d7a4f}.c6 .dn{color:#c2213f}
+.c6 .card{background:#fffaf5;border-radius:10px;padding:12px 14px;font-size:15px;transform:rotate(-1deg);box-shadow:0 8px 16px -10px rgba(0,0,0,.3);max-width:520px;margin:0 auto}
+
+/* 7 画布 */
+.c7{position:relative;height:520px;background:#fbfaf8 radial-gradient(#d9d3cf 1px,transparent 1px) 0 0/22px 22px;overflow:hidden}
+.c7 svg.lk{position:absolute;inset:0;width:100%;height:100%}
+.c7 .nd{position:absolute;width:min(30%,220px);translate:-50% -50%;background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 10px 24px -14px rgba(0,0,0,.35);font-size:13px;border-top:5px solid var(--c)}
+.c7 .nd b{display:block;font-size:15px;margin-bottom:2px}.c7 .nd em{font:400 22px Anton,sans-serif;font-style:normal;color:var(--c)}
+.c7 .ctr{position:absolute;left:50%;top:50%;translate:-50% -50%;width:130px;height:130px;border-radius:50%;background:#2a0f1c;color:#fff;display:grid;place-content:center;text-align:center;font-size:13px}
+.c7 .ctr b{font:400 34px/1 Anton,sans-serif;color:#ff8fb3}
+
+/* 8 信 */
+.c8{background:#e9dfd3;padding:clamp(16px,3vw,40px);display:flex;justify-content:center}
+.c8 .pp{background:#fffdf7;max-width:640px;width:100%;padding:clamp(22px,4vw,48px);box-shadow:0 2px 0 #d8ccbe,0 30px 50px -30px rgba(60,30,10,.4);position:relative;font:17px/1.95 "Noto Serif SC",serif;color:#3b2a24;transform:rotate(-.4deg)}
+.c8 .stamp{position:absolute;right:22px;top:22px;width:74px;height:90px;border:3px dashed #e2507f;display:grid;place-content:center;text-align:center;color:#e2507f;font:400 22px/1 Anton,sans-serif;transform:rotate(6deg)}
+.c8 .stamp small{font:12px "Noto Serif SC",serif}
+.c8 .hi{background:linear-gradient(transparent 60%,#ffd0dc 60%)}
+.c8 .sig{font:400 34px "Long Cang",cursive;color:#2a0f1c;text-align:right;margin-top:10px}
+.c8 .att{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;font:13px system-ui,sans-serif}.c8 .att span{border:1px solid #d7c7b8;border-radius:8px;padding:6px 10px;background:#f8f1e7}
+
+/* 9 日记 */
+.c9{background:#fff;padding:clamp(16px,3vw,36px);position:relative}
+.c9::before{content:"";position:absolute;left:calc(clamp(16px,3vw,36px) + 31px);top:30px;bottom:30px;width:2px;background:repeating-linear-gradient(#f0c9d5 0 6px,transparent 6px 12px)}
+.c9 .d{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;margin-bottom:16px;position:relative}
+.c9 .dt{width:64px;height:64px;border-radius:50%;background:#fff0f4;display:grid;place-content:center;text-align:center;line-height:1.1;border:2px solid #fff;box-shadow:0 0 0 2px #f0c9d5;z-index:1}
+.c9 .dt b{font:400 22px Anton,sans-serif;color:#e2507f}.c9 .dt small{font-size:11px;color:#9a8088}
+.c9 .e{background:#fffafb;border:1px solid #f6e3e9;border-radius:16px;padding:12px 16px}
+.c9 .e b{display:block}.c9 .e p{margin:4px 0 0;font-size:14px;color:#6b5a60}
+.c9 .now .dt{background:#e2507f;box-shadow:0 0 0 2px #e2507f,0 0 0 8px #ffd0dc}.c9 .now .dt b,.c9 .now .dt small{color:#fff}
+.c9 .ty{display:inline-block;font-size:12px;border-radius:99px;padding:1px 8px;background:#f2ecff;color:#6a4cc2;margin-left:6px}
+
+/* 10 语音 */
+.c10{background:radial-gradient(circle at 50% 35%,#5a1d3a,#140d12 70%);color:#fff;display:flex;flex-direction:column;align-items:center;padding:56px 22px 28px;text-align:center}
+.c10 .orb{width:170px;height:170px;border-radius:50%;margin:18px 0 26px;background:radial-gradient(circle at 35% 30%,#ffe0ea,#ff8fb3 35%,#c22a5c 70%,#5a1d3a);box-shadow:0 0 80px 10px rgba(255,143,179,.35);animation:pulse 2.6s ease-in-out infinite}
+.c10 .wave{display:flex;gap:4px;height:34px;align-items:center;margin-bottom:20px}.c10 .wave i{width:4px;border-radius:4px;background:#ff8fb3;animation:wv 1.1s ease-in-out infinite}
+.c10 .tx{font:900 22px/1.45 "Noto Serif SC",serif;max-width:15em}.c10 .tx em{font-style:normal;color:#ff8fb3}
+.c10 small{color:#d8b9c6;font-size:13px;margin-top:10px}
+.c10 .ans{display:flex;gap:12px;margin-top:auto}.c10 .ans span{min-width:110px;padding:13px 0;border-radius:99px;background:#ff8fb3;color:#2a0f1c;font-weight:700}.c10 .ans span+span{background:rgba(255,255,255,.12);color:#fff}
+
+@keyframes blink{50%{opacity:0}}
+@keyframes pulse{50%{transform:scale(1.06);box-shadow:0 0 110px 20px rgba(255,143,179,.45)}}
+@keyframes wv{0%,100%{height:6px}50%{height:var(--h)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+@media(max-width:760px){
+ .c2 .pg{grid-template-columns:minmax(0,1fr)}.c2 .l{border-right:0;border-bottom:1px solid #e3d8ca;box-shadow:none}
+ .c3{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .c6 .shelf{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .c7{height:auto;padding:16px;display:grid;gap:10px}.c7 svg.lk,.c7 .ctr{display:none}.c7 .nd{position:static;translate:none;width:auto}
+}
+</style>
+</head>
+<body>
+<header class="hd">
+  <h1>不是 dashboard 的 10 种形式</h1>
+  <p>同一个闭环（看数据 → 诊断 → 画像 → 投流 → 脚本 → 投放复盘），同一家虚构的「云朵甜品屋」，换成 10 种完全不同的打开方式。几个方案能点：周刊能翻页，卡片能划，日志会自己跑。</p>
+</header>
+<nav class="chips" id="chips"></nav>
+<main id="opts"></main>
+<p class="foot">设计参考了 Godly（现名 Recent）上常见的手法：对话式界面、杂志排版、卡片堆叠、终端日志、无限画布、语音光球和细小的动效。每个都是为这家甜品店重新画的，不照搬任何一个网站。数据都是虚构的示例。</p>
+<script>
+{
+const V={rev:'¥31,188',revC:'+1.0%',ord:'676',roi:'2.19',star:'草莓云朵杯',starC:'+67%',risk:'抹茶千层 −36%',per:'下午茶·学生新人女性',bud:[['美团推广通',51,'¥1,027'],['小红书聚光',32,'¥635'],['抖音本地推',17,'¥339']]};
+const cup=(s=110)=>`<svg viewBox="0 0 300 300" width="${s}" height="${s}" aria-hidden="true"><path d="M88 120h124l-14 146a10 10 0 0 1-10 9h-76a10 10 0 0 1-10-9z" fill="#fffdf9" stroke="#e6d6c3" stroke-width="3"/><path d="M92 160h116l-3 34H95z" fill="#f7a8ba"/><path d="M95 194h110l-4 40H99z" fill="#f3d6a4"/><path d="M92 120c4-34 30-44 58-44s54 10 58 44z" fill="#fff"/><circle cx="118" cy="98" r="16" fill="#fff"/><circle cx="182" cy="98" r="16" fill="#fff"/><path d="M150 96c-22-6-30-24-26-38 3-10 14-14 26-10 12-4 23 0 26 10 4 14-4 32-26 38z" fill="#e2405f"/><path d="M136 50c6 2 10 2 14-4 4 6 8 6 14 4-2-6-8-10-14-10s-12 4-14 10z" fill="#5d8a4e"/></svg>`;
+const cake=(c1,c2,top)=>`<svg viewBox="0 0 120 100" width="100%" style="max-width:120px" aria-hidden="true"><ellipse cx="60" cy="92" rx="46" ry="6" fill="#c99b7f" opacity=".5"/><rect x="18" y="44" width="84" height="44" rx="8" fill="${c1}"/><rect x="18" y="58" width="84" height="8" fill="${c2}"/><path d="M18 50c8 10 14 0 21 8s14 0 21 8 14 0 21 8 14-2 21-6V44H18z" fill="#fff" opacity=".9"/>${top}</svg>`;
+const berry=`<path d="M60 40c-11-3-15-12-13-19 1-5 7-7 13-5 6-2 12 0 13 5 2 7-2 16-13 19z" fill="#e2405f"/>`;
+const person=(c)=>`<svg viewBox="0 0 120 110" width="120" height="110" aria-hidden="true"><circle cx="60" cy="38" r="22" fill="#ffd9c4"/><path d="M38 34c0-18 44-22 44 0-8-8-34-8-44 0z" fill="#3a2a2a"/><circle cx="52" cy="40" r="2.5" fill="#2a1a1a"/><circle cx="68" cy="40" r="2.5" fill="#2a1a1a"/><path d="M54 49q6 ${c==='sad'?-4:5} 12 0" stroke="#2a1a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M26 110c4-30 20-44 34-44s30 14 34 44z" fill="${c==='sad'?'#7a8cc2':'#ff8fb3'}"/></svg>`;
+
+const C=[
+['AI 店长对话','像和店长发消息：你问一句，AI 用文字加小卡片回答，下面给你可以直接点的下一步。','phone','#ffe4ec',`<div class="ph c1"><div class="top"><span class="av"></span><div><b>云朵的 AI 店长</b><small>在线 · 刚看完这周的数据</small></div></div>
+<div class="msgs" data-seq>
+ <div class="me rv">这两周生意怎么样？</div>
+ <div class="ai rv">整体持平，营业额 <b>${V.rev}</b>（${V.revC}）。但有个明星：<b>${V.star}</b> 两周涨了 <b>${V.starC}</b>。<div class="kc"><div><small>订单</small><strong>${V.ord}</strong></div><div><small>投流 ROI</small><strong>${V.roi}</strong></div></div></div>
+ <div class="me rv">那这周钱该怎么花？</div>
+ <div class="ai rv">建议本周投 ¥2,000，主推草莓云朵杯，下午 3 点前开投：<div class="pl">${V.bud.map(b=>`<div><span>${b[0]}</span><i style="width:${b[1]}%"></i><span>${b[1]}%</span></div>`).join('')}</div><div class="cta"><span>就按这个来</span><span>写投流脚本</span></div></div>
+</div>
+<div class="in"><span>谁在买草莓杯？</span><span>抹茶千层怎么了</span><span>模拟投 7 天</span></div><div class="box">问问 AI 店长…</div></div>`],
+
+['每周运营周刊','每周一期电子周刊，像翻杂志一样往右翻：封面讲本周大事，内页是画像、投流和脚本。','win','',`<div class="c2" id="mag">
+ <div class="pg"><div class="l cov"><div class="mast">云朵<br>周刊</div><div class="iss">No. 01 · 11.07 — 12.04</div><p style="color:#ffe9ef;margin-top:28px;font-size:18px">本期封面：草莓杯是怎么在两周里卖疯的</p></div><div class="r"><h3>这两周，草莓卖疯了。</h3><p class="dc">草莓云朵杯两周营业额涨了 67%，是店里涨得最快的甜品。整体营业额 ${V.rev}，和前两周基本持平，订单多了 4.5%。</p><p>要警惕的是抹茶千层，下滑了 36%。</p><span class="pn">— 1 —</span></div></div>
+ <div class="pg"><div class="l"><h3>谁在买？</h3><div class="fig">26%</div><p>的顾客是「${V.per}」，下午 3 到 5 点下单，爱拍照，常用抖音团购和小红书。</p><span class="pn">— 2 —</span></div><div class="r"><h3>这周的钱这样花</h3><table>${V.bud.map(b=>`<tr><td>${b[0]}</td><td>${b[2]}</td></tr>`).join('')}<tr><td>合计 · 7 天</td><td>¥2,000</td></tr></table><p style="margin-top:12px">原则：钱跟着投入产出比走，每个平台留 10% 做测试。</p><span class="pn">— 3 —</span></div></div>
+ <div class="pg"><div class="l"><h3>本周脚本 · 15 秒</h3><p>0–3s　勺子挖开草莓云朵杯的一瞬间。</p><p>3–10s　季节限定的丹东草莓，一勺挖到底。</p><p>10–15s　点左下角团购，示例优惠尝鲜。</p><span class="pn">— 4 —</span></div><div class="r" style="display:grid;place-content:center;text-align:center">${cup(170)}<p style="font-style:italic">下期预告：投放 7 天后，哪条素材赢了？</p><span class="pn">— 5 —</span></div></div>
+</div><div class="fl"><button data-mag="-1">← 上一页</button><span id="magN">1 / 3</span><button data-mag="1">下一页 →</button></div>`],
+
+['连环画故事','把一周的运营画成六格漫画：店主的烦恼、AI 的发现、目标顾客、投流、拍摄、结果。','win','',`<div class="c3">
+ <div class="p" style="background:#eef2ff"><span class="cap">周一</span><div class="sb">生意不温不火，钱该往哪花？</div>${person('sad')}</div>
+ <div class="p" style="background:#fff0f4"><span class="cap">AI 翻完账本</span><div class="sb">草莓云朵杯涨了 <b class="big" style="font-size:30px">67%</b>！</div>${cup(110)}</div>
+ <div class="p" style="background:#fff8e1"><span class="cap">谁在买</span><div class="sb">下午 3 点的大学生，爱拍照打卡。</div>${person('happy')}</div>
+ <div class="p" style="background:#e9fbf3"><span class="cap">投流计划</span><div class="sb">¥2,000：一半给美团，三成给小红书。</div><svg viewBox="0 0 120 110" width="120" height="110" aria-hidden="true"><circle cx="60" cy="58" r="44" fill="#ffd0dc"/><path d="M60 58V14a44 44 0 0 1 4 88z" fill="#e2507f"/><path d="M60 58L20 40a44 44 0 0 1 40-26z" fill="#2a0f1c"/></svg></div>
+ <div class="p" style="background:#f3edff"><span class="cap">开拍</span><div class="sb">前 3 秒：勺子挖开草莓杯！</div><svg viewBox="0 0 120 110" width="120" height="110" aria-hidden="true"><rect x="30" y="8" width="60" height="96" rx="10" fill="#1a1a1a"/><rect x="35" y="16" width="50" height="80" rx="4" fill="#ffd0dc"/><circle cx="60" cy="56" r="14" fill="#e2405f"/><circle cx="96" cy="20" r="6" fill="#e2405f"/></svg></div>
+ <div class="p" style="background:#ffe14d"><span class="cap" style="background:#fff">7 天后</span><div class="sb">投流 ROI 从 2.19 到 <b class="big" style="font-size:30px">3.5</b>！</div><div class="big" style="text-align:center">第 2 轮 →</div></div>
+</div>`],
+
+['建议卡片流','AI 每天推几张建议卡，像刷卡片一样：右边按钮采纳，左边按钮跳过。采纳的进入本周计划。','phone','#ffe9ef',`<div class="ph c4"><div class="top"><b>今天的 4 条建议</b><small>云朵甜品屋 · 采纳的会进本周计划</small></div>
+<div class="deck" id="deck">
+ <div class="cd" style="background:linear-gradient(150deg,#ff8fb3,#e2507f)"><small>01 · 主推</small><h3>本周主推草莓云朵杯</h3><p>两周营业额涨了 67%，是全店涨得最快的。</p><div class="n">+67%</div></div>
+ <div class="cd" style="background:linear-gradient(150deg,#ffb86b,#e2734f)"><small>02 · 投流</small><h3>预算一半给美团推广通</h3><p>它的投入产出比 3.41，全店最高。</p><div class="n">¥1,027</div></div>
+ <div class="cd" style="background:linear-gradient(150deg,#9b8cff,#5a3fc2)"><small>03 · 人群</small><h3>下午 3 点前开投</h3><p>「${V.per}」占顾客 26%，下单集中在 15–17 点。</p><div class="n">15:00</div></div>
+ <div class="cd" style="background:linear-gradient(150deg,#4a2a3a,#140d12)"><small>04 · 风险</small><h3>抹茶千层在掉，先查原因</h3><p>两周少了 36%，看看是不是口味或出品问题。</p><div class="n">−36%</div></div>
+</div><div class="acts"><button class="no" data-sw="0" aria-label="跳过">跳过</button><button class="yes" data-sw="1" aria-label="采纳">采纳</button></div></div>`],
+
+['AI 干活日志','你看着 AI 一步步干活：读数据、找原因、画画像、做计划、写脚本，最后停下来问你要不要投。','win','',`<div class="c5" data-seq>
+ <div class="hd5"><span>云朵甜品屋 · AI 运营助手 · 第 1 轮</span><span class="pk">运行中</span></div>
+ <div class="st rv"><span class="ok">✓</span><div>读取订单和投放数据<div class="res">28 天 · 1,394 条订单 · 140 条投放记录</div></div></div>
+ <div class="st rv"><span class="ok">✓</span><div>诊断<div class="res">草莓云朵杯 +67%；抹茶千层 −36%；抖音点击率高但下单率低</div></div></div>
+ <div class="st rv"><span class="ok">✓</span><div>客户分群<div class="res">4 群人，最大的是「${V.per}」，占 26%</div></div></div>
+ <div class="st rv"><span class="ok">✓</span><div>生成投流计划<div class="res">¥2,000 / 7 天 · 美团 51% · 小红书 32% · 抖音 17%</div></div></div>
+ <div class="st rv"><span class="ok">✓</span><div>写脚本和分镜<div class="res">3 条 15 秒素材 · 每条 5 个镜头</div></div></div>
+ <div class="st rv"><span class="wt">◷</span><div class="cur">等你确认</div></div>
+ <div class="ask rv"><b>要按这个计划模拟投放 7 天吗？</b><div class="res" style="color:#c9bccd">只是模拟，不会真的花钱。</div><span>开始模拟</span><span>先改计划</span></div>
+</div>`],
+
+['甜品橱窗','把店里的甜品摆进橱窗：每块甜品挂着本周的销量牌，涨的、跌的一眼看到，AI 的建议写在小卡片上。','win','',`<div class="c6"><div class="awn"></div><div class="sign">云朵甜品屋 · 本周橱窗</div><div class="case">
+ <div class="shelf">
+  <div class="it">${cake('#f7c6d0','#e2405f',berry)}<div class="tag">草莓云朵杯 <b class="up">+67%</b></div></div>
+  <div class="it">${cake('#d8c4f0','#a98bd9','<circle cx="60" cy="34" r="9" fill="#a98bd9"/>')}<div class="tag">芋泥波波杯 <b class="up">+12%</b></div></div>
+  <div class="it">${cake('#ffe2a0','#f2a33a','<path d="M48 40h24l-4-12H52z" fill="#f2a33a"/>')}<div class="tag">杨枝甘露 <b class="up">+25%</b></div></div>
+ </div>
+ <div class="shelf">
+  <div class="it">${cake('#bcd9a8','#6f9c55','<rect x="44" y="30" width="32" height="10" rx="3" fill="#6f9c55"/>')}<div class="tag">抹茶千层 <b class="dn">−36%</b></div></div>
+  <div class="it">${cake('#f3d6a4','#b9773e','<rect x="40" y="34" width="40" height="8" rx="2" fill="#7a4a24"/>')}<div class="tag">巴斯克 <b>+0%</b></div></div>
+  <div class="it">${cake('#ffd0dc','#ff8fb3','<circle cx="44" cy="36" r="7" fill="#fff"/><circle cx="60" cy="32" r="7" fill="#ffe14d"/><circle cx="76" cy="36" r="7" fill="#9bd3ff"/>')}<div class="tag">纸杯蛋糕礼盒 <b class="dn">−5%</b></div></div>
+ </div>
+ <div class="card"><b>AI 店长的小卡片：</b>把草莓云朵杯摆到 C 位，本周投流主推它；抹茶千层先别加推广，查一下口味反馈。</div>
+</div></div>`],
+
+['闭环画布','整个闭环画在一张白板上，六个节点绕着中间的「第 1 轮」，每个节点只写最关键的一个结论。','win','',`<div class="c7"><svg class="lk" viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="ar" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c9b8bf"/></marker></defs>${[[500,70,800,150],[800,150,800,370],[800,370,500,450],[500,450,200,370],[200,370,200,150],[200,150,500,70]].map(([a,b,c,d])=>`<path d="M${a} ${b}Q${(a+c)/2+(b<d?40:-40)} ${(b+d)/2+(a>c?40:-40)} ${c} ${d}" fill="none" stroke="#c9b8bf" stroke-width="2.5" stroke-dasharray="6 6" marker-end="url(#ar)"/>`).join('')}</svg>
+ <div class="ctr"><b>W1</b>云朵甜品屋<br>第 1 轮</div>
+ ${[[50,13,'#e2507f','01 店铺数据','营业额',V.rev],[80,29,'#f2a33a','02 AI 诊断','草莓云朵杯',V.starC],[80,71,'#6a4cc2','03 客户画像','下午茶学生党','26%'],[50,87,'#1d7a4f','04 投流计划','7 天预算','¥2,000'],[20,71,'#0b6fb8','05 脚本分镜','15 秒素材','3 条'],[20,29,'#2a0f1c','06 模拟投放','预计 ROI','3.5']].map(([x,y,c,t,l,v])=>`<div class="nd" style="left:${x}%;top:${y}%;--c:${c}"><b>${t}</b>${l} <em>${v}</em></div>`).join('')}
+</div>`],
+
+['AI 店长的信','每周一早上收到一封 AI 店长写的信：讲这周发生了什么、打算怎么做，附件是计划和脚本。','win','',`<div class="c8"><div class="pp"><div class="stamp">W1<small>云朵</small></div>
+<p style="margin-top:0">亲爱的店主：</p>
+<p>这两周店里卖了 <span class="hi">${V.rev}</span>，和之前差不多。不过有个好消息：<span class="hi">草莓云朵杯两周涨了 67%</span>，买它的多半是下午三点来打卡的大学生。</p>
+<p>所以这周我想把 ¥2,000 推广费的一半放在美团，三成给小红书，下午三点前开投，主推草莓杯。拍摄脚本我也写好了，前三秒就是勺子挖下去的那一下。</p>
+<p>抹茶千层少了三成多，我先不给它花钱，想请你问问熟客口味有没有变。</p>
+<p>等你点头，我就先模拟跑七天给你看。</p>
+<div class="sig">你的 AI 店长</div>
+<div class="att"><span>附件 1 · 投流计划.pdf</span><span>附件 2 · 15 秒脚本和分镜</span><span>附件 3 · 客户画像</span></div></div></div>`],
+
+['时间轴日记','把一周排成日记：每天做一件事，周一看数据、周二定计划、周三拍、周四开投，周日复盘，下周接着来。','win','',`<div class="c9">
+ ${[['周一','12/7','看数据','两周营业额 '+V.rev+'，草莓云朵杯 +67%。','完成'],['周二','12/8','定人群和预算','主打「'+V.per+'」，¥2,000 分给三个平台。','完成'],['周三','12/9','写脚本、拍素材','两条 15 秒：产品特写对比福利价钩子。','今天'],['周四','12/10','开投','下午 2 点开始，周五到周日加量。',''],['周日','12/13','复盘','看哪条素材赢，赢的留下，输的换新钩子。',''],['下周一','12/14','第 2 轮','用新数据再来一遍。','']].map((d,i)=>`<div class="d ${d[4]==='今天'?'now':''}"><div class="dt"><b>${d[1].split('/')[1]}</b><small>${d[0]}</small></div><div class="e"><b>${d[2]}${d[4]?`<span class="ty">${d[4]}</span>`:''}</b><p>${d[3]}</p></div></div>`).join('')}
+</div>`],
+
+['语音助手','不用看图表，像打电话一样：AI 用一句话讲重点，再问你一个问题，你说「好」就去做。','phone','#2a0f1c',`<div class="ph c10"><small style="margin:0">云朵的 AI 店长 · 正在说</small><div class="orb"></div><div class="wave">${[16,28,20,34,24,12,30,18,26,14,22].map((h,i)=>`<i style="--h:${h}px;animation-delay:${i*-0.09}s"></i>`).join('')}</div>
+<div class="tx">两周卖了三万一，<em>草莓云朵杯涨了六成多</em>。这周两千块推广费，我想一半给美团、下午三点前开投，可以吗？</div><small>说「好」，或者直接问我</small><div class="ans"><span>好</span><span>再想想</span></div></div>`]
+];
+
+document.getElementById('chips').innerHTML=C.map((c,i)=>`<a href="#c${i+1}"><b>${i+1}</b>${c[0]}</a>`).join('');
+document.getElementById('opts').innerHTML=C.map((c,i)=>`<section class="opt" id="c${i+1}"><div class="oh"><b>${i+1}</b><h2>${c[0]}</h2><p>${c[1]}</p></div>${c[2]==='phone'?`<div class="stage" style="--st:${c[3]}"><div class="phone">${c[4]}</div></div>`:`<div class="win"><div class="bar"><i></i><i></i><i></i><span>cloud-dessert · 运营助手</span></div>${c[4]}</div>`}</section>`).join('');
+
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* sequences: chat bubbles and log steps appear one by one */
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const box=e.target;io.unobserve(box);[...box.querySelectorAll('.rv')].forEach((el,i)=>setTimeout(()=>el.classList.add('show'),reduce?0:i*520));}},{threshold:.3});
+document.querySelectorAll('[data-seq]').forEach(b=>io.observe(b));
+const st=document.createElement('style');st.textContent='.rv.show{opacity:1;transform:none}';document.head.appendChild(st);
+/* magazine */
+const mag=document.getElementById('mag'),mn=document.getElementById('magN');
+const pgN=()=>Math.round(mag.scrollLeft/mag.clientWidth);
+document.querySelectorAll('[data-mag]').forEach(b=>b.onclick=()=>{mag.scrollTo({left:(pgN()+ +b.dataset.mag)*mag.clientWidth,behavior:reduce?'auto':'smooth'})});
+mag.addEventListener('scroll',()=>{mn.textContent=(pgN()+1)+' / 3'},{passive:true});
+mag.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();mag.scrollTo({left:(pgN()+(e.key==='ArrowRight'?1:-1))*mag.clientWidth})}});mag.tabIndex=0;
+/* swipe deck */
+const cards=[...document.querySelectorAll('#deck .cd')];let top=0;
+const lay=()=>cards.forEach((c,i)=>{const k=(i-top+cards.length)%cards.length;c.style.zIndex=10-k;c.style.transform=k===0?'none':`translateY(${k*14}px) scale(${1-k*.05})`;c.style.opacity=k>2?0:1});
+lay();
+document.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{const c=cards[top];c.style.transform=`translateX(${b.dataset.sw==='1'?140:-140}%) rotate(${b.dataset.sw==='1'?18:-18}deg)`;c.style.opacity=0;setTimeout(()=>{top=(top+1)%cards.length;lay()},reduce?0:380)});
+}
+</script>
+</body>
+</html>
