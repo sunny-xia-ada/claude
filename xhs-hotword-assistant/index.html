@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小红书热词助手</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lively but tidy, a creator's working desk, not a toy.
+   IDEA: a 小红书 note card stack: paste notes in, get a "research card" and a fresh note out.
+   PICTURE: the working tool itself, three steps side by side as cards.
+   COLOUR and TYPE: XHS red #ff2442 leads, warm white ground, ink; verdict colours green/amber/red. Noto Sans SC.
+   LAYOUT: title strip, then step 1 input, step 2 analysis, step 3 copy, stacked on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fffaf8,#16110f);--card:light-dark(#ffffff,#221a17);--ink:light-dark(#1d1716,#f5ede9);
+--mute:light-dark(#77615b,#b9a49c);--line:light-dark(#f1dfd9,#3a2c27);--red:#ff2442;--redsoft:light-dark(#ffe8eb,#3d1a1f);
+--ok:light-dark(#137a3f,#5fd68f);--okbg:light-dark(#e5f6ec,#16301f);--warn:light-dark(#9a5b00,#ffc35c);--warnbg:light-dark(#fff3dc,#3a2a10);
+--bad:light-dark(#c1121f,#ff7b84);--badbg:light-dark(#ffe5e7,#3d1519)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+header{background:var(--red);color:#fff;padding:clamp(22px,3.5vw,44px) max(5vw,16px)}
+header h1{margin:0;font-size:clamp(30px,4.6vw,48px);line-height:1.08;font-weight:900;text-wrap:balance}
+header p{margin:8px 0 0;max-width:62ch;opacity:.92}
+main{max-width:1240px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,14px) 60px;display:grid;gap:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,26px);box-shadow:0 6px 24px -18px rgba(120,30,20,.45)}
+.step{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.step b{flex:none;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:17px}
+.step h2{margin:0;font-size:22px;line-height:1.2}
+.hint{color:var(--mute);font-size:14px;margin:0 0 10px}
+textarea,input,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px}
+textarea{min-height:230px;resize:vertical;line-height:1.55}
+textarea:focus,input:focus,select:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--red) 45%,transparent);outline-offset:1px;border-color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--red);background:var(--red);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--red)}
+button:disabled{opacity:.5;cursor:wait}
+.count{color:var(--mute);font-size:14px;margin-left:auto}
+.status{font-size:14px;color:var(--mute);min-height:1.4em;margin-top:10px}
+.status.err{color:var(--bad)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.box h3{margin:0 0 10px;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--redsoft);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:15px;line-height:1.3}
+.chip i{font-style:normal;color:var(--red);font-weight:700;margin-left:6px;letter-spacing:-1px}
+.list{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.list li{border-left:3px solid var(--red);padding:2px 0 2px 12px}
+.list small{display:block;color:var(--mute);font-size:14px}
+.empty{color:var(--mute);font-size:15px;padding:18px;border:1.5px dashed var(--line);border-radius:12px;text-align:center}
+.claim{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:6px}
+.claim .top{display:flex;gap:10px;align-items:flex-start}
+.claim .q{font-weight:700;flex:1}
+.v{flex:none;font-size:14px;font-weight:700;border-radius:999px;padding:3px 11px;white-space:nowrap}
+.v.ok{color:var(--ok);background:var(--okbg)}.v.warn{color:var(--warn);background:var(--warnbg)}.v.bad{color:var(--bad);background:var(--badbg)}
+.claim p{margin:0;font-size:15px}.claim .alt{color:var(--mute)}
+.claims{display:grid;gap:10px}
+.summary{font-size:17px;background:var(--redsoft);border-radius:14px;padding:14px 16px;margin:0 0 18px}
+.form3{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
+label{font-size:14px;color:var(--mute);display:grid;gap:4px}
+.note{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px}
+.note .titles{display:grid;gap:6px;margin:0 0 12px;padding:0;list-style:none}
+.note .titles li{font-weight:700;font-size:18px}
+.note .body{white-space:pre-wrap;margin:0 0 12px}
+.note .tags{color:#2b6cb0;font-size:15px}
+:root[data-theme=dark] .note .tags{color:#8cc4ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .note .tags{color:#8cc4ff}}
+.sample-tag{font-size:13px;color:var(--mute)}
+@media(max-width:760px){.grid2,.form3{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.fade{animation:f .35s ease}@keyframes f{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header>
+  <h1>小红书热词助手</h1>
+  <p>粘贴一批笔记，归纳热词和爆款套路，标出科普说法的可信度，再按结果写一篇新文案。</p>
+</header>
+<main>
+  <section class="card">
+    <div class="step"><b>1</b><h2>粘贴笔记</h2></div>
+    <p class="hint">每篇笔记之间用 --- 隔开（或空两行）。标题、正文、评论、话题标签都可以贴进来。</p>
+    <textarea id="posts" placeholder="例：&#10;标题：早上空腹一杯柠檬水，一周瘦3斤！&#10;正文：……&#10;#减脂 #早餐&#10;---&#10;下一篇……"></textarea>
+    <div class="row">
+      <button id="go">分析热词和科普</button>
+      <button class="ghost" id="demo">填入示例笔记</button>
+      <button class="ghost" id="clear">清空</button>
+      <span class="count" id="count">0 篇</span>
+    </div>
+    <div class="status" id="st1"></div>
+  </section>
+
+  <section class="card">
+    <div class="step"><b>2</b><h2>热词与爆款套路</h2></div>
+    <div id="res"><div class="empty">分析结果会出现在这里。先在上面贴笔记，或点“填入示例笔记”。</div></div>
+  </section>
+
+  <section class="card">
+    <div class="step"><b>3</b><h2>写一篇新文案</h2></div>
+    <p class="hint">会参考第 2 步的热词和套路，并避开被标为存疑或伪科学的说法。</p>
+    <div class="form3">
+      <label>主题<input id="topic" placeholder="例：上班族 10 分钟健康早餐"></label>
+      <label>风格<select id="tone"><option>闺蜜聊天</option><option>干货清单</option><option>亲测分享</option><option>专业科普</option></select></label>
+      <label>篇幅<select id="len"><option>短（200字内）</option><option selected>中（400字左右）</option><option>长（700字左右）</option></select></label>
+    </div>
+    <div class="row">
+      <button id="write">生成文案</button>
+      <button class="ghost" id="copy" hidden>复制全文</button>
+    </div>
+    <div class="status" id="st2"></div>
+    <div id="out"></div>
+  </section>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEMO=`标题：早上空腹一杯柠檬水，一周瘦3斤！！🍋
+正文：姐妹们真的绝了！每天起床空腹喝一杯温柠檬水，排毒刮油，坚持一周掉秤3斤，皮肤也变透亮了✨ 柠檬是碱性食物，能把酸性体质调回来～
+#减脂 #早餐 #柠檬水 #排毒
+评论：真的有用吗？我胃不好能喝吗
+---
+标题：隔夜菜千万别吃！致癌物超标几十倍😱
+正文：剩菜放一晚亚硝酸盐暴增，吃了等于慢性中毒！家里老人一定要看，转给爸妈！
+#健康 #家庭 #养生
+评论：那带饭的打工人怎么办😭
+---
+标题：防晒到底要不要补涂？皮肤科医生说透了
+正文：户外活动、出汗、擦脸后防晒会被带走，建议每2小时补涂一次；通勤室内为主可以按实际情况来。SPF不是越高越好，用量够才是关键，一般脸部约一元硬币大小。
+#防晒 #护肤干货 #敏感肌
+评论：终于有人讲清楚了，收藏
+---
+标题：打工人10分钟早餐｜一周不重样🥪
+正文：燕麦+牛奶+鸡蛋+一把蓝莓，蛋白质和膳食纤维都有，饱腹到中午不馋。周末备好料，早上微波一下就行～
+#早餐 #打工人 #一周早餐 #低卡
+评论：求燕麦链接！
+---
+标题：喝碱性水改善体质，我坚持了3个月……
+正文：自从换了碱性水，感觉人都精神了，听说癌细胞喜欢酸性环境，喝碱性水能防癌！强烈推荐给大家💧
+#养生 #健康生活 #碱性水
+评论：多少钱一桶？
+---
+标题：熬夜后怎么补救？亲测有效的5个方法
+正文：①第二天别补觉太久，午睡20分钟；②多喝水；③白天晒晒太阳调整生物钟；④少喝咖啡续命；⑤当晚早点睡。偶尔一次没关系，长期熬夜才伤身。
+#熬夜 #自律 #健康
+评论：第四条做不到哈哈哈`;
+
+let sample=null, last=null;
+const split=t=>t.split(/\n\s*-{3,}\s*\n|\n\s*\n\s*\n/).map(s=>s.trim()).filter(Boolean);
+const upd=()=>{$('count').textContent=split($('posts').value).length+' 篇'};
+$('posts').addEventListener('input',upd);
+$('demo').onclick=()=>{$('posts').value=DEMO;upd();$('st1').textContent='已填入 6 篇示例笔记（示例内容为虚构）。'};
+$('clear').onclick=()=>{$('posts').value='';upd();$('st1').textContent=''};
+
+/* local, no-AI counts of hashtags and emoji */
+function localCounts(text){
+  const tags={},emo={};
+  for(const m of text.matchAll(/#([^\s#]+)/g))tags[m[1]]=(tags[m[1]]||0)+1;
+  for(const m of text.matchAll(/\p{Extended_Pictographic}/gu))emo[m[0]]=(emo[m[0]]||0)+1;
+  const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,12);
+  return{tags:top(tags),emo:top(emo)};
+}
+
+const ANALYZE=posts=>`你是小红书内容研究员和科学事实核查员。下面是用户粘贴的一批小红书笔记（含标题、正文、评论、话题标签）。请：
+1. 归纳热词（高频或明显带流量的词、话题），给出热度 1-5 和一句说明。
+2. 总结爆款标题公式（抽象成模板，并给出原文中的例子）。
+3. 总结开头钩子和写法套路。
+4. 总结 emoji 和话题标签的用法规律。
+5. 找出笔记里所有健康、科学、营养、护肤类说法，逐条判断：verdict 只能是 "可信"、"存疑"、"伪科学" 之一；reason 用一两句说清依据（引用公认的科学共识，不要编造具体论文或数据）；safer 给一个更准确的说法。
+只输出 JSON，格式：
+{"summary":"一句话总结这批笔记","hotwords":[{"word":"","heat":5,"note":""}],"titleFormulas":[{"formula":"","example":""}],"hooks":[""],"emojiTags":"","claims":[{"claim":"","verdict":"可信","reason":"","safer":""}]}
+笔记：
+"""
+${posts}
+"""`;
+
+const vcls=v=>v==='可信'?'ok':v==='伪科学'?'bad':'warn';
+function render(d,loc){
+  const hw=(d.hotwords||[]).map(h=>`<span class="chip">${esc(h.word)}<i>${'●'.repeat(Math.max(1,Math.min(5,+h.heat||1)))}</i></span>`).join('');
+  const hwn=(d.hotwords||[]).filter(h=>h.note).slice(0,6).map(h=>`<li>${esc(h.word)}<small>${esc(h.note)}</small></li>`).join('');
+  const tf=(d.titleFormulas||[]).map(t=>`<li>${esc(t.formula)}<small>例：${esc(t.example)}</small></li>`).join('');
+  const hk=(d.hooks||[]).map(h=>`<li>${esc(h)}</li>`).join('');
+  const lc=a=>a.length?a.map(([k,n])=>`<span class="chip">${esc(k)}<i>×${n}</i></span>`).join(''):'<span class="hint">没有找到</span>';
+  const cl=(d.claims||[]).map(c=>`<div class="claim"><div class="top"><span class="q">${esc(c.claim)}</span><span class="v ${vcls(c.verdict)}">${esc(c.verdict)}</span></div><p>${esc(c.reason)}</p>${c.safer?`<p class="alt">更准确的说法：${esc(c.safer)}</p>`:''}</div>`).join('');
+  $('res').innerHTML=`<div class="fade">
+  ${d.summary?`<p class="summary">${esc(d.summary)}</p>`:''}
+  <div class="grid2">
+    <div class="box"><h3>热词</h3><div class="chips">${hw||'<span class="hint">没有找到</span>'}</div>${hwn?`<ul class="list" style="margin-top:12px">${hwn}</ul>`:''}</div>
+    <div class="box"><h3>爆款标题公式</h3><ul class="list">${tf||'<li>没有找到</li>'}</ul></div>
+    <div class="box"><h3>开头钩子和套路</h3><ul class="list">${hk||'<li>没有找到</li>'}</ul></div>
+    <div class="box"><h3>emoji 和话题标签</h3><p style="margin:0 0 10px">${esc(d.emojiTags||'')}</p><div class="chips" style="margin-bottom:8px">${lc(loc.tags)}</div><div class="chips">${lc(loc.emo)}</div></div>
+  </div>
+  <div class="box" style="margin-top:20px"><h3>科普真伪</h3><div class="claims">${cl||'<div class="empty">这批笔记里没有找到健康或科学类说法。</div>'}</div></div>
+  </div>`;
+}
+
+function fail(el,e){
+  el.classList.add('err');
+  el.textContent=e&&e.code==='not_granted'?'没有获得调用 Claude 的许可，刷新页面后在弹窗里允许即可。':e&&e.code==='rate_limited'?'调用太频繁了，请稍等一会儿再试。':'出错了：'+(e&&e.message||e);
+}
+
+$('go').onclick=async()=>{
+  const text=$('posts').value.trim(), st=$('st1');
+  st.classList.remove('err');
+  if(!text){st.textContent='先贴几篇笔记。';return}
+  if(!sample){st.classList.add('err');st.textContent='这个页面现在调用不了 Claude，请在 claude.ai 里打开。';return}
+  $('go').disabled=true;st.textContent='正在分析 '+split(text).length+' 篇笔记……';
+  try{
+    const d=await sample.json(ANALYZE(text),{modelTier:'default'});
+    last=d;render(d,localCounts(text));st.textContent='分析完成。';
+  }catch(e){fail(st,e)}finally{$('go').disabled=false}
+};
+
+const WRITE=(topic,tone,len,ctx)=>`你是小红书文案写手。请为主题「${topic}」写一篇小红书笔记。
+风格：${tone}。篇幅：${len}。
+参考下面这批笔记的分析结果：自然用上合适的热词、标题公式和钩子，emoji 和话题标签按分析里的规律使用。
+硬性要求：不得出现被标为“存疑”或“伪科学”的说法；涉及健康、营养、护肤时只用有科学共识的表述，不夸大功效，不承诺疗效。
+只输出 JSON：{"titles":["备选标题1","备选标题2","备选标题3"],"body":"正文，可分段，可带 emoji","tags":["话题1","话题2"],"check":"一句话说明你避开了哪些不实说法"}
+分析结果：
+${ctx}`;
+
+let lastNote='';
+$('write').onclick=async()=>{
+  const topic=$('topic').value.trim(), st=$('st2');
+  st.classList.remove('err');
+  if(!topic){st.textContent='先填一个主题。';return}
+  if(!sample){st.classList.add('err');st.textContent='这个页面现在调用不了 Claude，请在 claude.ai 里打开。';return}
+  const ctx=last?JSON.stringify(last):'（还没有分析结果，请按小红书常见爆款写法来写）';
+  $('write').disabled=true;st.textContent=last?'正在写，会参考第 2 步的结果……':'正在写（还没做第 2 步分析，按通用写法）……';
+  try{
+    const d=await sample.json(WRITE(topic,$('tone').value,$('len').value,ctx),{modelTier:'default',cache:false});
+    const tags=(d.tags||[]).map(t=>'#'+String(t).replace(/^#/,'')).join(' ');
+    lastNote=`${(d.titles||[])[0]||''}\n\n${d.body||''}\n\n${tags}`;
+    $('out').innerHTML=`<div class="note fade"><ul class="titles">${(d.titles||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p class="body">${esc(d.body)}</p><p class="tags">${esc(tags)}</p>${d.check?`<p class="hint" style="margin:10px 0 0">核查：${esc(d.check)}</p>`:''}</div>`;
+    $('copy').hidden=false;st.textContent='写好了，可以复制。';
+  }catch(e){fail(st,e)}finally{$('write').disabled=false}
+};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(lastNote);$('st2').textContent='已复制（第一个标题 + 正文 + 标签）。'}catch(e){$('st2').textContent='复制失败，请手动选中复制。'}};
+
+upd();
+(window.claude?claude.use('sample'):Promise.resolve(null)).then(s=>{sample=s;if(!s){$('st1').textContent='这个页面现在调用不了 Claude，请在 claude.ai 里打开。'}});
+}
+</script>
+</body>
+</html>
