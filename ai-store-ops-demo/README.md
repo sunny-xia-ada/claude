@@ -1,0 +1,42 @@
+# AI Store Operations Assistant (demo)
+
+A single-page demo of an AI assistant that runs one weekly operating loop for a small local shop (Douyin / Meituan / Xiaohongshu style), built as a private claude.ai artifact.
+
+**All data is fictional.** The sample shop "Qingshan Bakery" and every number in it are generated in the browser. The page does not connect to any store back office or ad account and never spends money. The ad plan is a suggestion only.
+
+## The loop
+
+1. **Store data**: revenue, orders, average order value, repeat rate, refund rate, ad spend and ad ROI, last 14 days vs the 14 before; daily chart, products, order hours, channels.
+2. **AI diagnosis**: what is going well, what needs attention, and next actions, each with the number behind it.
+3. **Customer personas**: customers grouped by main ordering time × age band × gender; share, AOV, favourite products, channels, peak hours, repeat rate and a promotion playbook per persona.
+4. **Ad (投流) plan**: weekly budget split by platform from recent ROI (at least 10% kept for testing), goal switch (sales / new customers / ROI), target audiences, A/B creatives to test, day × time-slot pacing, target ROI and CPA caps, stop-loss rules, and a per-creative tracking table with suggestions.
+5. **Script & storyboard**: pick product, persona, platform, length (15s/30s) and hook type; get titles, timed voice-over, post copy with hashtags and a shot list. Creatives in the ad plan link straight here. (It writes the storyboard; it does not render video.)
+6. **Simulated launch**: runs the plan for 7 simulated days, shows platform and A/B results and a review, then writes the results back into the data. Round 2 re-runs diagnosis, personas and the plan on the updated data, keeps each winning creative and tests a new hook against it.
+
+## How it runs
+
+- `index.html` is the whole app: plain HTML, CSS and JavaScript, no build step.
+- Diagnosis, plan, scripts and simulation come from rules inside the page, so it works anywhere, including outside claude.ai.
+- Inside claude.ai the page can also ask Claude (the artifact `sample` capability) to rewrite the diagnosis or the script. Elsewhere those buttons stay hidden.
+
+## Using real data later
+
+The data layer is one object, `DATA = { orders, ads }`, in the same shape as two CSV files. Open "换成你自己的店铺数据（CSV）" at the bottom of the page and paste or upload:
+
+- `orders.csv`: `date, hour, channel, product, qty, amount, customer_id, gender, age_band, area, is_new, refund`
+- `ads.csv`: `date, platform, campaign, creative, spend, impressions, clicks, orders, revenue`
+
+Example headers with fictional rows are in [`templates/`](templates/). Imported data stays in the browser. **Never commit a real shop's data to this public repo.**
+
+The UI text is in Chinese because the tool is for Chinese shops.
+
+<details>
+<summary>中文说明</summary>
+
+AI 店铺运营助手演示：一个单页工具，按「店铺数据 → AI 诊断 → 客户画像 → 投流计划 → 脚本分镜 → 模拟投放复盘」跑一周一轮的运营闭环，复盘结果写回数据后进入下一轮。
+
+- 示例店铺「青山烘焙」和所有数字都是虚构的，在浏览器里生成。页面不连接任何店铺后台或广告账户，不会花钱，投流计划只是建议。
+- 诊断、计划、脚本和模拟由页面内的规则生成；在 claude.ai 里打开时，可以点「让 Claude 写」改写诊断和脚本。
+- 以后接真实数据：在页面底部导入订单表和投放表两张 CSV，列名见上方和 `templates/` 里的模板。数据只在浏览器里处理。真实店铺数据不要提交到这个公开仓库。
+
+</details>
