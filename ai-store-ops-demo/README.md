@@ -4,7 +4,7 @@ A single-page demo of an AI assistant that runs one weekly operating loop for a 
 
 The page is told as one dessert shop window (concept 6 from `concepts/`): the display case with hanging sales tags is the store data, sticky notes on the glass are the diagnosis, loyalty cards for regulars are the personas, a chalkboard menu is the ad plan, a recipe card plus a film strip is the script and storyboard, and opening the door for 7 days is the simulated launch. A sticky awning bar tracks the six steps; reveal-on-scroll, drifting step numbers and a product ticker add motion, which is turned off for viewers who ask for reduced motion. The earlier dark scroll-story version is in git history.
 
-It is written from the shop owner's side: right after the hero, a weekly owner brief says how business went in one line, lists three things to do this week (which dessert to push, how to split the ad budget, which video to shoot) and asks for one approval, which runs the simulated week. Each step then leads with one plain-language point; tables, persona details, the full ad breakdown and the script sit behind "see more" taps.
+It starts from loading data: step 00 asks for the orders CSV (required) and the ads CSV (optional), by file or paste, or offers the fictional sample shop. Nothing below shows until data is loaded. The AI shop manager then lists what it read (rows, dates, products, channels, customers, platforms) and how each result is computed, before the weekly brief. It is written from the shop owner's side: right after the hero, a weekly owner brief says how business went in one line, lists three things to do this week (which dessert to push, how to split the ad budget, which video to shoot) and asks for one approval, which runs the simulated week. Each step then leads with one plain-language point; tables, persona details, the full ad breakdown and the script sit behind "see more" taps.
 
 **All data is fictional.** The sample dessert shop "Cloud Dessert House" (云朵甜品屋) and every number in it are generated in the browser. The page does not connect to any store back office or ad account and never spends money. The ad plan is a suggestion only.
 
@@ -43,7 +43,7 @@ The UI text is in Chinese because the tool is for Chinese shops.
 <details>
 <summary>中文说明</summary>
 
-AI 店铺运营助手演示：用一扇甜品橱窗讲完整个闭环的单页工具（橱窗＝店铺数据，玻璃便签＝AI 诊断，会员卡＝客户画像，黑板菜单＝投流计划，配方卡和胶片＝脚本分镜，开门营业＝模拟投放）。按店长视角写：开头一张店长周报，一句话讲生意、三件这周要做的事、一个需要点头的决定；细节都收在「看更多」里，按「店铺数据 → AI 诊断 → 客户画像 → 投流计划 → 脚本分镜 → 模拟投放复盘」跑一周一轮的运营闭环，复盘结果写回数据后进入下一轮。
+AI 店铺运营助手演示：用一扇甜品橱窗讲完整个闭环的单页工具（橱窗＝店铺数据，玻璃便签＝AI 诊断，会员卡＝客户画像，黑板菜单＝投流计划，配方卡和胶片＝脚本分镜，开门营业＝模拟投放）。从装数据开始：第一步上传或粘贴订单表（必须）和推广表（可选），也可以用虚构的示例店铺；装好后 AI 店长先列出读到了什么、怎么算的，再出周报。按店长视角写：开头一张店长周报，一句话讲生意、三件这周要做的事、一个需要点头的决定；细节都收在「看更多」里，按「店铺数据 → AI 诊断 → 客户画像 → 投流计划 → 脚本分镜 → 模拟投放复盘」跑一周一轮的运营闭环，复盘结果写回数据后进入下一轮。
 
 - 示例甜品店「云朵甜品屋」和所有数字都是虚构的，在浏览器里生成。页面不连接任何店铺后台或广告账户，不会花钱，投流计划只是建议。
 - 诊断、计划、脚本和模拟由页面内的规则生成；在 claude.ai 里打开时，可以点「让 Claude 写」改写诊断和脚本。
