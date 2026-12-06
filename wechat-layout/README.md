@@ -24,7 +24,7 @@ Open `index.html` in a browser. It needs no build step; it loads [marked](https:
 
 - Search two free image libraries: [Openverse](https://openverse.org/) (filtered to licences that allow commercial use) and [Wikimedia Commons](https://commons.wikimedia.org/).
 - Your headings are offered as search words; you can type your own. English words find more photos on Openverse.
-- Each result shows its author and licence, with a link to its source page. Click an image to insert it after the paragraph where your cursor is; the title, author and licence go into the caption.
+- Each result shows its author and licence, with a link to its source page. Results show at full sharpness; click a picture to see it large, then press **Insert** to put it after the paragraph where your cursor is; the title, author and licence go into the caption.
 - The interface follows the browser language: Chinese for a Chinese browser, English otherwise. The **中文 / EN** button switches it.
 - Deploy: publish the `site/` folder as is; there is no build step.
 
