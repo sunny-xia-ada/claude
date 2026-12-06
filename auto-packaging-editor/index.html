@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auto packaging editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Noto+Sans+SC:wght@400;700;900&display=swap">
+<style>
+/*
+VOICE: a working editing tool, calm and exact, like a broadcast graphics desk.
+IDEA: a cutting-room timetable: video on the left, the script as a running list on the right, each number line marked for a card.
+PICTURE: the live preview canvas with the big number card animating over the video.
+COLOUR and TYPE: white and black with signal red, one marker yellow on the card; Archivo wide for the title, Noto Sans SC for everything Chinese.
+LAYOUT: stage left, script list right; stacks to stage, then list, under 900px.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#666,#a3a3a3);--line:light-dark(#e2e2e2,#2a2a2a);--panel:light-dark(#f5f5f3,#181818);--red:#e4002b;--yel:#ffd400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+header.band{border-top:8px solid var(--ink);display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;padding-bottom:12px}
+h1{font:800 clamp(30px,4.4vw,48px)/1.05 "Archivo","Noto Sans SC",sans-serif;font-stretch:112%;margin:0;text-wrap:balance}
+h1 b{color:var(--red);font-weight:900}
+.sub{margin:6px 0 0;color:var(--mute);max-width:62ch}
+h2{font-size:17px;margin:0 0 8px}
+main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(16px,2.4vw,32px);max-width:1400px;margin:0 auto;padding-top:8px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.frame{background:#000;display:flex;justify-content:center;align-items:center;min-height:200px;border-radius:6px;overflow:hidden}
+canvas#cv{display:block;max-width:100%;max-height:68vh;width:auto;height:auto}
+.bar{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.bar input[type=range]{flex:1 1 200px;accent-color:var(--red);height:44px}
+.time{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute);font-size:14px}
+button,.btn{font:700 15px/1 "Noto Sans SC",sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+button.pri,.btn.pri{background:var(--ink);color:var(--bg)}
+button.red{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,.btn:focus-within,input:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btn input{position:absolute;width:1px;height:1px;opacity:0}
+.btn{position:relative}
+.small{font-size:13px;min-height:36px;padding:0 10px;border-width:1px}
+.blk{border-top:2px solid var(--ink);padding:12px 0 16px}
+.row2{display:flex;gap:8px;flex-wrap:wrap}
+.status{font-size:14px;color:var(--mute);min-height:1.5em;margin:8px 0 0}
+.status.err{color:var(--red)}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:6px;display:none}
+.prog i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
+textarea{width:100%;min-height:120px;font:14px/1.5 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:6px;padding:8px;background:var(--panel);color:var(--ink)}
+details summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-size:14px;color:var(--mute)}
+.listhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+#list{list-style:none;margin:8px 0 0;padding:0;max-height:62vh;overflow:auto;border-top:1px solid var(--line)}
+#list li{border-bottom:1px solid var(--line);padding:10px 2px}
+#list li.now{background:var(--panel)}
+.ts{font:600 13px/1 ui-monospace,Menlo,monospace;color:var(--mute);background:none;border:0;min-height:28px;padding:0;cursor:pointer;text-decoration:underline dotted}
+.txt{width:100%;border:0;border-bottom:1px dashed transparent;background:transparent;color:var(--ink);font:16px/1.5 "Noto Sans SC",sans-serif;padding:2px 0}
+.txt:hover,.txt:focus{border-bottom-color:var(--line)}
+.card{margin-top:8px;background:var(--panel);border-radius:6px;padding:8px 10px;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,.7fr) minmax(0,2fr) minmax(0,.9fr) auto;gap:6px 8px;align-items:end;font-size:13px}
+.card.off{opacity:.55}
+.card label{display:flex;flex-direction:column;gap:2px;color:var(--mute)}
+.card input[type=text],.card input[type=number]{font:16px "Noto Sans SC",sans-serif;width:100%;border:1px solid var(--line);border-radius:4px;padding:6px;background:var(--bg);color:var(--ink)}
+.card .use{flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-weight:700;min-height:36px}
+.card .use input{width:20px;height:20px;accent-color:var(--red)}
+@media(max-width:600px){.card{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.card .use,.card .lab{grid-column:1/-1}}
+.note{font-size:13px;color:var(--mute)}
+.empty{color:var(--mute);padding:14px 2px}
+#out{display:none;margin-top:10px}#out video{max-width:100%;max-height:40vh;border-radius:6px;background:#000}
+.vhide{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none;left:0;top:0}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div>
+    <h1 data-i="title">字幕进，<b>大数字卡</b>出</h1>
+    <p class="sub" data-i="lede">上传口播视频，出字幕，自动从字幕里抓数字配上大数字卡，按说话节奏入场。你确认哪几句要卡，再导出成片。</p>
+  </div>
+  <button id="langBtn" class="small" type="button">EN</button>
+</header>
+
+<main class="band">
+  <section>
+    <div class="frame"><canvas id="cv" width="1280" height="720" aria-label="preview"></canvas></div>
+    <div class="bar">
+      <button id="playBtn" class="pri" type="button" data-i="play">▶ 播放</button>
+      <input id="seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="seek">
+      <span class="time" id="time">00:00.0 / 00:00.0</span>
+    </div>
+    <div class="bar">
+      <button id="exportBtn" class="red" type="button" data-i="export">导出成片</button>
+      <span class="note" data-i="exportNote">导出会从头实时播放一遍，录下画面和声音。</span>
+    </div>
+    <p class="status" id="exStatus" aria-live="polite"></p>
+    <div class="prog" id="exProg"><i></i></div>
+    <div id="out"><p class="note" id="outNote"></p><video id="outVid" controls playsinline></video></div>
+  </section>
+
+  <section>
+    <div class="blk">
+      <h2 data-i="h_src">素材</h2>
+      <div class="row2">
+        <label class="btn pri"><span data-i="upload">上传口播视频</span><input id="vidFile" type="file" accept="video/*"></label>
+        <button id="sampleBtn" type="button" data-i="sample">用示例试试</button>
+      </div>
+      <p class="status" id="srcStatus" aria-live="polite"></p>
+    </div>
+
+    <div class="blk">
+      <h2 data-i="h_sub">字幕</h2>
+      <div class="row2">
+        <button id="asrBtn" type="button" data-i="asr">自动识别字幕</button>
+        <label class="btn"><span data-i="srtFile">导入 SRT</span><input id="srtFile" type="file" accept=".srt,.vtt,.txt"></label>
+      </div>
+      <p class="note" data-i="asrNote">自动识别在你的浏览器里跑 Whisper，第一次要下载约 80MB 模型。识别不了的话，可以在剪映里「识别字幕」后导出 SRT 再导入。</p>
+      <details>
+        <summary data-i="pasteSum">或者直接粘贴 SRT</summary>
+        <textarea id="srtText" spellcheck="false" placeholder="1&#10;00:00:00,500 --> 00:00:03,500&#10;..."></textarea>
+        <button id="srtUse" class="small" type="button" data-i="srtUse">用这段字幕</button>
+      </details>
+      <p class="status" id="asrStatus" aria-live="polite"></p>
+      <div class="prog" id="asrProg"><i></i></div>
+    </div>
+
+    <div class="blk">
+      <div class="listhead">
+        <h2 data-i="h_list">字幕和卡片</h2>
+        <button id="redetect" class="small" type="button" data-i="redetect">重新抓数字</button>
+      </div>
+      <p class="note" id="listNote"></p>
+      <ul id="list"><li class="empty" data-i="emptyList">还没有字幕。先上传视频或点「用示例试试」。</li></ul>
+    </div>
+  </section>
+</main>
+
+<video id="vid" class="vhide" playsinline preload="auto"></video>
+
+<script>
+{
+const DEFAULT_LANG = "en";
+const T = {
+  zh:{title:'字幕进，<b>大数字卡</b>出',lede:'上传口播视频，出字幕，自动从字幕里抓数字配上大数字卡，按说话节奏入场。你确认哪几句要卡，再导出成片。',play:'▶ 播放',pause:'❚❚ 暂停',export:'导出成片',exportNote:'导出会从头实时播放一遍，录下画面和声音。',h_src:'素材',upload:'上传口播视频',sample:'用示例试试',h_sub:'字幕',asr:'自动识别字幕',srtFile:'导入 SRT',asrNote:'自动识别在你的浏览器里跑 Whisper，第一次要下载约 80MB 模型。识别不了的话，可以在剪映里「识别字幕」后导出 SRT 再导入。',pasteSum:'或者直接粘贴 SRT',srtUse:'用这段字幕',h_list:'字幕和卡片',redetect:'重新抓数字',emptyList:'还没有字幕。先上传视频或点「用示例试试」。',
+    use:'用这张卡',num:'数字',unit:'单位',label:'说明',at:'出现(秒)',del:'删',addCard:'+ 加卡',
+    listNote:(n,m)=>`${n} 句字幕，抓到 ${m} 张卡。勾选要用的，数字和文字都能改；点时间可以跳过去看。`,
+    sampleNote:'示例：没有视频画面，字幕是虚构的奶茶店账本，用来演示。',sampleBadge:'示例画面（没有视频）',
+    vidLoaded:(n,w,h,d)=>`已载入 ${n}（${w}×${h}，${d}）。下一步：出字幕。`,
+    needVid:'先上传一个视频，再自动识别。',loadModel:'正在下载识别模型…',decoding:'正在读取视频里的声音…',running:'正在识别，长视频要等一会儿，页面可能会卡住…',asrDone:n=>`识别完成，${n} 句。错字可以直接在下面改。`,
+    asrFail:m=>`自动识别没跑起来（${m}）。在 Claude 的预览页里，网络受限，下载不了模型。可以先导入 SRT，或把这个页面部署到你自己的 Netlify 再用自动识别。`,
+    srtOk:n=>`读到 ${n} 句字幕。`,srtBad:'没读出字幕，检查一下是不是 SRT 格式。',
+    noRec:'这个浏览器不支持录制，导出不了。换 Chrome 或 Edge 试试。',nothing:'先载入视频或示例。',
+    recording:p=>`导出中 ${p}%，请保持这个页面在前台…`,saved:'已保存。',declined:'你取消了保存。',noDl:'这个视图里不能下载文件，成片放在下面可以先预览。',
+    outReady:'成片预览：',exportFail:m=>`导出失败：${m}`,fmt:e=>`格式：${e}`},
+  en:{title:'Subtitles in, <b>big number cards</b> out',lede:'Upload a talking-head video, get subtitles, and the numbers in them become animated big number cards that land as the words are spoken. Confirm which lines get a card, then export.',play:'▶ Play',pause:'❚❚ Pause',export:'Export video',exportNote:'Export plays the video once from the start in real time and records picture and sound.',h_src:'Source',upload:'Upload video',sample:'Try the sample',h_sub:'Subtitles',asr:'Auto subtitles',srtFile:'Import SRT',asrNote:'Auto subtitles run Whisper in your browser and download about 80MB of model the first time. If that fails, export an SRT from your editor and import it.',pasteSum:'Or paste an SRT',srtUse:'Use these subtitles',h_list:'Subtitles and cards',redetect:'Find numbers again',emptyList:'No subtitles yet. Upload a video or try the sample.',
+    use:'Use card',num:'Number',unit:'Unit',label:'Caption',at:'At (s)',del:'Del',addCard:'+ Card',
+    listNote:(n,m)=>`${n} lines, ${m} cards found. Tick the ones to use; every field is editable. Click a time to jump there.`,
+    sampleNote:'Sample: no video picture; the subtitles are a made-up bubble tea shop budget for the demo.',sampleBadge:'Sample picture (no video)',
+    vidLoaded:(n,w,h,d)=>`Loaded ${n} (${w}×${h}, ${d}). Next: subtitles.`,
+    needVid:'Upload a video first.',loadModel:'Downloading the speech model…',decoding:'Reading the audio…',running:'Transcribing; long videos take a while and the page may freeze…',asrDone:n=>`Done, ${n} lines. Fix any typos in the list.`,
+    asrFail:m=>`Auto subtitles could not run (${m}). Inside the Claude preview the network is limited and the model cannot download. Import an SRT, or deploy this page to your own host to use auto subtitles.`,
+    srtOk:n=>`Read ${n} lines.`,srtBad:'No subtitles found; check it is SRT.',
+    noRec:'This browser cannot record, so export is unavailable. Try Chrome or Edge.',nothing:'Load a video or the sample first.',
+    recording:p=>`Exporting ${p}%, keep this page in front…`,saved:'Saved.',declined:'Save was cancelled.',noDl:'This view cannot download files; preview the result below.',
+    outReady:'Result preview:',exportFail:m=>`Export failed: ${m}`,fmt:e=>`Format: ${e}`}
+};
+const SAMPLE = {
+  zh:[[0.5,3.5,'大家好，今天我们来算一笔奶茶店的账。'],[3.5,7,'一杯奶茶卖15元，成本其实只有4块多。'],[7,11,'但是房租一个月就要3万，占了总支出的40%。'],[11,15,'一天得卖出200杯，才刚刚够回本。'],[15,19,'如果做外卖，平台还要再抽走百分之二十。'],[19,23,'所以很多店开业不到一年就关门了。'],[23,27,'那赚钱的店都做对了什么？我们下期接着聊。']],
+  en:[[0.5,3.5,"Hi everyone, today let's run the numbers on a bubble tea shop."],[3.5,7,'A cup sells for 15 dollars, but costs just over 4 to make.'],[7,11,'Rent alone is 30 thousand a month, 40% of all spending.'],[11,15,'The shop has to sell 200 cups a day just to break even.'],[15,19,'Delivery apps take another 20 percent on top.'],[19,23,"That's why many shops close within a year."],[23,27,'So what do the profitable ones do right? See you next time.']]
+};
+let lang = DEFAULT_LANG === 'en' ? 'en' : 'zh';
+const $ = id => document.getElementById(id);
+const cv = $('cv'), cx = cv.getContext('2d'), vid = $('vid');
+const S = {mode:'none', subs:[], cards:[], playing:false, st:0, last:0, name:'', exporting:false};
+const tr = k => T[lang][k];
+
+function applyLang(){
+  document.documentElement.lang = lang === 'zh' ? 'zh' : 'en';
+  document.title = lang === 'zh' ? '自动包装剪辑器' : 'Auto packaging editor';
+  document.querySelectorAll('[data-i]').forEach(el => { const v = T[lang][el.dataset.i]; if (typeof v === 'string') { if (el.dataset.i === 'title') el.innerHTML = v; else el.textContent = v; } });
+  $('langBtn').textContent = lang === 'zh' ? 'EN' : '中文';
+  $('playBtn').textContent = S.playing ? tr('pause') : tr('play');
+  renderList();
+}
+$('langBtn').onclick = () => { lang = lang === 'zh' ? 'en' : 'zh'; if (S.mode === 'sample' && S.sampleSubs) loadSample(false); else applyLang(); };
+
+const fmt = t => { t = Math.max(0, t || 0); const m = Math.floor(t / 60), s = t - m * 60; return String(m).padStart(2,'0') + ':' + s.toFixed(1).padStart(4,'0'); };
+const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
+const easeOutBack = k => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(k - 1, 3) + c1 * Math.pow(k - 1, 2); };
+const easeOutCubic = k => 1 - Math.pow(1 - k, 3);
+const dur = () => S.mode === 'video' ? (vid.duration || 0) : S.mode === 'sample' ? (S.subs.length ? S.subs[S.subs.length-1].end + 1.5 : 0) : 0;
+const now = () => S.mode === 'video' ? vid.currentTime : S.st;
+
+/* ---------- number detection ---------- */
+const SCALE = ['万亿','亿','万','千','百','million','billion','thousand'];
+const MEAS = ['%','％','倍','年','元','块','美元','杯','辆','人','个','家','天','小时','分钟','岁','次','米','公里','percent','dollars','dollar','cups','cup','times','years','people'];
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const alt = a => a.map(esc).join('|');
+const NUM_RE = new RegExp('(\\d{1,3}(?:,\\d{3})+(?:\\.\\d+)?|\\d+(?:\\.\\d+)?)\\s*多?\\s*(' + alt(SCALE) + ')?\\s*(' + alt(MEAS) + ')?(?![A-Za-z0-9])', 'gi');
+const CD = {零:0,一:1,二:2,两:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9};
+function cnInt(s){ let total=0, sec=0, n=0; for (const c of s){ if (c in CD) n = CD[c]; else if (c==='十'||c==='百'||c==='千'){ const u = c==='十'?10:c==='百'?100:1000; sec += (n||1)*u; n=0; } else if (c==='万'){ sec=(sec+n)*1e4; total+=sec; sec=0; n=0; } else if (c==='亿'){ total=(total+sec+n)*1e8; sec=0; n=0; } } return total+sec+n; }
+function cnNum(run){
+  const [a,b] = run.split('点'); let tail = '';
+  let core = a;
+  if (/[万亿]$/.test(a) && !/[万亿]/.test(a.slice(0,-1)) && a.length > 1){ tail = a.slice(-1); core = a.slice(0,-1); }
+  let v = String(cnInt(core));
+  if (b) v += '.' + [...b].map(c => CD[c] ?? '').join('');
+  return v + tail;
+}
+function normCn(text){
+  return text.replace(/百分之([零一二两三四五六七八九十百千点]+)/g, (m,r) => cnNum(r) + '%')
+    .replace(/[零一二两三四五六七八九十百千万亿点]+/g, r => (/^[万亿千百点]/.test(r) || r === '十' || (r.length < 2 && !/[十百千万亿]/.test(r))) ? r : cnNum(r));
+}
+function detect(sub){
+  const norm = normCn(sub.text); const hits = [];
+  NUM_RE.lastIndex = 0; let m;
+  while ((m = NUM_RE.exec(norm))) hits.push(m);
+  if (!hits.length) return null;
+  const unitOf = h => [h[2], h[3]].filter(Boolean).join(/[a-z]/i.test((h[2]||'') + (h[3]||'')) ? ' ' : '');
+  const isYear = h => /^\d{4}$/.test(h[1]) && !h[2] && (!h[3] || h[3] === '年');
+  const pool = hits.filter(h => !isYear(h)).length ? hits.filter(h => !isYear(h)) : hits;
+  const pick = pool.find(h => h[2] || h[3]) || pool[0];
+  const unit = unitOf(pick);
+  const P = /[，。！？、,!?;；：:“”"]/; let a = pick.index, b = pick.index + pick[0].length;
+  while (a > 0 && !P.test(norm[a-1])) a--; while (b < norm.length && !P.test(norm[b])) b++;
+  const before = norm.slice(a, pick.index).trim(), after = norm.slice(pick.index + pick[0].length, b).trim();
+  const zh = /[\u4e00-\u9fff]/.test(norm);
+  const enough = x => zh ? x.length >= 4 : x.split(/\s+/).length >= 2;
+  const label = enough(before) ? before : after ? after : before;
+  const maxL = zh ? 14 : 30;
+  const t = sub.start + (pick.index / Math.max(1, norm.length)) * (sub.end - sub.start) - 0.1;
+  return {num: pick[1], unit, label: label.length > maxL ? label.slice(0, maxL) + '…' : label, t: Math.max(sub.start, +t.toFixed(1)), on: !isYear(pick)};
+}
+function detectAll(){ S.cards = []; S.subs.forEach((s,i) => { const c = detect(s); if (c) S.cards.push({...c, sub:i}); }); renderList(); }
+
+/* ---------- SRT ---------- */
+const toSec = s => { const m = s.trim().replace(',', '.').match(/(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)/); return m ? (+(m[1]||0))*3600 + (+m[2])*60 + (+m[3]) : NaN; };
+function parseSRT(txt){
+  const out = [];
+  txt.replace(/\r/g,'').split(/\n\s*\n/).forEach(b => {
+    const lines = b.split('\n').filter(l => l.trim() !== '');
+    const i = lines.findIndex(l => l.includes('-->')); if (i < 0) return;
+    const [a, z] = lines[i].split('-->'); const start = toSec(a), end = toSec(z);
+    const text = lines.slice(i+1).join(' ').replace(/<[^>]+>/g,'').trim();
+    if (!isNaN(start) && !isNaN(end) && text) out.push({start, end, text});
+  });
+  return out.sort((x,y) => x.start - y.start);
+}
+function setSubs(subs, msgEl, msg){ S.subs = subs; S.sampleSubs = false; detectAll(); setStatus(msgEl, msg); }
+$('srtFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; const subs = parseSRT(await f.text()); subs.length ? setSubs(subs, 'asrStatus', T[lang].srtOk(subs.length)) : setStatus('asrStatus', tr('srtBad'), true); e.target.value=''; if (S.mode==='none') loadSample(true); };
+$('srtUse').onclick = () => { const subs = parseSRT($('srtText').value); subs.length ? setSubs(subs, 'asrStatus', T[lang].srtOk(subs.length)) : setStatus('asrStatus', tr('srtBad'), true); if (S.mode==='none' && subs.length) loadSample(true); };
+$('redetect').onclick = detectAll;
+
+function setStatus(id, msg, err){ const el = $(id); el.textContent = msg || ''; el.classList.toggle('err', !!err); }
+function setProg(id, v){ const el = $(id); el.style.display = v == null ? 'none' : 'block'; el.firstElementChild.style.width = (v == null ? 0 : clamp(v,0,100)) + '%'; }
+
+/* ---------- list UI ---------- */
+function field(lbl, type, val, on, cls){ const l = document.createElement('label'); if (cls) l.className = cls; const sp = document.createElement('span'); sp.textContent = lbl; const inp = document.createElement('input'); inp.type = type; if (type === 'number'){ inp.step = '0.1'; inp.min = '0'; } inp.value = val; inp.oninput = () => on(inp.value); l.append(sp, inp); return l; }
+function renderList(){
+  const ul = $('list'); ul.textContent = '';
+  if (!S.subs.length){ const li = document.createElement('li'); li.className = 'empty'; li.textContent = tr('emptyList'); ul.append(li); $('listNote').textContent = ''; return; }
+  $('listNote').textContent = T[lang].listNote(S.subs.length, S.cards.length);
+  S.subs.forEach((s, i) => {
+    const li = document.createElement('li'); li.dataset.row = i;
+    const ts = document.createElement('button'); ts.type = 'button'; ts.className = 'ts'; ts.textContent = fmt(s.start) + ' – ' + fmt(s.end); ts.onclick = () => seekTo(s.start);
+    const tx = document.createElement('input'); tx.className = 'txt'; tx.value = s.text; tx.setAttribute('aria-label', 'subtitle ' + (i+1)); tx.oninput = () => { s.text = tx.value; };
+    li.append(ts, tx);
+    const c = S.cards.find(k => k.sub === i);
+    if (c){
+      const box = document.createElement('div'); box.className = 'card' + (c.on ? '' : ' off');
+      const use = document.createElement('label'); use.className = 'use'; const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = c.on; cb.onchange = () => { c.on = cb.checked; box.classList.toggle('off', !c.on); }; const us = document.createElement('span'); us.textContent = tr('use'); use.append(cb, us);
+      const del = document.createElement('button'); del.type = 'button'; del.className = 'small'; del.textContent = tr('del'); del.onclick = () => { S.cards = S.cards.filter(k => k !== c); renderList(); };
+      box.append(use, field(tr('num'),'text',c.num,v=>c.num=v), field(tr('unit'),'text',c.unit,v=>c.unit=v), field(tr('label'),'text',c.label,v=>c.label=v,'lab'), field(tr('at'),'number',c.t,v=>{ const n = parseFloat(v); if (!isNaN(n)) c.t = n; }), del);
+      li.append(box);
+    } else {
+      const add = document.createElement('button'); add.type = 'button'; add.className = 'small'; add.textContent = tr('addCard'); add.style.marginTop = '6px';
+      add.onclick = () => { S.cards.push({sub:i, num:'', unit:'', label:s.text.slice(0,14), t:s.start, on:true}); S.cards.sort((a,b) => a.t - b.t); renderList(); };
+      li.append(add);
+    }
+    ul.append(li);
+  });
+}
+let lastNow = -1;
+function markNow(t){ const i = S.subs.findIndex(s => t >= s.start && t < s.end); if (i === lastNow) return; lastNow = i; document.querySelectorAll('#list li.now').forEach(l => l.classList.remove('now')); const li = document.querySelector(`#list li[data-row="${i}"]`); if (li) li.classList.add('now'); }
+
+/* ---------- sources ---------- */
+function sizeCanvas(w, h){ const k = Math.min(1, 1280 / Math.max(w, h)); cv.width = Math.round(w * k / 2) * 2; cv.height = Math.round(h * k / 2) * 2; }
+function loadSample(keepSubs){
+  pause(); S.mode = 'sample'; S.st = 0; vid.removeAttribute('src'); vid.load(); sizeCanvas(1280, 720);
+  if (!keepSubs) { S.subs = SAMPLE[lang].map(([start,end,text]) => ({start,end,text})); S.sampleSubs = true; detectAll(); }
+  setStatus('srcStatus', tr('sampleNote')); applyLang(); syncSeek();
+}
+$('sampleBtn').onclick = () => loadSample(false);
+let vidURL = null;
+$('vidFile').onchange = e => {
+  const f = e.target.files[0]; if (!f) return; pause();
+  if (vidURL) URL.revokeObjectURL(vidURL); vidURL = URL.createObjectURL(f); S.name = f.name; S.file = f;
+  vid.src = vidURL; S.mode = 'video'; S.subs = []; S.cards = []; renderList();
+  vid.onloadedmetadata = () => { sizeCanvas(vid.videoWidth || 1280, vid.videoHeight || 720); setStatus('srcStatus', T[lang].vidLoaded(f.name, vid.videoWidth, vid.videoHeight, fmt(vid.duration))); syncSeek(); vid.currentTime = 0.01; };
+  vid.onerror = () => setStatus('srcStatus', (lang==='zh'?'这个视频格式浏览器播不了：':'This browser cannot play this file: ') + f.name, true);
+  e.target.value = '';
+};
+
+/* ---------- playback ---------- */
+let actx = null, aDest = null;
+function ensureAudio(){ if (actx || S.mode !== 'video') return; try { actx = new AudioContext(); const src = actx.createMediaElementSource(vid); aDest = actx.createMediaStreamDestination(); src.connect(actx.destination); src.connect(aDest); } catch(e){ actx = null; } }
+function play(){ if (S.mode === 'none') return; if (S.mode === 'video'){ ensureAudio(); actx && actx.resume(); if (vid.currentTime >= vid.duration - 0.05) vid.currentTime = 0; vid.play().catch(()=>{}); } else { if (S.st >= dur() - 0.05) S.st = 0; } S.playing = true; S.last = performance.now(); $('playBtn').textContent = tr('pause'); }
+function pause(){ S.playing = false; if (S.mode === 'video') vid.pause(); $('playBtn').textContent = tr('play'); }
+$('playBtn').onclick = () => S.playing ? pause() : play();
+vid.addEventListener('ended', () => { S.playing = false; $('playBtn').textContent = tr('play'); });
+function seekTo(t){ t = clamp(t, 0, dur()); if (S.mode === 'video') vid.currentTime = t; else S.st = t; syncSeek(); }
+$('seek').oninput = e => seekTo(+e.target.value);
+function syncSeek(){ const d = dur(); $('seek').max = d || 1; $('seek').value = now(); $('time').textContent = fmt(now()) + ' / ' + fmt(d); }
+document.addEventListener('keydown', e => { if (e.code === 'Space' && !/INPUT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); S.playing ? pause() : play(); } });
+
+/* ---------- drawing ---------- */
+function rr(x,y,w,h,r){ cx.beginPath(); cx.moveTo(x+r,y); cx.arcTo(x+w,y,x+w,y+h,r); cx.arcTo(x+w,y+h,x,y+h,r); cx.arcTo(x,y+h,x,y,r); cx.arcTo(x,y,x+w,y,r); cx.closePath(); }
+function wrap(text, maxW){ const out = []; let line = ''; const tokens = /[一-鿿]/.test(text) ? [...text] : text.split(/(\s+)/); for (const tk of tokens){ const test = line + tk; if (cx.measureText(test).width > maxW && line.trim()){ out.push(line.trim()); line = tk.trimStart(); } else line = test; } if (line.trim()) out.push(line.trim()); return out; }
+function drawSampleBg(W, H, t){
+  const g = cx.createLinearGradient(0,0,W,H); g.addColorStop(0,'#2b2f3a'); g.addColorStop(1,'#14161c'); cx.fillStyle = g; cx.fillRect(0,0,W,H);
+  const bx = W*0.33, by = H*0.98, s = H/720, bob = Math.sin(t*2.2)*3*s;
+  cx.fillStyle = '#3d4252'; cx.beginPath(); cx.ellipse(bx, by, 210*s, 190*s, 0, Math.PI, 0); cx.fill();
+  cx.fillStyle = '#c9a98c'; cx.beginPath(); cx.arc(bx, H*0.47 + bob, 92*s, 0, Math.PI*2); cx.fill();
+  cx.fillStyle = '#1d1d22'; cx.beginPath(); cx.arc(bx, H*0.44 + bob, 96*s, Math.PI*1.05, Math.PI*1.95); cx.fill();
+  cx.font = `500 ${Math.round(20*s)}px "Noto Sans SC", sans-serif`; cx.fillStyle = 'rgba(255,255,255,.45)'; cx.textAlign = 'left'; cx.textBaseline = 'top'; cx.fillText(tr('sampleBadge'), 24*s, 22*s);
+}
+function cardWindows(){ const on = S.cards.filter(c => c.on && (c.num || c.label)).sort((a,b) => a.t - b.t); return on.map((c,i) => { const sub = S.subs[c.sub]; let end = c.t + clamp((sub ? sub.end - c.t : 2) + 0.8, 2.2, 4); if (on[i+1]) end = Math.min(end, on[i+1].t - 0.05); return {c, end}; }); }
+function drawCard(c, end, t, W, H){
+  const p = t - c.t, left = end - t; if (p < 0 || left <= 0) return;
+  const land = W >= H, cw = land ? W*0.30 : W*0.74, x0 = land ? W*0.64 : (W-cw)/2, y0 = land ? H*0.15 : H*0.12;
+  const kin = clamp(p/0.45, 0, 1), kout = clamp(left/0.3, 0, 1), alpha = Math.min(kin*1.4, kout, 1);
+  const sc = 0.6 + 0.4*easeOutBack(kin), dy = (1-kin)*24 - (1-kout)*18;
+  const pad = cw*0.08;
+  const raw = String(c.num).replace(/,/g,''), val = parseFloat(raw), dec = (raw.split('.')[1]||'').length;
+  const shown = isNaN(val) || !/^\d+(\.\d+)?$/.test(raw) ? String(c.num) : (val * easeOutCubic(clamp(p/0.7,0,1))).toFixed(dec);
+  let fs = cw*0.30; cx.font = `900 ${fs}px "Noto Sans SC", sans-serif`;
+  const uf = () => `900 ${fs*0.42}px "Noto Sans SC", sans-serif`;
+  const fullW = () => { cx.font = `900 ${fs}px "Noto Sans SC", sans-serif`; const a = cx.measureText(String(c.num)).width; cx.font = uf(); return a + (c.unit ? cx.measureText(c.unit).width + fs*0.06 : 0); };
+  while (fullW() > cw - pad*2 && fs > 12) fs *= 0.92;
+  const lf = cw*0.075; cx.font = `700 ${lf}px "Noto Sans SC", sans-serif`; const lines = c.label ? wrap(c.label, cw - pad*2).slice(0,2) : [];
+  const ch = pad + (c.num ? fs*1.02 : 0) + (lines.length ? lf*0.5 + lines.length*lf*1.3 : 0) + pad;
+  cx.save(); cx.globalAlpha = alpha; cx.translate(x0 + cw/2, y0 + ch/2 + dy); cx.scale(sc, sc); cx.translate(-cw/2, -ch/2);
+  cx.shadowColor = 'rgba(0,0,0,.35)'; cx.shadowBlur = cw*0.06; cx.shadowOffsetY = cw*0.02; cx.fillStyle = '#fff'; rr(0,0,cw,ch,cw*0.045); cx.fill(); cx.shadowColor = 'transparent';
+  let y = pad;
+  if (c.num){
+    cx.font = `900 ${fs}px "Noto Sans SC", sans-serif`; const nw = cx.measureText(String(c.num)).width; cx.font = uf(); const uw = c.unit ? cx.measureText(c.unit).width + fs*0.06 : 0;
+    const mk = easeOutCubic(clamp((p-0.15)/0.5,0,1)); cx.fillStyle = '#ffd400'; cx.fillRect(pad - fs*0.04, y + fs*0.55, (nw + uw + fs*0.08)*mk, fs*0.36);
+    cx.textBaseline = 'alphabetic'; cx.textAlign = 'left'; cx.fillStyle = '#111'; cx.font = `900 ${fs}px "Noto Sans SC", sans-serif`; cx.fillText(shown, pad, y + fs*0.86);
+    if (c.unit){ cx.fillStyle = '#e4002b'; cx.font = uf(); cx.fillText(c.unit, pad + nw + fs*0.06, y + fs*0.86); }
+    y += fs*1.02 + lf*0.5;
+  }
+  cx.fillStyle = '#333'; cx.font = `700 ${lf}px "Noto Sans SC", sans-serif`; cx.textBaseline = 'top';
+  lines.forEach((l,i) => cx.fillText(l, pad, y + i*lf*1.3));
+  cx.restore();
+}
+function drawSub(t, W, H){
+  const s = S.subs.find(s => t >= s.start && t < s.end); if (!s) return;
+  const fs = Math.round((W >= H ? H*0.048 : W*0.052)); cx.font = `700 ${fs}px "Noto Sans SC", sans-serif`;
+  const lines = wrap(s.text, W*0.86).slice(-2); cx.textAlign = 'center'; cx.textBaseline = 'alphabetic'; cx.lineJoin = 'round';
+  lines.forEach((l,i) => { const y = H - H*0.07 - (lines.length-1-i)*fs*1.3; cx.lineWidth = fs*0.2; cx.strokeStyle = 'rgba(0,0,0,.85)'; cx.strokeText(l, W/2, y); cx.fillStyle = '#fff'; cx.fillText(l, W/2, y); });
+}
+function render(){
+  const W = cv.width, H = cv.height, t = now();
+  if (S.mode === 'video' && vid.readyState >= 2){ cx.drawImage(vid, 0, 0, W, H); }
+  else if (S.mode === 'sample'){ drawSampleBg(W, H, t); }
+  else { cx.fillStyle = '#111'; cx.fillRect(0,0,W,H); cx.fillStyle = 'rgba(255,255,255,.5)'; cx.font = `500 ${Math.round(H*0.04)}px "Noto Sans SC", sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(tr('emptyList'), W/2, H/2); return; }
+  cardWindows().forEach(({c,end}) => drawCard(c, end, t, W, H));
+  drawSub(t, W, H);
+}
+function loop(ts){
+  if (S.playing && S.mode === 'sample'){ S.st += (ts - S.last)/1000; if (S.st >= dur()){ S.st = dur(); if (!S.exporting) pause(); } }
+  S.last = ts; render(); if (S.mode !== 'none'){ syncSeek(); markNow(now()); }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+if (document.fonts) document.fonts.load('900 40px "Noto Sans SC"', '0123456789万亿元%示例大家好').catch(()=>{});
+
+/* ---------- auto subtitles (Whisper in the browser) ---------- */
+let asr = null;
+$('asrBtn').onclick = async () => {
+  if (S.mode !== 'video' || !S.file){ setStatus('asrStatus', tr('needVid'), true); return; }
+  const btn = $('asrBtn'); btn.disabled = true;
+  try {
+    if (!asr){
+      setStatus('asrStatus', tr('loadModel')); setProg('asrProg', 0);
+      const tf = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2');
+      const files = {};
+      asr = await tf.pipeline('automatic-speech-recognition', 'Xenova/whisper-base', { dtype: 'q8', progress_callback: d => { if (d.status === 'progress' && d.total){ files[d.file] = [d.loaded, d.total]; const v = Object.values(files); setProg('asrProg', 100 * v.reduce((a,b)=>a+b[0],0) / v.reduce((a,b)=>a+b[1],0)); } } });
+    }
+    setStatus('asrStatus', tr('decoding')); setProg('asrProg', null);
+    const ac = new AudioContext({sampleRate:16000});
+    const buf = await ac.decodeAudioData(await S.file.arrayBuffer()); ac.close && ac.close();
+    let pcm = buf.getChannelData(0);
+    if (buf.numberOfChannels > 1){ const r = buf.getChannelData(1), m = new Float32Array(pcm.length); for (let i=0;i<pcm.length;i++) m[i] = (pcm[i]+r[i])/2; pcm = m; }
+    setStatus('asrStatus', tr('running'));
+    await new Promise(r => setTimeout(r, 50));
+    const out = await asr(pcm, { language: lang === 'zh' ? 'chinese' : 'english', task: 'transcribe', return_timestamps: true, chunk_length_s: 30, stride_length_s: 5 });
+    const d = buf.duration;
+    const subs = (out.chunks || []).map(c => ({start: c.timestamp[0] ?? 0, end: c.timestamp[1] ?? d, text: (c.text || '').trim()})).filter(s => s.text);
+    if (!subs.length && out.text) subs.push({start:0, end:d, text:out.text.trim()});
+    setSubs(subs, 'asrStatus', T[lang].asrDone(subs.length));
+  } catch (e) {
+    asr = null; setProg('asrProg', null); setStatus('asrStatus', T[lang].asrFail(String(e && e.message || e).slice(0, 80)), true);
+  } finally { btn.disabled = false; }
+};
+
+/* ---------- export ---------- */
+const dlP = (window.claude && typeof window.claude.use === 'function') ? window.claude.use('downloads') : Promise.resolve(null);
+$('exportBtn').onclick = async () => {
+  if (S.mode === 'none'){ setStatus('exStatus', tr('nothing'), true); return; }
+  if (!window.MediaRecorder || !cv.captureStream){ setStatus('exStatus', tr('noRec'), true); return; }
+  const types = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+  const mime = types.find(t => MediaRecorder.isTypeSupported(t)); if (!mime){ setStatus('exStatus', tr('noRec'), true); return; }
+  const ext = mime.startsWith('video/mp4') ? 'mp4' : 'webm';
+  const btns = [$('exportBtn'), $('playBtn'), $('asrBtn'), $('sampleBtn')]; btns.forEach(b => b.disabled = true);
+  try {
+    pause(); seekTo(0); ensureAudio(); if (actx) await actx.resume();
+    const stream = cv.captureStream(30);
+    if (S.mode === 'video' && aDest) aDest.stream.getAudioTracks().forEach(tk => stream.addTrack(tk));
+    const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6e6 });
+    const chunks = []; rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    const done = new Promise(r => rec.onstop = r);
+    S.exporting = true; setProg('exProg', 0);
+    await new Promise(r => setTimeout(r, 300));
+    rec.start(500); play();
+    await new Promise(r => { const iv = setInterval(() => { const d = dur(); setStatus('exStatus', T[lang].recording(Math.round(100*now()/d))); setProg('exProg', 100*now()/d); if (now() >= d - 0.04 || (S.mode === 'video' && vid.ended)){ clearInterval(iv); r(); } }, 250); });
+    await new Promise(r => setTimeout(r, 200)); rec.stop(); await done; S.exporting = false; pause();
+    stream.getVideoTracks().forEach(tk => tk.stop());
+    const blob = new Blob(chunks, { type: mime.split(';')[0] });
+    const url = URL.createObjectURL(blob); $('outVid').src = url; $('out').style.display = 'block'; $('outNote').textContent = tr('outReady') + ' ' + T[lang].fmt(ext.toUpperCase());
+    setProg('exProg', null);
+    const name = (lang === 'zh' ? '大数字卡成片' : 'number-cards') + '-' + new Date().toLocaleDateString('sv') + '.' + ext;
+    const dl = await dlP;
+    if (dl){ try { await dl.save({ filename: name, data: blob }); setStatus('exStatus', tr('saved')); } catch (e) { setStatus('exStatus', e && e.code === 'declined' ? tr('declined') : T[lang].exportFail(e && (e.code || e.message)), true); } }
+    else if (!(window.claude && window.claude.use)) { const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove(); setStatus('exStatus', tr('saved')); }
+    else setStatus('exStatus', tr('noDl'));
+  } catch (e) { S.exporting = false; setProg('exProg', null); setStatus('exStatus', T[lang].exportFail(e && e.message || e), true); }
+  finally { btns.forEach(b => b.disabled = false); }
+};
+
+applyLang(); loadSample(false);
+}
+</script>
+</body>
+</html>
