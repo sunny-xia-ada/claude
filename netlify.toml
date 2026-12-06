@@ -1,0 +1,4 @@
+# Netlify settings for the WeChat layout site (branch claude/wechat-layout-tool).
+# The publish directory (wechat-layout/site) is set in the Netlify UI.
+[functions]
+  directory = "wechat-layout/functions"
