@@ -317,7 +317,22 @@ textarea{width:100%;border-radius:10px;border:1.5px solid var(--wood);background
 .read .more>summary{background:transparent;color:#f6efe6;border-color:rgba(255,255,255,.4);box-shadow:none}
 .read .how li{opacity:1;animation:none}
 .read .how li::before{content:"·"}
+
+/* ad simulator */
+.sctl{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:16px;margin:0 0 10px;padding-bottom:18px}
+.simr .f{color:#d8cfc4}.simr .f b{color:#ffe9a8;font:400 22px Anton,sans-serif;margin-left:6px}
+.simr .f select{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.35);color:#fff}.simr .f select option{color:#222}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:rgba(255,255,255,.18)}
+input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:rgba(255,255,255,.18)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#ffb7cb;border:3px solid #fff;margin-top:-9px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#ffb7cb;border:3px solid #fff}
+.simr .mi p{color:#e8dfd4;font-size:14px}
+.sres{margin-top:20px;background:rgba(255,233,168,.1);border:1.5px dashed #ffe9a8;border-radius:14px;padding:18px;text-align:center}
+.sres p{margin:4px 0;color:#e8dfd4}.sres .big1{font:900 clamp(20px,2.6vw,28px) "Noto Serif SC",serif;color:#fff}.sres .big1 b{font:400 clamp(28px,3.6vw,40px) Anton,sans-serif;color:#ffe9a8;font-weight:400}
+.sres .cmp{color:#ffb7cb;font-weight:700}
 @media (max-width:860px){
+ .sctl{grid-template-columns:minmax(0,1fr)}
  .crates{grid-template-columns:minmax(0,1fr)}
  .hero-in,.grid2,.under,.notes,.guests,.recipe{grid-template-columns:minmax(0,1fr)}
  .recipe>div+div{border-left:0;border-top:2px dashed var(--wood)}
@@ -585,6 +600,7 @@ function simulate(m,plan,seed=0){
   const fac={};for(const l of plan.lines){fac[l.name]={};for(const h of l.tests)fac[l.name][h]=(0.8+r()*0.5)*(h===ST.winners[l.name]?1.1:1)}
   const histByDow=group(m.O.filter(o=>D2N(o.date)>end-14),o=>DOW(o.date));
   const adOrdShare=Math.min(.6,pct(sum(m.A.filter(a=>D2N(a.date)>end-14),a=>a.orders),m.O.filter(o=>D2N(o.date)>end-14).length));
+  const K={},FM=featMult();for(const l of plan.lines)K[l.name]={c:satF(l,ST.budget*l.share)*FM.cvr,a:FM.aov};
   let nc=0;
   for(let d=1;d<=7;d++){
     const date=N2D(end+d),dow=DOW(date),pace=plan.pace[(dow+6)%7];
@@ -592,8 +608,8 @@ function simulate(m,plan,seed=0){
       const b=l.base,sp=ST.budget*l.share*pace;
       for(const h of l.tests){
         const s=sp/l.tests.length,imp=Math.round(s/(b.cpm||30)*1000*(0.9+r()*0.2));
-        const clicks=Math.round(imp*(b.ctr||0.03)*fac[l.name][h]),ord=Math.round(clicks*(b.cvr||0.03)*1.05*(0.85+r()*0.3));
-        const rev=Math.round(ord*(b.aov||40)*(0.92+r()*0.16));
+        const clicks=Math.round(imp*(b.ctr||0.03)*fac[l.name][h]),ord=Math.round(clicks*(b.cvr||0.03)*1.05*K[l.name].c*(0.85+r()*0.3));
+        const rev=Math.round(ord*(b.aov||40)*K[l.name].a*(0.92+r()*0.16));
         ads.push({date,platform:l.name,campaign:`第${ST.round}轮-${l.name}`,creative:h,spend:Math.round(s*100)/100,impressions:imp,clicks,orders:ord,revenue:rev});
         const pool=m.O.filter(o=>chan2plat(o.channel,m.platNames)===l.name);
         for(let i=0;i<ord&&pool.length;i++){const o=pool[Math.floor(r()*pool.length)];const isNew=r()<0.55;
@@ -614,7 +630,16 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const STEPS=[['data','橱窗','哪样卖得好'],['diagnosis','便签','要注意什么'],['persona','熟客','谁在买'],['ads','推广菜单','推广费怎么花'],['content','拍摄配方','这周拍什么'],['launch','开门营业','效果怎么样']];
 const chg=(a,b,inv)=>{if(!b)return'';const x=a/b-1,good=inv?x<0:x>0;return`<span class="${good?'up':'dn'}">${x>=0?'+':'−'}${P(Math.abs(x))}</span>`};
 let M,PS,PLAN,sample=null,downloads=null;
-function recompute(){M=analyze(DATA);PS=personas(M);PLAN=buildPlan(M,PS)}
+function recompute(){M=analyze(DATA);PS=personas(M);makePlan()}
+/* ---- adjustable ad simulation: owner's own split and featured dessert ---- */
+function makePlan(){PLAN=buildPlan(M,PS);if(ST.split){const L=PLAN.lines,tot=sum(L,l=>ST.split[l.name]??0);if(tot>0)for(const l of L){l.share=(ST.split[l.name]??0)/tot;l.budget=ST.budget*l.share}else ST.split=null}}
+function featProd(){return M.products.find(p=>p.name===ST.feature)||starProd()||M.products[0]}
+function featMult(){const p=featProd();if(!p)return{cvr:1,aov:1};const g=p.prev?p.g:0,avg=pct(sum(M.products,x=>x.price*x.units),sum(M.products,x=>x.units))||p.price;
+  return{cvr:1+Math.max(-0.3,Math.min(0.6,g))*0.35,aov:0.8+0.2*Math.max(0.5,Math.min(2.5,p.price/avg))}}
+function satF(l,s){const pl=M.plats.find(p=>p.name===l.name),hist=Math.max(50,(pl&&pl.cur.spend?pl.cur.spend:s)/2);return 1/(1+0.5*Math.max(0,s/hist-1))}
+function estLine(l,s,f=featMult()){const b=l.base;if(!s||!b.cpm)return{s,orders:0,rev:0,roas:0};const orders=s*1000/b.cpm*(b.ctr||0.03)*(b.cvr||0.03)*1.1*satF(l,s)*f.cvr,rev=orders*(b.aov||40)*f.aov;return{s,orders,rev,roas:rev/s}}
+function estPlan(){const f=featMult(),ls=PLAN.lines.map(l=>({name:l.name,...estLine(l,ST.budget*l.share,f)})),rev=sum(ls,x=>x.rev),orders=sum(ls,x=>x.orders);return{ls,spend:ST.budget,rev,orders,newc:orders*0.55,roas:ST.budget?rev/ST.budget:0}}
+
 const starProd=()=>M.products.filter(p=>p.prev>0).sort((a,b)=>b.g-a.g)[0];
 const WD=['日','一','二','三','四','五','六'];
 
@@ -647,15 +672,15 @@ const GC=['#dceffd','#ffe3ea','#fff1c9','#e3f2d6'];
 /* ---- 店长周报: what the owner needs this week, in one card ---- */
 const roiTxt=r=>`花 1 块带回 ${r.toFixed(1)} 块`;
 function weekPlan(){
-  const star=starProd()||M.products[0],L=PLAN.lines.slice().sort((a,b)=>b.share-a.share),top=L[0],low=L[L.length-1];
+  const star=featProd(),L=PLAN.lines.slice().sort((a,b)=>b.share-a.share),top=L[0],low=L[L.length-1];
   let g=null;if(star&&PS.length){const per=(top&&top.aud)||PS[0];g=genContent(star,per,top?top.name:'抖音本地推',15,top?top.tests[0]:HOOKS[0])}
   return{star,top,low,g};
 }
 function vBrief(){
   const c=M.cur,p=M.prev,gr=pct(c.rev,p.rev)-1,w=weekPlan(),s=ST.sim;
   const acts=[];
-  if(w.star)acts.push(`<li><b>主推${esc(w.star.name)}</b><span>${w.star.g>0?`两周涨了 ${P(w.star.g)}，买的人越来越多`:'卖得最好'}，摆到橱窗 C 位。</span></li>`);
-  if(w.top)acts.push(`<li><b>推广费 ${Y(ST.budget)}，大头给${esc(w.top.name)}</b><span>它最划算，${roiTxt(w.top.base.roas||0)}。${w.low&&w.low!==w.top?`${esc(w.low.name)}少给一点。`:''}</span></li>`);
+  if(w.star)acts.push(`<li><b>主推${esc(w.star.name)}</b><span>${w.star.prev&&w.star.g>0.05?`两周涨了 ${P(w.star.g)}，买的人越来越多`:ST.feature&&ST.feature===w.star.name&&w.star!==starProd()?'你选的主推':w.star===M.products[0]?'卖得最好':'你选的主推'}，摆到橱窗 C 位。</span></li>`);
+  if(w.top)acts.push(`<li><b>推广费 ${Y(ST.budget)}，大头给${esc(w.top.name)}</b><span>${(()=>{const e=estPlan();return`预计带回 ${Y(e.rev)}，${roiTxt(e.roas)}。`})()}${w.low&&w.low!==w.top?`${esc(w.low.name)}少给一点。`:''}</span></li>`);
   if(w.g)acts.push(`<li><b>拍一条 15 秒视频</b><span>开头就拍：${esc(w.g.vo[0].x)}</span></li>`);
   return`<div class="brief pop"><p class="rk">第 ${ST.round} 周 · 店长周报</p>
   <h2>${gr>0.08?"生意不错，":gr>=0?"生意稳，":"生意有点淡，"}两周卖了 ${Y(c.rev)}，${gr>=0?'比之前多':'比之前少'} ${P(Math.abs(gr))}。</h2>
@@ -723,10 +748,16 @@ function vPersona(){
 function vAds(){
   if(!PLAN.lines.length)return head(4,'需要投放表才能排推广菜单。','请在页面底部「后厨」里导入 ads.csv。');
   const L=PLAN.lines,maxP=Math.max(...PLAN.pace),days=['一','二','三','四','五','六','日'],top=L.slice().sort((a,b)=>b.share-a.share)[0];
-  return`${head(4,`这周推广费 ${Y(ST.budget)}，大头给${esc(top.name)}。`,'哪里花钱最划算，就多给哪里。这是建议，不会真的花钱。')}
-  <div class="ctl"><label class="f">这周推广费（7 天，元）<input type="number" id="budget" min="300" step="100" value="${ST.budget}"></label><label class="f">这周想要<select id="goal"><option value="sales">多卖点</option><option value="new">多来新客</option><option value="roi">花得更值</option></select></label></div>
-  <div class="menu pop"><h3>本周推广菜单</h3><p class="sub">平均每天 ${Y(ST.budget/7)}，周末多一点</p>
-  ${L.map(l=>`<div class="mi"><div class="mr"><b>${esc(l.name)}</b><i></i><em>${Y(l.budget)}</em></div><div class="mb"><i style="width:${(l.share*100).toFixed(1)}%"></i></div><p>${roiTxt(l.base.roas||0)}</p></div>`).join('')}</div>
+  const e=estPlan(),prods=M.products.map(p=>p.name),fp=featProd();
+  return`${head(4,`这周推广费 ${Y(ST.budget)}，预计带回 ${Y(e.rev)}。`,'下面的数字都能自己调，拖一下马上看预计效果。只是估算，不会真的花钱。')}
+  <div class="menu simr pop"><h3>推广模拟器 <small>估算，不花真钱</small></h3><p class="sub" id="simSub">${ST.split?'现在是你自己分的比例':'现在是 AI 店长建议的比例'}</p>
+   <div class="sctl"><label class="f">这周推广费 <b id="bOut">${Y(ST.budget)}</b><input type="range" id="budget" min="300" max="10000" step="100" value="${ST.budget}"></label>
+   <label class="f">主推哪样<select id="feat">${prods.map(n=>`<option${n===fp.name?' selected':''}>${esc(n)}</option>`).join('')}</select></label>
+   <label class="f">这周想要<select id="goal"><option value="sales">多卖点</option><option value="new">多来新客</option><option value="roi">花得更值</option></select></label></div>
+   ${L.map((l,i)=>`<div class="mi"><div class="mr"><b>${esc(l.name)}</b><i></i><em data-amt="${i}">${Y(l.budget)}</em></div><input type="range" class="sl" data-i="${i}" min="0" max="100" step="1" value="${Math.round(l.share*100)}" aria-label="${esc(l.name)} 占比"><p data-est="${i}">${Math.round(l.share*100)}% · 预计带回 ${Y(e.ls[i].rev)}，${roiTxt(e.ls[i].roas)}</p></div>`).join('')}
+   <div class="sres" id="sres"></div>
+   <div class="row" style="justify-content:center;margin-top:16px"><button class="btn ghost" id="resetSplit"${ST.split?'':' hidden'}>改回 AI 建议</button><a class="btn" href="#launch" style="text-decoration:none;display:inline-flex;align-items:center">就按这个，去开门营业 ↓</a></div>
+   <p class="chalk-note">钱越多，每块钱带回的会越少：超过平时花费的部分效果会打折。</p></div>
   ${more('看给谁看、比哪两条视频、什么时候停',`<div class="paper"><h3>每个平台的安排</h3>${L.map(l=>`<div class="pl"><b>${esc(l.name)}</b><p><span>给谁看</span>${l.aud?`${esc(l.aud.label)}，${esc(l.aud.area)} 3–5 公里`:'—'}</p><p><span>比一比</span>${l.tests.map((h,i)=>`<a href="#content" data-pre="${esc(l.name)}|${esc(h)}">${'AB'[i]}：${h}${h===ST.winners[l.name]?'（上周赢了）':''}</a>`).join('　')}</p><p><span>及格线</span>花 1 块至少带回 ${R(l.targetRoas)} 块，每来一单最多花 ${Y(l.cpaCap)}</p></div>`).join('')}<p class="note">点视频名，直接去写这条的拍摄配方。</p></div>
    <div class="grid2" style="margin-top:20px"><div class="paper"><h3>一周排班表</h3><div class="wk"><div></div>${days.map(d=>`<div class="h">周${d}</div>`).join('')}${PLAN.slots.map(s=>`<div class="h l">${s.l.split(' ')[0]}</div>${PLAN.pace.map(p=>{const v=s.v*p/maxP;return`<div class="c" title="${Math.round(v*100)}"><i style="--v:${v.toFixed(2)}"></i></div>`}).join('')}`).join('')}</div><p class="note">圆点越大，那个时段推得越多。</p></div>
    <div class="paper"><h3>店规：什么时候停，什么时候加</h3><ol class="rules"><li><b>连续 2 天花 1 块带不回 1.2 块</b><small>这个平台少花 30%，挪给最划算的平台。</small></li><li><b>100 个人看到，不到 1 个点进来</b><small>视频不吸引人，换个开头。</small></li><li><b>很多人点进来，但很少下单</b><small>问题在价格或商品图，先改这些。</small></li><li><b>每来一单花得太多</b><small>只推 3 公里内和最忙的时段。</small></li></ol></div></div>
@@ -809,8 +840,19 @@ function countUp(root){
 function bind(cur){
   if(cur==='data'){drawDaily();if(document.getElementById('data').classList.contains('in'))countUp(document.getElementById('data'))}
   if(cur==='ads'&&document.getElementById('goal')){const g=document.getElementById('goal');g.value=ST.goal;
-    g.onchange=()=>{ST.goal=g.value;PLAN=buildPlan(M,PS);renderSec('brief');renderSec('ads');renderSec('launch')};
-    const b=document.getElementById('budget');b.onchange=()=>{const v=Math.max(300,+b.value||2000);ST.budget=v;PLAN=buildPlan(M,PS);renderSec('brief');renderSec('ads');renderSec('launch')};
+    const after=()=>{ST.sim=null;renderSec('brief');renderSec('launch')};
+    const paint=()=>{const e=estPlan();document.getElementById('bOut').textContent=Y(ST.budget);
+      PLAN.lines.forEach((l,i)=>{const a=document.querySelector(`[data-amt="${i}"]`),p=document.querySelector(`[data-est="${i}"]`),sl=document.querySelector(`.sl[data-i="${i}"]`);if(a)a.textContent=Y(l.budget);if(p)p.textContent=`${Math.round(l.share*100)}% · 预计带回 ${Y(e.ls[i].rev)}，${roiTxt(e.ls[i].roas)}`;if(sl&&document.activeElement!==sl)sl.value=Math.round(l.share*100)});
+      const base=ST._ai||e;document.getElementById('sres').innerHTML=`<p class="big1">花 <b>${Y(e.spend)}</b> → 预计带回 <b>${Y(e.rev)}</b></p><p>约 ${Math.round(e.orders)} 单 · 新客约 ${Math.round(e.newc)} 位 · ${roiTxt(e.roas)}</p>${ST.split||ST.feature?`<p class="cmp">和 AI 建议比：带回${e.rev>=base.rev?'多':'少'} ${Y(Math.abs(e.rev-base.rev))}</p>`:''}`;
+      document.getElementById('simSub').textContent=ST.split?'现在是你自己分的比例':'现在是 AI 店长建议的比例';document.getElementById('resetSplit').hidden=!ST.split};
+    const aiRef=()=>{const keep=[ST.split,ST.feature];ST.split=null;ST.feature=null;makePlan();ST._ai=estPlan();[ST.split,ST.feature]=keep;makePlan()};
+    aiRef();paint();
+    g.onchange=()=>{ST.goal=g.value;ST.split=null;aiRef();renderSec('ads');after()};
+    const b=document.getElementById('budget');b.oninput=()=>{ST.budget=+b.value;makePlan();aiRef();paint()};b.onchange=after;
+    document.getElementById('feat').onchange=e=>{ST.feature=e.target.value;ST.content.prod=ST.feature;makePlan();paint();after();renderSec('content')};
+    document.querySelectorAll('.sl').forEach(sl=>{sl.oninput=()=>{const i=+sl.dataset.i,L=PLAN.lines,v=+sl.value/100,rest=sum(L.filter((_,k)=>k!==i),l=>l.share);const sp={};
+        L.forEach((l,k)=>{sp[l.name]=k===i?v:rest>0?l.share/rest*(1-v):(1-v)/Math.max(1,L.length-1)});ST.split=sp;makePlan();paint()};sl.onchange=after});
+    document.getElementById('resetSplit').onclick=()=>{ST.split=null;makePlan();renderSec('ads');after()};
     document.querySelectorAll('[data-pre]').forEach(a=>a.onclick=()=>{const[p,h]=a.dataset.pre.split('|');ST.content.plat=p;ST.content.hook=h;const l=PLAN.lines.find(x=>x.name===p);if(l&&l.aud)ST.content.per=PS.indexOf(l.aud);renderSec('content')})}
   if(cur==='content'){
     const upd=()=>{const c=ST.content;c.prod=document.getElementById('cProd').value;c.per=+document.getElementById('cPer').value;c.plat=document.getElementById('cPlat').value;c.len=+document.getElementById('cLen').value;c.hook=document.getElementById('cHook').value;const x=contentNow();if(x)renderContent(x.g)};
@@ -862,7 +904,7 @@ document.querySelectorAll('[data-sdl]').forEach(b=>b.onclick=async()=>{try{await
 const readF=(inp,ta,lab)=>inp.onchange=()=>{const f=inp.files[0];if(f)f.text().then(t=>{ta.value=t;const l=document.getElementById(lab);l.textContent='已选：'+f.name;l.parentNode.classList.add('ok')})};
 readF(document.getElementById('fOrders'),document.getElementById('tOrders'),'fOrdersName');readF(document.getElementById('fAds'),document.getElementById('tAds'),'fAdsName');
 function useData(data,shop,tag){
-  DATA=data;ST={...ST,shop,round:1,queue:{},winners:{},history:[],sim:null,lastAI:null,content:{}};recompute();
+  DATA=data;ST={...ST,shop,round:1,queue:{},winners:{},history:[],sim:null,lastAI:null,content:{},split:null,feature:null,_ai:null,budget:2000,goal:"sales"};recompute();
   document.body.classList.remove('nodata');
   document.getElementById('shopTag').textContent=tag;document.getElementById('brand').textContent=shop+' · AI 店长';
   document.querySelectorAll('.window .sign').forEach(n=>n.firstChild.textContent=shop);
