@@ -302,6 +302,7 @@ body.nodata .after{display:none}
 .drop input{position:absolute;width:1px;height:1px;opacity:0}
 .drop.ok{border-style:solid;border-color:var(--mint);color:var(--mint)}
 .crate textarea{min-height:72px}
+.hint0{margin:0 0 22px;padding:12px 16px;background:var(--butter);border-radius:12px;font-size:15px}
 .btn.sm{min-height:40px;padding:8px 16px;font-size:14px}
 #impMsg{min-height:1.6em;margin:12px 0 0}
 #impMsg.err{color:var(--red);font-weight:700}
@@ -357,16 +358,17 @@ textarea{width:100%;border-radius:10px;border:1.5px solid var(--wood);background
 <div class="ribbon after" aria-hidden="true"><span id="mq"></span></div>
 <section class="scene s-cream" id="load"><span class="bign" data-par>00</span><div class="wrap">
   <div class="ph"><p class="kick">00 · 进货 · 先把数据装进来</p><h2>第一步：把店里的两张表交给 AI 店长。</h2><p class="lead">订单表必须有，推广表有就更好。数据只在你这个浏览器里处理，不上传，也不连接任何店铺后台或广告账户。</p></div>
+  <p class="hint0">手边还没有表？每张表下面都能一键填入或下载「云朵甜品屋」的示例数据（虚构的 28 天：1,323 条订单，140 条推广记录），格式和真实导出的一样。</p>
   <div class="crates">
    <div class="crate"><p class="rk">表 1 · 必须</p><h3>订单表 orders.csv</h3><p class="note">从收银、外卖或团购后台导出的订单，一行一单。</p>
     <label class="drop"><input type="file" accept=".csv,text/csv" id="fOrders"><span id="fOrdersName">点这里选文件</span></label>
     <textarea id="tOrders" placeholder="或者把 CSV 内容粘贴在这里"></textarea>
-    <div class="row"><button class="btn ghost sm" data-tpl="orders">复制模板</button><button class="btn ghost sm" data-dl="orders" hidden>下载模板</button></div>
+    <div class="row"><button class="btn ghost sm" data-fill="orders">填入示例订单表</button><button class="btn ghost sm" data-sdl="orders" hidden>下载示例订单表</button></div>
     <details class="more"><summary>需要哪些列</summary><p class="note mbody">date 日期, hour 下单小时 0–23, channel 渠道, product 商品, qty 件数, amount 实付金额, customer_id 顾客ID, gender 性别 F/M, age_band 年龄段 18-24/25-34/35-44/45+, area 区域, is_new 新客 1/0, refund 退款 1/0。第一行是英文列名，日期用 YYYY-MM-DD。</p></details></div>
    <div class="crate"><p class="rk">表 2 · 可选</p><h3>推广表 ads.csv</h3><p class="note">抖音、美团、小红书等推广后台导出的每日数据。没有它就不排推广菜单。</p>
     <label class="drop"><input type="file" accept=".csv,text/csv" id="fAds"><span id="fAdsName">点这里选文件</span></label>
     <textarea id="tAds" placeholder="或者把 CSV 内容粘贴在这里"></textarea>
-    <div class="row"><button class="btn ghost sm" data-tpl="ads">复制模板</button><button class="btn ghost sm" data-dl="ads" hidden>下载模板</button></div>
+    <div class="row"><button class="btn ghost sm" data-fill="ads">填入示例推广表</button><button class="btn ghost sm" data-sdl="ads" hidden>下载示例推广表</button></div>
     <details class="more"><summary>需要哪些列</summary><p class="note mbody">date 日期, platform 平台, campaign 计划名, creative 素材名, spend 花费, impressions 曝光, clicks 点击, orders 成交单数, revenue 成交金额。</p></details></div>
   </div>
   <div class="row" style="margin-top:24px"><button class="btn" id="doImport">装好了，开始分析</button><button class="btn ghost" id="doSample">没有数据？用示例店铺试试</button></div>
@@ -854,6 +856,9 @@ async function aiContent(){
 const TPL={orders:()=>toCSV(ORDER_COLS,sampleData().orders.slice(0,5)),ads:()=>toCSV(AD_COLS,sampleData().ads.slice(0,5))};
 document.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(TPL[b.dataset.tpl]()).then(()=>b.textContent='已复制模板（前 5 行示例）',()=>{const t=document.getElementById(b.dataset.tpl==='orders'?'tOrders':'tAds');t.value=TPL[b.dataset.tpl]();b.textContent='已填入下方，可手动复制'})});
 document.querySelectorAll('[data-dl]').forEach(b=>b.onclick=async()=>{try{await downloads.save({filename:b.dataset.dl+'_template.csv',data:new Blob(['﻿'+TPL[b.dataset.dl]()],{type:'text/csv'})})}catch(e){document.getElementById('impMsg').textContent='没有下载成功，可以用「复制模板」。'}});
+const SAMPLE={orders:()=>toCSV(ORDER_COLS,sampleData().orders),ads:()=>toCSV(AD_COLS,sampleData().ads)};
+document.querySelectorAll('[data-fill]').forEach(b=>b.onclick=()=>{const k=b.dataset.fill,o=k==='orders',ta=document.getElementById(o?'tOrders':'tAds'),l=document.getElementById(o?'fOrdersName':'fAdsName');ta.value=SAMPLE[k]();l.textContent=`已填入示例${o?'订单表':'推广表'}（${ta.value.split('\n').length-1} 行）`;l.parentNode.classList.add('ok')});
+document.querySelectorAll('[data-sdl]').forEach(b=>b.onclick=async()=>{try{await downloads.save({filename:'yunduo_sample_'+b.dataset.sdl+'.csv',data:new Blob(['﻿'+SAMPLE[b.dataset.sdl]()+'\n'],{type:'text/csv'})})}catch(e){const m=document.getElementById('impMsg');m.className='note err';m.textContent='没有下载成功，可以用「填入示例」。'}});
 const readF=(inp,ta,lab)=>inp.onchange=()=>{const f=inp.files[0];if(f)f.text().then(t=>{ta.value=t;const l=document.getElementById(lab);l.textContent='已选：'+f.name;l.parentNode.classList.add('ok')})};
 readF(document.getElementById('fOrders'),document.getElementById('tOrders'),'fOrdersName');readF(document.getElementById('fAds'),document.getElementById('tAds'),'fAdsName');
 function useData(data,shop,tag){
@@ -905,7 +910,7 @@ addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(o
 renderHeroIdle();onScroll();
 if(window.claude&&window.claude.use){
   window.claude.use('sample').then(s=>{if(s){sample=s;if(M){bind('diagnosis');bind('content')}}},()=>{});
-  window.claude.use('downloads').then(d=>{if(d){downloads=d;document.querySelectorAll('[data-dl]').forEach(b=>b.hidden=false)}},()=>{});
+  window.claude.use('downloads').then(d=>{if(d){downloads=d;document.querySelectorAll('[data-dl],[data-sdl]').forEach(b=>b.hidden=false)}},()=>{});
 }
 }
 </script>

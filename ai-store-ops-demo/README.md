@@ -30,7 +30,7 @@ The data layer is one object, `DATA = { orders, ads }`, in the same shape as two
 - `orders.csv`: `date, hour, channel, product, qty, amount, customer_id, gender, age_band, area, is_new, refund`
 - `ads.csv`: `date, platform, campaign, creative, spend, impressions, clicks, orders, revenue`
 
-Example headers with fictional rows are in [`templates/`](templates/). Imported data stays in the browser. **Never commit a real shop's data to this public repo.**
+Example headers with fictional rows are in [`templates/`](templates/). The full fictional sample shop (28 days, 1,323 orders, 140 ad rows) is in [`sample-data/`](sample-data/), the same data the page fills in or downloads from step 00. Imported data stays in the browser. **Never commit a real shop's data to this public repo.**
 
 The UI text is in Chinese because the tool is for Chinese shops.
 
@@ -43,7 +43,7 @@ The UI text is in Chinese because the tool is for Chinese shops.
 <details>
 <summary>中文说明</summary>
 
-AI 店铺运营助手演示：用一扇甜品橱窗讲完整个闭环的单页工具（橱窗＝店铺数据，玻璃便签＝AI 诊断，会员卡＝客户画像，黑板菜单＝投流计划，配方卡和胶片＝脚本分镜，开门营业＝模拟投放）。从装数据开始：第一步上传或粘贴订单表（必须）和推广表（可选），也可以用虚构的示例店铺；装好后 AI 店长先列出读到了什么、怎么算的，再出周报。按店长视角写：开头一张店长周报，一句话讲生意、三件这周要做的事、一个需要点头的决定；细节都收在「看更多」里，按「店铺数据 → AI 诊断 → 客户画像 → 投流计划 → 脚本分镜 → 模拟投放复盘」跑一周一轮的运营闭环，复盘结果写回数据后进入下一轮。
+AI 店铺运营助手演示：用一扇甜品橱窗讲完整个闭环的单页工具（橱窗＝店铺数据，玻璃便签＝AI 诊断，会员卡＝客户画像，黑板菜单＝投流计划，配方卡和胶片＝脚本分镜，开门营业＝模拟投放）。从装数据开始：第一步上传或粘贴订单表（必须）和推广表（可选），也可以一键填入或下载虚构的示例数据（`sample-data/` 里也有）；装好后 AI 店长先列出读到了什么、怎么算的，再出周报。按店长视角写：开头一张店长周报，一句话讲生意、三件这周要做的事、一个需要点头的决定；细节都收在「看更多」里，按「店铺数据 → AI 诊断 → 客户画像 → 投流计划 → 脚本分镜 → 模拟投放复盘」跑一周一轮的运营闭环，复盘结果写回数据后进入下一轮。
 
 - 示例甜品店「云朵甜品屋」和所有数字都是虚构的，在浏览器里生成。页面不连接任何店铺后台或广告账户，不会花钱，投流计划只是建议。
 - 诊断、计划、脚本和模拟由页面内的规则生成；在 claude.ai 里打开时，可以点「让 Claude 写」改写诊断和脚本。
