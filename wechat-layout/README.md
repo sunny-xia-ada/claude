@@ -18,6 +18,16 @@ A one-page browser tool that turns Markdown or plain text into a nicely styled W
 
 Open `index.html` in a browser. It needs no build step; it loads [marked](https://marked.js.org/) 4.3.0 from cdnjs.
 
+## Hosted version with image search (`site/`)
+
+`site/index.html` is the same tool plus an **Images** panel, meant to be hosted on Netlify (a private Claude page can't reach outside image libraries).
+
+- Search two free image libraries: [Openverse](https://openverse.org/) (filtered to licences that allow commercial use) and [Wikimedia Commons](https://commons.wikimedia.org/).
+- Your headings are offered as search words; you can type your own. English words find more photos on Openverse.
+- Each result shows its author and licence, with a link to its source page. Click an image to insert it after the paragraph where your cursor is; the title, author and licence go into the caption.
+- The interface follows the browser language: Chinese for a Chinese browser, English otherwise. The **中文 / EN** button switches it.
+- Deploy: publish the `site/` folder as is; there is no build step.
+
 <details>
 <summary>中文说明</summary>
 
@@ -34,5 +44,7 @@ Open `index.html` in a browser. It needs no build step; it loads [marked](https:
 - 公众号里外部链接点不开，会变成文末的参考链接；`mp.weixin.qq.com` 的链接保留。
 - 这份代码默认英文界面；把 `DEFAULT_LANG` 改成 `'zh'` 就默认中文。
 - 预览里图片显示为占位。粘贴后公众号会尝试转存网络图片，失败的请在编辑器里重新上传。
+
+**联网版（`site/`）：** 在同样的工具上加了「插图」面板，放在 Netlify 上用。可以搜 Openverse（只搜允许商用的许可）和 Wikimedia Commons 两个免费图库，小标题会自动变成搜索词。每张图都显示作者和许可，点一下就插到光标所在段落后面，作者和许可会写进图注。界面语言跟随浏览器，中文浏览器默认中文。
 
 </details>
