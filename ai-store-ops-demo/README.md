@@ -23,9 +23,9 @@ It starts from loading data: step 00 asks for the orders CSV (required) and the 
 - Diagnosis, plan, scripts and simulation come from rules inside the page, so it works anywhere, including outside claude.ai.
 - Inside claude.ai the page can also ask Claude (the artifact `sample` capability) to rewrite the diagnosis or the script. Elsewhere those buttons stay hidden.
 
-## Using real data later
+## Loading data
 
-The data layer is one object, `DATA = { orders, ads }`, in the same shape as two CSV files. Open "换成你自己的店铺数据（CSV）" at the bottom of the page and paste or upload:
+The data layer is one object, `DATA = { orders, ads }`, in the same shape as two CSV files. Step 00 (进货) at the top of the page takes them by upload or paste:
 
 - `orders.csv`: `date, hour, channel, product, qty, amount, customer_id, gender, age_band, area, is_new, refund`
 - `ads.csv`: `date, platform, campaign, creative, spend, impressions, clicks, orders, revenue`
