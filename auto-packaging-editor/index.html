@@ -99,6 +99,7 @@ details summary{cursor:pointer;min-height:36px;display:flex;align-items:center;f
       <h2 data-i="h_src">素材</h2>
       <div class="row2">
         <label class="btn pri"><span data-i="upload">上传口播视频</span><input id="vidFile" type="file" accept="video/*"></label>
+        <button id="sampleVidBtn" class="red" type="button" data-i="sampleVid">载入示例视频</button>
         <button id="sampleBtn" type="button" data-i="sample">用示例试试</button>
       </div>
       <p class="status" id="srcStatus" aria-live="polite"></p>
@@ -137,7 +138,7 @@ details summary{cursor:pointer;min-height:36px;display:flex;align-items:center;f
 {
 const DEFAULT_LANG = "en";
 const T = {
-  zh:{title:'字幕进，<b>大数字卡</b>出',lede:'上传口播视频，出字幕，自动从字幕里抓数字配上大数字卡，按说话节奏入场。你确认哪几句要卡，再导出成片。',play:'▶ 播放',pause:'❚❚ 暂停',export:'导出成片',exportNote:'导出会从头实时播放一遍，录下画面和声音。',h_src:'素材',upload:'上传口播视频',sample:'用示例试试',h_sub:'字幕',asr:'自动识别字幕',srtFile:'导入 SRT',asrNote:'自动识别在你的浏览器里跑 Whisper，第一次要下载约 80MB 模型。识别不了的话，可以在剪映里「识别字幕」后导出 SRT 再导入。',pasteSum:'或者直接粘贴 SRT',srtUse:'用这段字幕',h_list:'字幕和卡片',redetect:'重新抓数字',emptyList:'还没有字幕。先上传视频或点「用示例试试」。',
+  zh:{title:'字幕进，<b>大数字卡</b>出',lede:'上传口播视频，出字幕，自动从字幕里抓数字配上大数字卡，按说话节奏入场。你确认哪几句要卡，再导出成片。',play:'▶ 播放',pause:'❚❚ 暂停',export:'导出成片',exportNote:'导出会从头实时播放一遍，录下画面和声音。',h_src:'素材',upload:'上传口播视频',sample:'用示例（无画面）',sampleVid:'载入示例视频',sampleVidLoading:'正在载入示例视频和字幕…',sampleVidOk:'示例视频和字幕已载入（机器配音，内容虚构）。点 ▶ 播放 看大数字卡，右边可以改卡，最后点导出成片。',sampleVidFail:m=>`示例视频没载入（${m}）。`,h_sub:'字幕',asr:'自动识别字幕',srtFile:'导入 SRT',asrNote:'自动识别在你的浏览器里跑 Whisper，第一次要下载约 80MB 模型。识别不了的话，可以在剪映里「识别字幕」后导出 SRT 再导入。',pasteSum:'或者直接粘贴 SRT',srtUse:'用这段字幕',h_list:'字幕和卡片',redetect:'重新抓数字',emptyList:'还没有字幕。先上传视频或点「用示例试试」。',
     use:'用这张卡',num:'数字',unit:'单位',label:'说明',at:'出现(秒)',del:'删',addCard:'+ 加卡',
     listNote:(n,m)=>`${n} 句字幕，抓到 ${m} 张卡。勾选要用的，数字和文字都能改；点时间可以跳过去看。`,
     sampleNote:'示例：没有视频画面，字幕是虚构的奶茶店账本，用来演示。',sampleBadge:'示例画面（没有视频）',
@@ -148,7 +149,7 @@ const T = {
     noRec:'这个浏览器不支持录制，导出不了。换 Chrome 或 Edge 试试。',nothing:'先载入视频或示例。',
     recording:p=>`导出中 ${p}%，请保持这个页面在前台…`,saved:'已保存。',declined:'你取消了保存。',noDl:'这个视图里不能下载文件，成片放在下面可以先预览。',
     outReady:'成片预览：',exportFail:m=>`导出失败：${m}`,fmt:e=>`格式：${e}`},
-  en:{title:'Subtitles in, <b>big number cards</b> out',lede:'Upload a talking-head video, get subtitles, and the numbers in them become animated big number cards that land as the words are spoken. Confirm which lines get a card, then export.',play:'▶ Play',pause:'❚❚ Pause',export:'Export video',exportNote:'Export plays the video once from the start in real time and records picture and sound.',h_src:'Source',upload:'Upload video',sample:'Try the sample',h_sub:'Subtitles',asr:'Auto subtitles',srtFile:'Import SRT',asrNote:'Auto subtitles run Whisper in your browser and download about 80MB of model the first time. If that fails, export an SRT from your editor and import it.',pasteSum:'Or paste an SRT',srtUse:'Use these subtitles',h_list:'Subtitles and cards',redetect:'Find numbers again',emptyList:'No subtitles yet. Upload a video or try the sample.',
+  en:{title:'Subtitles in, <b>big number cards</b> out',lede:'Upload a talking-head video, get subtitles, and the numbers in them become animated big number cards that land as the words are spoken. Confirm which lines get a card, then export.',play:'▶ Play',pause:'❚❚ Pause',export:'Export video',exportNote:'Export plays the video once from the start in real time and records picture and sound.',h_src:'Source',upload:'Upload video',sample:'Sample (no picture)',sampleVid:'Load sample video (Chinese)',sampleVidLoading:'Loading the sample video and subtitles…',sampleVidOk:'Sample video and subtitles loaded (synthetic voice, made-up content). Press ▶ Play to see the cards, edit them on the right, then export.',sampleVidFail:m=>`Sample video did not load (${m}).`,h_sub:'Subtitles',asr:'Auto subtitles',srtFile:'Import SRT',asrNote:'Auto subtitles run Whisper in your browser and download about 80MB of model the first time. If that fails, export an SRT from your editor and import it.',pasteSum:'Or paste an SRT',srtUse:'Use these subtitles',h_list:'Subtitles and cards',redetect:'Find numbers again',emptyList:'No subtitles yet. Upload a video or try the sample.',
     use:'Use card',num:'Number',unit:'Unit',label:'Caption',at:'At (s)',del:'Del',addCard:'+ Card',
     listNote:(n,m)=>`${n} lines, ${m} cards found. Tick the ones to use; every field is editable. Click a time to jump there.`,
     sampleNote:'Sample: no video picture; the subtitles are a made-up bubble tea shop budget for the demo.',sampleBadge:'Sample picture (no video)',
@@ -288,13 +289,21 @@ function loadSample(keepSubs){
 }
 $('sampleBtn').onclick = () => loadSample(false);
 let vidURL = null;
-$('vidFile').onchange = e => {
-  const f = e.target.files[0]; if (!f) return; pause();
+$('vidFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) loadVideo(f); };
+function loadVideo(f, subs, okMsg){
+  pause();
   if (vidURL) URL.revokeObjectURL(vidURL); vidURL = URL.createObjectURL(f); S.name = f.name; S.file = f;
   vid.src = vidURL; S.mode = 'video'; S.subs = []; S.cards = []; renderList();
-  vid.onloadedmetadata = () => { sizeCanvas(vid.videoWidth || 1280, vid.videoHeight || 720); setStatus('srcStatus', T[lang].vidLoaded(f.name, vid.videoWidth, vid.videoHeight, fmt(vid.duration))); syncSeek(); vid.currentTime = 0.01; };
+  vid.onloadedmetadata = () => { sizeCanvas(vid.videoWidth || 1280, vid.videoHeight || 720); setStatus('srcStatus', okMsg || T[lang].vidLoaded(f.name, vid.videoWidth, vid.videoHeight, fmt(vid.duration))); syncSeek(); vid.currentTime = 0.01; if (subs) setSubs(subs, 'asrStatus', T[lang].srtOk(subs.length)); };
   vid.onerror = () => setStatus('srcStatus', (lang==='zh'?'这个视频格式浏览器播不了：':'This browser cannot play this file: ') + f.name, true);
-  e.target.value = '';
+}
+$('sampleVidBtn').onclick = async () => {
+  const b = $('sampleVidBtn'); b.disabled = true; setStatus('srcStatus', tr('sampleVidLoading'));
+  try {
+    const [v, s] = await Promise.all(['sample.mp4', 'sample.srt'].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ' ' + r.status); return u.endsWith('.mp4') ? r.blob() : r.text(); })));
+    loadVideo(new File([v], 'sample.mp4', {type: 'video/mp4'}), parseSRT(s), tr('sampleVidOk'));
+  } catch (e) { setStatus('srcStatus', T[lang].sampleVidFail(String(e && e.message || e).slice(0, 80)), true); }
+  finally { b.disabled = false; }
 };
 
 /* ---------- playback ---------- */
@@ -408,7 +417,7 @@ $('exportBtn').onclick = async () => {
   const types = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
   const mime = types.find(t => MediaRecorder.isTypeSupported(t)); if (!mime){ setStatus('exStatus', tr('noRec'), true); return; }
   const ext = mime.startsWith('video/mp4') ? 'mp4' : 'webm';
-  const btns = [$('exportBtn'), $('playBtn'), $('asrBtn'), $('sampleBtn')]; btns.forEach(b => b.disabled = true);
+  const btns = [$('exportBtn'), $('playBtn'), $('asrBtn'), $('sampleBtn'), $('sampleVidBtn')]; btns.forEach(b => b.disabled = true);
   try {
     pause(); seekTo(0); ensureAudio(); if (actx) await actx.resume();
     const stream = cv.captureStream(30);
