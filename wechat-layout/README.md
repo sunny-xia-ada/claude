@@ -28,6 +28,7 @@ Open `index.html` in a browser. It needs no build step; it loads [marked](https:
 - The interface follows the browser language: Chinese for a Chinese browser, English otherwise. The **中文 / EN** button switches it.
 - **13 more styles** from the earlier XYLAB layout tool (Loopy Cute, Executive Gray, Ethereal Sky, Techno Cyber, Urban Pulse, Wonyoungism, Algorithm Art, Archive 2026, Solidcore, Bottari, Pearl Editorial, Glory Afterimage, Fantasy Archive), 23 in all. They are rewritten with inline styles only, so gradients, glass blur, shadows and tilts became close solid colours, borders and colour blocks.
 - **Smart layout** button, ported from that tool's rule-based restructure: short lines without end punctuation become headings, lines in quote marks become quotes, paragraphs over about three sentences are split, and the middle words of long English paragraphs are bolded. The first `# ` title, lists, quotes, tables, images and code blocks are left alone. Undo with Ctrl/Cmd+Z in the editor.
+- **Illustrations** tab in the image panel: fixed, curated sets hosted with the site (`site/ill/`), picked by style: Hand-drawn doodles (Open Doodles, 33), Hand-drawn people (Open Peeps, 25), Pastel people (Humaaans in a pastel palette, 32) and Soft 3D objects (Microsoft Fluent Emoji 3D, 61). Open Doodles, Open Peeps and Humaaans are CC0; Fluent Emoji is MIT and its caption credits Microsoft. Details in `site/ill/LICENSES.txt`. Photo search is still there under **Search photos**.
 - `site/svg-test.html` is a separate test page: copy its content into the WeChat editor to see whether plain SVG shapes, tap-triggered SVG animation and id-referenced gradients survive a normal paste.
 - Deploy: publish the `site/` folder as is; there is no build step.
 
@@ -51,6 +52,8 @@ Open `index.html` in a browser. It needs no build step; it loads [marked](https:
 **联网版（`site/`）：** 在同样的工具上加了「插图」面板，放在 Netlify 上用。可以搜 Openverse（只搜允许商用的许可）和 Wikimedia Commons 两个免费图库，小标题会自动变成搜索词。每张图都显示作者和许可，点一下就插到光标所在段落后面，作者和许可会写进图注。界面语言跟随浏览器，中文浏览器默认中文。
 
 联网版还加了旧版 XYLAB 排版工具的 13 套主题（共 23 套），改写成只用行内样式，渐变、毛玻璃、阴影、倾斜换成了接近的纯色、边框和色块。另有「一键智能排版」按钮：没有句末标点的短句变小标题，引号括起的句子变引用，超过约三句的段落拆短，长英文段落中间的词加粗；第一行标题、列表、引用、表格、图片和代码块不动。编辑框里按 ⌘/Ctrl+Z 可撤销。
+
+插图面板新增「插画库」：固定的插画放在网站上，按风格选：手绘涂鸦（Open Doodles，33 张）、手绘人物（Open Peeps，25 张）、小清新人物（Humaaans，换成淡彩配色，32 张）、小清新物件（微软 Fluent 3D 表情，61 个）。前三套是 CC0，不用署名；Fluent 是 MIT 许可，图注会注明微软。许可说明见 `site/ill/LICENSES.txt`。原来的搜图还在「搜图」里。
 
 `site/svg-test.html` 是单独的测试页：把内容复制粘贴到公众号编辑器，看静态 SVG、点击动画和靠 id 的渐变能不能留下来。
 
