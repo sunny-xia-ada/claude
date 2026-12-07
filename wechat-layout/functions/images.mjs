@@ -77,7 +77,9 @@ export default async (req) => {
   if (req.method !== 'GET') return json({ error: 'method' }, 405);
   const u = new URL(req.url);
   const src = u.searchParams.get('src');
-  const q = (u.searchParams.get('q') || '').trim().slice(0, 100);
+  // Unsplash errors on some punctuation (e.g. a full-width comma in a Chinese
+  // heading), so search words are separated by spaces only.
+  const q = (u.searchParams.get('q') || '').replace(/[\p{P}\p{S}]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 100);
   const page = Math.min(Math.max(parseInt(u.searchParams.get('page') || '1', 10) || 1, 1), 20);
   const track = u.searchParams.get('track');
   try {
