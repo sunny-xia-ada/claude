@@ -97,10 +97,36 @@
       idx++;
     }
   }
+  // A tiny silent WAV played through an <audio> element puts iPhone into "playback" mode,
+  // so the music is heard even with the silent switch on (older iOS); newer Safari has audioSession.
+  let keep = null;
+  function silentWav() {
+    const n = 4000, b = new ArrayBuffer(44 + n), v = new DataView(b);
+    const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+    w(36, 'data'); v.setUint32(40, n, true);
+    for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+    return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+  }
+  function unlock() {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    if (!keep) {
+      keep = document.createElement('audio');
+      keep.src = silentWav(); keep.loop = true; keep.setAttribute('playsinline', ''); keep.preload = 'auto';
+    }
+    if (keep.paused) keep.play().catch(() => {});
+    if (ctx) {
+      if (ctx.state !== 'running') ctx.resume().catch(() => {});
+      // playing a one-sample buffer inside the tap is what actually unlocks Web Audio on iPhone
+      const s = ctx.createBufferSource(); s.buffer = ctx.createBuffer(1, 1, ctx.sampleRate); s.connect(ctx.destination); s.start(0);
+    }
+  }
   function start() {
-    if (on) return true;
+    if (on) { unlock(); return true; }
     if (!ctx && !build()) return false;
-    if (ctx.state === 'suspended') ctx.resume();
+    unlock();
     on = true;
     const now = ctx.currentTime;
     master.gain.cancelScheduledValues(now); master.gain.setValueAtTime(master.gain.value, now);
@@ -115,10 +141,11 @@
     const now = ctx.currentTime;
     master.gain.cancelScheduledValues(now); master.gain.setValueAtTime(master.gain.value, now);
     master.gain.linearRampToValueAtTime(0, now + 0.4);
+    if (keep) keep.pause();
     setTimeout(() => { if (!on) clearInterval(timer); }, 450);
   }
   window.XMusic = {
-    start, stop,
+    start, stop, unlock,
     get on() { return on; },
     // audio track for the video recorder, or null when there is no music
     track() { return on && dest ? dest.stream.getAudioTracks()[0] || null : null; },

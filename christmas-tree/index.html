@@ -55,7 +55,8 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
 #recVideo{display:block;width:100%;max-height:46vh;border-radius:10px;background:#000;margin-bottom:6px}
 .note{margin:0 0 8px;font-size:12px;color:var(--muted)}
 .sheet .btn{display:inline-flex;align-items:center;border:1px solid var(--gold);background:rgba(243,207,122,.18);color:var(--ink);text-decoration:none;font-size:13px;min-height:36px;padding:6px 14px;border-radius:999px}
-#recGo{border-color:var(--gold);background:rgba(243,207,122,.18)}
+#recGo,#recShare{border-color:var(--gold);background:rgba(243,207,122,.18)}
+.sheet .btn.quiet{border-color:var(--line);background:transparent}
 .linkbox{display:flex;gap:6px;margin-top:8px}
 .linkbox input{flex:1;font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#0b0d16;color:var(--ink)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -118,7 +119,7 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
     <h3 data-i18n="recDone">录好了</h3>
     <video id="recVideo" controls playsinline></video>
     <p class="note" id="recNote"></p>
-    <div class="row"><a id="recSave" class="btn" href="#" data-i18n="recSave">保存视频</a><button id="recShare" type="button" data-i18n="recShare" hidden>分享视频</button></div>
+    <div class="row"><button id="recShare" type="button" data-i18n="recShare" hidden>保存到相册</button><a id="recSave" class="btn" href="#" data-i18n="recSave">保存视频</a></div>
   </div>
 </section>
 
