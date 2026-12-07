@@ -647,7 +647,9 @@ function build(text){
   if(notes.length){
     foot=`<section style="${S.notes}"><section style="${S.notesh}">${esc(t.refs)}</section>`+notes.map((n,i)=>`<section style="${S.note}">[${i+1}] ${n.text&&n.text!==n.href?esc(n.text)+': ':''}${esc(n.href)}</section>`).join('')+'</section>';
   }
-  const out=`<section style="${S.wrap}">${root.innerHTML}${foot}</section>`;
+  // WeChat drops the outermost section's background on paste, so the theme box lives on an inner section too
+  const outer=S.wrap.replace(/padding:[^;]*/,'padding:0').replace(/;?border:[^;]*/,'');
+  const out=`<section style="${outer}"><section style="${S.wrap};box-sizing:border-box">${root.innerHTML}${foot}</section></section>`;
   const plain=root.textContent;
   const all=title+' '+plain;
   const cjk=(all.match(/[㐀-鿿]/g)||[]).length;
