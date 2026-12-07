@@ -36,6 +36,7 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
 .sw button[aria-pressed=true] i{border-color:#fff}
 .sw button[aria-pressed=true]{color:var(--ink)}
 .row{display:flex;gap:8px;flex-wrap:wrap}
+.row+.row{margin-top:8px}
 .hint{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:3;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;padding:8px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-size:13px;max-width:calc(100vw - 24px);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .hint b{color:var(--gold);font-weight:500;margin-right:4px}
 .hint .fb{flex-basis:100%;text-align:center;color:var(--muted);font-size:12px}
@@ -123,6 +124,7 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
     <video id="recVideo" controls playsinline></video>
     <p class="note" id="recNote"></p>
     <div class="row"><button id="recShare" type="button" data-i18n="recShare" hidden>保存到相册</button><a id="recSave" class="btn" href="#" data-i18n="recSave">保存视频</a></div>
+    <div class="row"><button id="recAgain" type="button" data-i18n="recAgain">重新录制</button><button id="recCancel" type="button" data-i18n="recCancel">不要了</button></div>
   </div>
 </section>
 
