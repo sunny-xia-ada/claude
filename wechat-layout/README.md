@@ -22,7 +22,7 @@ Open `index.html` in a browser. It needs no build step; it loads [marked](https:
 
 `site/index.html` is the same tool plus an **Images** panel, meant to be hosted on Netlify (a private Claude page can't reach outside image libraries).
 
-- Search photos from [Unsplash](https://unsplash.com/) and [Pexels](https://www.pexels.com/) (photographers' work, free for commercial use) or [Wikimedia Commons](https://commons.wikimedia.org/). Unsplash and Pexels go through a Netlify Function (`functions/images.mjs`) so the API keys stay on the server: set `UNSPLASH_ACCESS_KEY` and `PEXELS_API_KEY` in the Netlify site's environment variables, then redeploy. Inserting an Unsplash photo triggers its download endpoint, and the caption credits the photographer, as both APIs ask.
+- Search photos from [Unsplash](https://unsplash.com/) and [Pexels](https://www.pexels.com/) (photographers' work, free for commercial use) or [Wikimedia Commons](https://commons.wikimedia.org/). Unsplash and Pexels go through a Netlify Function (`functions/images.mjs`) so the API keys stay on the server: set `UNSPLASH_ACCESS_KEY` and `PEXELS_API_KEY` in the Netlify site's environment variables, then redeploy. Inserting an Unsplash photo triggers its download endpoint, and the caption credits the photographer, as both APIs ask. The Pexels option is hidden in the panel for now (Pexels has paused new API keys); the function code is kept, so removing `hidden` from its button brings it back.
 - Your headings are offered as search words; you can type your own. English words find more photos.
 - Each result shows its author and licence, with a link to its source page. Results show at full sharpness; click a picture to see it large, then press **Insert** to put it after the paragraph where your cursor is; the title, author and licence go into the caption.
 - The interface follows the browser language: Chinese for a Chinese browser, English otherwise. The **中文 / EN** button switches it.
@@ -50,7 +50,7 @@ Open `index.html` in a browser. It needs no build step; it loads [marked](https:
 - 这份代码默认英文界面；把 `DEFAULT_LANG` 改成 `'zh'` 就默认中文。
 - 预览里图片显示为占位。粘贴后公众号会尝试转存网络图片，失败的请在编辑器里重新上传。
 
-**联网版（`site/`）：** 在同样的工具上加了「插图」面板，放在 Netlify 上用。搜图可以搜 Unsplash、Pexels（摄影师作品，免费商用）和 Wikimedia Commons，小标题会自动变成搜索词。Unsplash 和 Pexels 走 Netlify Function（`functions/images.mjs`），key 只放在服务器：在 Netlify 网站的环境变量里填 `UNSPLASH_ACCESS_KEY` 和 `PEXELS_API_KEY`，再重新部署。点一下就插到光标所在段落后面，摄影师名字会写进图注。界面语言跟随浏览器，中文浏览器默认中文。
+**联网版（`site/`）：** 在同样的工具上加了「插图」面板，放在 Netlify 上用。搜图可以搜 Unsplash、Pexels（摄影师作品，免费商用）和 Wikimedia Commons，小标题会自动变成搜索词。Unsplash 和 Pexels 走 Netlify Function（`functions/images.mjs`），key 只放在服务器：在 Netlify 网站的环境变量里填 `UNSPLASH_ACCESS_KEY` 和 `PEXELS_API_KEY`，再重新部署。点一下就插到光标所在段落后面，摄影师名字会写进图注。Pexels 暂停发新 key，面板里的 Pexels 选项先藏起来了，代码还在，去掉按钮上的 `hidden` 就能恢复。界面语言跟随浏览器，中文浏览器默认中文。
 
 联网版还加了旧版 XYLAB 排版工具的 13 套主题（共 23 套），改写成只用行内样式，渐变、毛玻璃、阴影、倾斜换成了接近的纯色、边框和色块。另有「一键智能排版」按钮：没有句末标点的短句变小标题，引号括起的句子变引用，超过约三句的段落拆短，长英文段落中间的词加粗；第一行标题、列表、引用、表格、图片和代码块不动。编辑框里按 ⌘/Ctrl+Z 可撤销。
 
