@@ -13,6 +13,7 @@ A particle Christmas tree you control with your hands through the webcam. It ope
   - Pinch: grab the nearest photo; release: put it back
   - Peace sign (index and middle finger up): switch to the next tree colour
 - 10 tree colours: classic green, white, pink, purple, blue and five neon colours
+- An original fluffy bunny in a Santa hat sits by the tree and hops when the tree bursts, changes colour or a card is grabbed; a candy cane, a present and hanging ornaments in the top corners join it (all drawn in code, also in recordings)
 - Add your own photos: they take the first cards and the wishes fill the rest (stored only in your browser's localStorage, never uploaded)
 - Record button: saves a short video, up to 60 seconds. The default is a split view: your mirrored selfie camera with the hand skeleton, next to the tree reacting (stacked top and bottom on portrait screens, side by side on wide screens). A tree-only option is also there. An optional beauty filter (on by default) softens skin, brightens and warms the selfie half; hand tracking still uses the raw camera. Background music is recorded too when it is on. It records MP4 where the browser supports it (recent desktop Chrome, Safari) and WebM otherwise. On phones that support it, a share button sends the video straight to other apps.
 - Music: a Christmas tune ("Jingle Bells", James Lord Pierpont, 1857, public domain) synthesized live in the browser with Web Audio, so no audio file or recording is used. It starts on your first tap or key press (browsers block sound before that); the Music / Mute button turns it off and remembers the choice.
@@ -51,6 +52,7 @@ The wish cards are drawn in code; there are no bundled photos.
 
 - 10 种颜色：经典绿、白、粉、紫、蓝和 5 种荧光色
 - 卡片默认是暖心祝福语，比如“你今年真的很棒啊”
+- 树旁有一只原创的毛茸茸小兔子（戴圣诞帽），树炸开、换颜色、抓卡片时会开心地跳；还有拐杖糖、礼物和顶角挂着的小彩球，都是代码画的，录视频里也有
 - 可以加入自己的照片，照片放在前面的卡片上，其余仍是祝福语；照片只存在本机浏览器里，不会上传
 - 录视频：最长 60 秒。默认是分镜：镜像的自拍画面（带手势骨架）加上圣诞树的反应，竖屏上下分、横屏左右分；也可以选只录圣诞树。自拍美颜默认打开（磨皮、提亮、暖色），可以关掉；手势识别仍用原始画面。背景音乐开着时会一起录进去。浏览器支持时录成 MP4（新版电脑 Chrome、Safari），否则是 WebM
 - 背景音乐：浏览器里用 Web Audio 实时合成的《Jingle Bells》（James Lord Pierpont 1857 年作，已是公版），没有用任何音频文件。第一次点屏幕或按键后开始播放（浏览器规定），「关音乐」按钮可以关掉，会记住你的选择。

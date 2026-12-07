@@ -42,6 +42,7 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
 .status{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));z-index:4;font-size:12px;color:var(--muted);max-width:34vw}
 .preview{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:168px;aspect-ratio:4/3;border-radius:12px;overflow:hidden;border:1px solid var(--line);z-index:4;background:#000}
 .preview[hidden]{display:none}
+#deco{position:fixed;left:0;top:0;width:100vw;height:170px;pointer-events:none;z-index:2}
 .preview.beauty video{filter:brightness(1.08) contrast(.94) saturate(1.08) sepia(.08) blur(.4px)}
 .preview video,.preview canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 .cursor{position:fixed;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2px solid var(--gold);box-shadow:0 0 14px var(--gold);pointer-events:none;z-index:7;transition:transform .12s,background .12s}

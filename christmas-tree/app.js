@@ -215,6 +215,146 @@ const starTex = (() => {
 const star = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
 group.add(star);
 
+/* ---------- original fluffy bunny friend, candy cane, present ---------- */
+// 2D drawing helpers for the fluffy look: a soft blob with a scalloped, furry edge
+function fluff(g, cx, cy, rx, ry, base, shade, rot = 0, tufts = 34) {
+  g.save(); g.translate(cx, cy); g.rotate(rot);
+  const grd = g.createRadialGradient(-rx * 0.25, -ry * 0.3, Math.min(rx, ry) * 0.1, 0, 0, Math.max(rx, ry) * 1.1);
+  grd.addColorStop(0, '#ffffff'); grd.addColorStop(0.45, base); grd.addColorStop(1, shade);
+  g.fillStyle = grd;
+  g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); g.fill();
+  for (let i = 0; i < tufts; i++) { // scalloped tufts around the edge
+    const a = (i / tufts) * Math.PI * 2, r = Math.min(rx, ry) * (0.13 + 0.05 * ((i * 7) % 3) / 2);
+    g.beginPath(); g.arc(Math.cos(a) * rx * 0.97, Math.sin(a) * ry * 0.97, r, 0, Math.PI * 2); g.fill();
+  }
+  g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2; g.lineCap = 'round';
+  for (let i = 0; i < tufts * 2; i++) { // fine fur strokes
+    const a = (i / (tufts * 2)) * Math.PI * 2 + 0.07, k = 0.78 + ((i * 13) % 5) * 0.03;
+    const x1 = Math.cos(a) * rx * k, y1 = Math.sin(a) * ry * k;
+    g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo(x1 * 1.12, y1 * 1.08, x1 * 1.2 + Math.sin(a) * 4, y1 * 1.18); g.stroke();
+  }
+  g.restore();
+}
+function drawBunny(cheer) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 640;
+  const g = c.getContext('2d');
+  const W = '#fff6ef', S = '#ead2c8', P = '#ffb3c4';
+  g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(256, 612, 150, 18, 0, 0, Math.PI * 2); g.fill();
+  fluff(g, 405, 520, 46, 44, W, S, 0, 16); // tail
+  fluff(g, 256, 480, 150, 128, W, S); // body
+  fluff(g, 180, 590, 58, 30, W, S, -0.1, 14); fluff(g, 332, 590, 58, 30, W, S, 0.1, 14); // feet
+  g.fillStyle = P; [[180, 592], [332, 592]].forEach(([x, y]) => { g.beginPath(); g.ellipse(x, y + 4, 20, 11, 0, 0, Math.PI * 2); g.fill(); });
+  // scarf
+  g.save(); g.beginPath(); g.ellipse(256, 372, 118, 34, 0, 0, Math.PI * 2); g.clip();
+  for (let i = -6; i < 8; i++) { g.fillStyle = i % 2 ? '#e8414a' : '#2f9e6b'; g.beginPath(); g.moveTo(140 + i * 34, 330); g.lineTo(174 + i * 34, 330); g.lineTo(144 + i * 34, 410); g.lineTo(110 + i * 34, 410); g.fill(); }
+  g.restore();
+  g.fillStyle = '#e8414a'; g.beginPath(); g.roundRect ? g.roundRect(300, 380, 44, 96, 16) : g.rect(300, 380, 44, 96); g.fill();
+  g.fillStyle = '#2f9e6b'; g.fillRect(300, 412, 44, 16); g.fillRect(300, 444, 44, 16);
+  // ears
+  const ear = (x, rot, bend) => {
+    fluff(g, x, 120, 44, 104, W, S, rot, 22);
+    g.save(); g.translate(x, 128); g.rotate(rot); g.fillStyle = P;
+    g.beginPath(); g.ellipse(0, bend ? 8 : 0, 22, 74, 0, 0, Math.PI * 2); g.fill(); g.restore();
+  };
+  ear(186, -0.22, false); ear(326, 0.3, true);
+  // head
+  fluff(g, 256, 270, 148, 128, W, S, 0, 40);
+  // face
+  g.fillStyle = 'rgba(255,140,165,.55)'; [[168, 312], [344, 312]].forEach(([x, y]) => { g.beginPath(); g.ellipse(x, y, 30, 19, 0, 0, Math.PI * 2); g.fill(); });
+  if (cheer) { // happy closed eyes ^ ^
+    g.strokeStyle = '#3a2a2a'; g.lineWidth = 9; g.lineCap = 'round';
+    [[200, 272], [312, 272]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y + 10, 20, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); });
+  } else {
+    [[200, 272], [312, 272]].forEach(([x, y]) => {
+      g.fillStyle = '#3a2a2a'; g.beginPath(); g.ellipse(x, y, 19, 24, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#fff'; g.beginPath(); g.arc(x + 6, y - 9, 7, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(x - 6, y + 9, 3, 0, Math.PI * 2); g.fill();
+    });
+  }
+  g.fillStyle = '#ff8fa8'; g.beginPath(); g.moveTo(244, 300); g.lineTo(268, 300); g.lineTo(256, 314); g.closePath(); g.fill();
+  g.strokeStyle = '#3a2a2a'; g.lineWidth = 5; g.lineCap = 'round';
+  g.beginPath(); g.arc(244, 318, 12, 0.15, Math.PI - 0.3); g.stroke(); g.beginPath(); g.arc(268, 318, 12, 0.3, Math.PI - 0.15); g.stroke();
+  if (cheer) { g.fillStyle = '#ff7d96'; g.beginPath(); g.ellipse(256, 334, 13, 9, 0, 0, Math.PI); g.fill(); }
+  // santa hat, tilted between the ears
+  g.save(); g.translate(256, 158); g.rotate(-0.18);
+  g.fillStyle = '#e8414a'; g.beginPath(); g.moveTo(-92, 10); g.quadraticCurveTo(-20, -150, 70, -130); g.quadraticCurveTo(40, -80, 92, 10); g.closePath(); g.fill();
+  g.fillStyle = 'rgba(0,0,0,.12)'; g.beginPath(); g.moveTo(30, -10); g.quadraticCurveTo(60, -80, 70, -130); g.quadraticCurveTo(40, -80, 92, 10); g.closePath(); g.fill();
+  fluff(g, 0, 12, 104, 26, '#ffffff', '#e6e6ee', 0, 26);
+  fluff(g, 76, -132, 26, 26, '#ffffff', '#e6e6ee', 0, 12);
+  g.restore();
+  // paws
+  if (cheer) {
+    fluff(g, 104, 400, 38, 46, W, S, -0.5, 14); fluff(g, 408, 400, 38, 46, W, S, 0.5, 14);
+    g.fillStyle = '#ffd36b';
+    [[70, 330], [446, 330], [90, 250], [430, 250]].forEach(([x, y], i) => {
+      g.save(); g.translate(x, y); g.rotate(i * 0.5); g.beginPath();
+      for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 7 : 17; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+      g.closePath(); g.fill(); g.restore();
+    });
+  } else { // holding a red bauble
+    g.fillStyle = '#d9a94a'; g.fillRect(244, 404, 24, 14);
+    const bg2 = g.createRadialGradient(246, 436, 4, 256, 448, 40); bg2.addColorStop(0, '#ff8a8a'); bg2.addColorStop(0.5, '#e8414a'); bg2.addColorStop(1, '#a3202a');
+    g.fillStyle = bg2; g.beginPath(); g.arc(256, 450, 36, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.ellipse(244, 436, 9, 6, -0.6, 0, Math.PI * 2); g.fill();
+    fluff(g, 214, 446, 34, 30, W, S, 0.2, 12); fluff(g, 298, 446, 34, 30, W, S, -0.2, 12);
+  }
+  const tx = new THREE.CanvasTexture(c); tx.anisotropy = 4; return tx;
+}
+function drawCane() {
+  const c = document.createElement('canvas'); c.width = 160; c.height = 400; const g = c.getContext('2d');
+  const path = () => { g.beginPath(); g.moveTo(110, 390); g.lineTo(110, 110); g.arc(80, 110, 30, 0, Math.PI, true); };
+  g.lineCap = 'round'; g.lineWidth = 34; g.strokeStyle = '#fff'; path(); g.stroke();
+  g.save(); path(); g.lineWidth = 34; g.strokeStyle = '#000'; g.globalCompositeOperation = 'source-atop';
+  g.restore();
+  g.lineWidth = 34; g.setLineDash([22, 22]); g.strokeStyle = '#e8414a'; path(); g.stroke(); g.setLineDash([]);
+  g.lineWidth = 6; g.strokeStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.moveTo(102, 380); g.lineTo(102, 118); g.stroke();
+  // blue bow
+  g.fillStyle = '#8fc8f0';
+  g.beginPath(); g.ellipse(78, 200, 30, 16, -0.4, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(142, 200, 30, 16, 0.4, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.moveTo(104, 206); g.lineTo(84, 258); g.lineTo(98, 254); g.lineTo(110, 212); g.lineTo(124, 254); g.lineTo(138, 258); g.lineTo(116, 206); g.fill();
+  g.fillStyle = '#6aaee0'; g.beginPath(); g.arc(110, 202, 12, 0, Math.PI * 2); g.fill();
+  return new THREE.CanvasTexture(c);
+}
+function drawPresent() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(128, 240, 100, 12, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#e8414a'; g.fillRect(40, 110, 176, 126); g.fillStyle = '#ff5c63'; g.fillRect(30, 86, 196, 36);
+  g.fillStyle = '#fff3d6'; g.fillRect(116, 86, 24, 150); g.fillRect(30, 96, 196, 14);
+  g.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(62 + (i % 3) * 60, 150 + Math.floor(i / 3) * 50, 6, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = '#ffe9a8';
+  g.beginPath(); g.ellipse(98, 70, 34, 20, -0.5, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(158, 70, 34, 20, 0.5, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#f3cf7a'; g.beginPath(); g.arc(128, 82, 13, 0, Math.PI * 2); g.fill();
+  return new THREE.CanvasTexture(c);
+}
+const friendMat = (map) => new THREE.SpriteMaterial({ map, transparent: true, depthTest: false, depthWrite: false });
+const bunnyTex = { idle: drawBunny(false), cheer: drawBunny(true) };
+const bunny = new THREE.Sprite(friendMat(bunnyTex.idle));
+bunny.center.set(0.5, 0.04); bunny.renderOrder = 5; scene.add(bunny);
+const cane = new THREE.Sprite(friendMat(drawCane())); cane.center.set(0.5, 0.02); cane.renderOrder = 4; scene.add(cane);
+const present = new THREE.Sprite(friendMat(drawPresent())); present.center.set(0.5, 0.06); present.renderOrder = 4; scene.add(present);
+const friend = { hop: 0, cheer: 0, next: 0 };
+function bunnyCheer() { friend.hop = 1; friend.cheer = 1.6; }
+function updateFriends(dt, time, intro01, mix) {
+  const show = ease(Math.min(1, Math.max(0, intro01 * 1.7 - 0.7)));
+  [bunny, cane, present].forEach((s) => { s.visible = show > 0.01; });
+  if (!bunny.visible) return;
+  // keep the friends just inside the left/right edges on narrow screens
+  const halfW = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * (camera.position.z - 2.2) * camera.aspect;
+  const lx = -Math.min(4.8, halfW - 1.5), rx = Math.min(4.5, halfW - 0.7);
+  if (mix > 0.5 && time > friend.next) { friend.next = time + 2.2; bunnyCheer(); } // happy hops in galaxy mode
+  friend.hop = Math.max(0, friend.hop - dt * 1.7);
+  friend.cheer = Math.max(0, friend.cheer - dt);
+  const hopY = Math.sin(friend.hop * Math.PI) * 1.1;
+  const squash = 1 + Math.sin(time * 3) * 0.025;
+  bunny.material.map = friend.cheer > 0 ? bunnyTex.cheer : bunnyTex.idle;
+  bunny.position.set(lx, BASE + 0.15 + hopY, 2.2);
+  bunny.scale.set(2.9 * show / squash, 3.625 * show * squash, 1);
+  bunny.material.rotation = Math.sin(time * 1.6) * 0.05;
+  cane.position.set(rx, BASE + 0.05, 1.6); cane.scale.set(0.8 * show, 2.0 * show, 1);
+  cane.material.rotation = -0.12 + Math.sin(time * 1.2) * 0.03;
+  present.position.set(rx - 1.1, BASE + 0.05, 2.0); present.scale.set(1.3 * show, 1.3 * show, 1);
+}
+
 /* opening gift box */
 scene.add(new THREE.AmbientLight(0xffffff, 0.55));
 const sun = new THREE.DirectionalLight(0xfff1d0, 0.95); sun.position.set(3, 5, 7); scene.add(sun);
@@ -262,6 +402,7 @@ function nextTheme() {
   applyTheme(k);
   if (location.hash) history.replaceState(null, '', '#' + k);
   toast(T[lang].colors[k]);
+  bunnyCheer();
 }
 function applyTheme(key) {
   theme = key; store.set('xtree.theme', key);
@@ -382,12 +523,14 @@ let target = 0, mix = 0, grabbed = null, spin = 0, spinVel = 0.12, dragging = fa
 const front = new THREE.Vector3();
 function setScatter(on) {
   if (!intro.opened) { if (on) openGift(); return; }
+  if (on && target < 0.5) bunnyCheer();
   target = on ? 1 : 0;
   $('#toggle').textContent = t(on ? 'gather' : 'scatter');
 }
 function grab(card) {
   if (grabbed === card) return;
   grabbed = card;
+  bunnyCheer();
   cards.forEach((c) => {
     const on = c === card;
     c.m.renderOrder = on ? 10 : 1; c.m.material.depthTest = !on; c.m.material.transparent = on; c.m.material.needsUpdate = true;
@@ -417,6 +560,45 @@ function resize() {
 new ResizeObserver(resize).observe(stage);
 resize();
 
+
+/* ---------- hanging ornaments in the top corners (screen and video) ---------- */
+const HANG = [
+  { x: 0.045, len: 54, kind: 'heart', c: '#ff8fb1' }, { x: 0.115, len: 92, kind: 'ball', c: '#e8414a' },
+  { x: 0.885, len: 88, kind: 'ball', c: '#2f9e6b' }, { x: 0.955, len: 50, kind: 'star', c: '#f3cf7a' },
+];
+function drawHang(g, ox, oy, w, k, time, leftOnly) {
+  HANG.forEach((o, i) => {
+    if (leftOnly && o.x > 0.5) return;
+    const a = Math.sin(time * 1.3 + i * 1.7) * 0.12, L = o.len * k, r = 13 * k;
+    const px = ox + o.x * w;
+    g.save(); g.translate(px, oy); g.rotate(a);
+    g.strokeStyle = 'rgba(243,207,122,.7)'; g.lineWidth = 1.2 * k; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, L); g.stroke();
+    g.translate(0, L + r);
+    if (o.kind === 'ball') {
+      g.fillStyle = '#d9a94a'; g.fillRect(-4 * k, -r - 4 * k, 8 * k, 6 * k);
+      const gr = g.createRadialGradient(-r * 0.35, -r * 0.35, r * 0.1, 0, 0, r); gr.addColorStop(0, '#fff'); gr.addColorStop(0.25, o.c); gr.addColorStop(1, 'rgba(0,0,0,.35)');
+      g.fillStyle = o.c; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.fillStyle = gr; g.globalAlpha = 0.6; g.fill(); g.globalAlpha = 1;
+      g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 2 * k; g.beginPath(); g.arc(0, 0, r * 0.62, 3.6, 4.4); g.stroke();
+    } else if (o.kind === 'heart') {
+      g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, r * 1.15, 0, 7); g.fill();
+      g.fillStyle = o.c; g.beginPath(); g.moveTo(0, r * 0.55);
+      g.bezierCurveTo(-r * 1.1, -r * 0.1, -r * 0.5, -r * 0.95, 0, -r * 0.35); g.bezierCurveTo(r * 0.5, -r * 0.95, r * 1.1, -r * 0.1, 0, r * 0.55); g.fill();
+    } else {
+      g.fillStyle = o.c; g.shadowColor = '#ffcf5a'; g.shadowBlur = 10 * k; g.beginPath();
+      for (let j = 0; j < 10; j++) { const b = -Math.PI / 2 + j * Math.PI / 5, rr = j % 2 ? r * 0.5 : r * 1.15; g.lineTo(Math.cos(b) * rr, Math.sin(b) * rr); }
+      g.closePath(); g.fill(); g.shadowBlur = 0;
+    }
+    g.restore();
+  });
+}
+const deco = document.createElement('canvas'); deco.id = 'deco'; document.body.appendChild(deco);
+const dctx = deco.getContext('2d');
+function drawDeco(time) {
+  const w = innerWidth, h = 170, pr = Math.min(2, devicePixelRatio || 1);
+  if (deco.width !== Math.round(w * pr)) { deco.width = Math.round(w * pr); deco.height = Math.round(h * pr); }
+  dctx.setTransform(pr, 0, 0, pr, 0, 0); dctx.clearRect(0, 0, w, h);
+  if (uni.uIntro.value > 0.05) { dctx.globalAlpha = Math.min(1, uni.uIntro.value * 1.5); drawHang(dctx, 0, 0, w, w < 600 ? 0.6 : 1, time, w >= 600); /* wide screens: toolbar sits top right */ dctx.globalAlpha = 1; }
+}
 /* ---------- render loop ---------- */
 const clock = new THREE.Clock();
 const ease = (x) => x * x * (3 - 2 * x);
@@ -458,6 +640,8 @@ function frame() {
     const s = ((0.5 + ce * 0.45) * (1 - c.g) + 2.45 * c.g) * ease(Math.min(1, Math.max(0, intro01 * 1.8 - 0.8 + (i / CN) * 0.2)));
     c.m.scale.setScalar(s);
   });
+  updateFriends(dt, time, intro01, mix);
+  drawDeco(time);
   if (hand.active) trackHands();
   renderer.render(scene, camera);
   if (rec.mr) drawComposite();
@@ -631,6 +815,7 @@ function drawTreePanel(g, x, y, w, h) {
   const dx = x + w / 2 - dw / 2, dy = y + h * 0.56 - ((top + bot) / 2) * s;
   g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
   g.drawImage(src, dx, dy, dw, dh);
+  drawHang(g, x, y, w, w / 520, performance.now() / 1000);
   drawTitle(g, x + w / 2, y, Math.min(w * 0.12, h * 0.1));
   g.restore();
 }
