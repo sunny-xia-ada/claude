@@ -21,7 +21,7 @@ const T = {
     camFail: '摄像头没有打开。你可以用鼠标、键盘或下方按钮来玩。',
     camBlocked: '这个预览窗口不允许使用摄像头。部署到自己的网址后再试手势，现在先用鼠标或键盘玩。',
     modelFail: '手势模型没有加载成功，先用鼠标或键盘玩吧。',
-    rec: '录视频', recStop: '停止', recSplit: '分镜：自拍 + 圣诞树', recTree: '只录圣诞树', recSplitNote: '分镜会打开前置摄像头，拍下你的手势。手机竖屏是上下分镜，电脑横屏是左右分镜。背景音乐开着的话会一起录进去。', recGo: '开始录制',
+    rec: '录视频', recStop: '停止', recSplit: '分镜：自拍 + 圣诞树', recTree: '只录圣诞树', beauty: '自拍美颜（磨皮、提亮、暖色）', recSplitNote: '分镜会打开前置摄像头，拍下你的手势。手机竖屏是上下分镜，电脑横屏是左右分镜。背景音乐开着的话会一起录进去。', recGo: '开始录制',
     music: '开音乐', musicOn: '关音乐', recCamWait: '正在打开摄像头，准备分镜…', recTitle: '录一段互动小视频，最长 60 秒',
     recDone: '录好了', recSave: '保存视频', recShare: '保存到相册', recFile: '下载文件', recAlbumHint: '点「保存到相册」，在弹出的菜单里选「存储视频」，视频就进相册了。', recNo: '这个浏览器不支持录视频',
     recWebm: '这个浏览器只能录成 WebM 格式，手机相册和小红书可能不认。用新版电脑 Chrome 或 iPhone Safari 能录成 MP4。',
@@ -42,7 +42,7 @@ const T = {
     camFail: 'The camera did not start. You can still play with the mouse, keyboard or the buttons.',
     camBlocked: 'This preview window does not allow the camera. Try gestures on your own deployed link; use mouse or keyboard for now.',
     modelFail: 'The hand model did not load. Use mouse or keyboard for now.',
-    rec: 'Record', recStop: 'Stop', recSplit: 'Split: selfie + tree', recTree: 'Tree only', recSplitNote: 'Split view turns on the front camera to show your gestures. Portrait screens stack top and bottom; wide screens go side by side. Background music is recorded too when it is on.', recGo: 'Start recording',
+    rec: 'Record', recStop: 'Stop', recSplit: 'Split: selfie + tree', recTree: 'Tree only', beauty: 'Selfie beauty filter (smooth, brighter, warmer)', recSplitNote: 'Split view turns on the front camera to show your gestures. Portrait screens stack top and bottom; wide screens go side by side. Background music is recorded too when it is on.', recGo: 'Start recording',
     music: 'Music', musicOn: 'Mute', recCamWait: 'Starting the camera for split view…', recTitle: 'Record a short interactive video, up to 60 seconds',
     recDone: 'Your video is ready', recSave: 'Save video', recShare: 'Save to Photos', recFile: 'Download file', recAlbumHint: 'Tap Save to Photos, then choose Save Video in the menu to put it in your photo album.', recNo: 'This browser cannot record video',
     recWebm: 'This browser records WebM only, which phone galleries and some apps may not accept. Recent desktop Chrome or iPhone Safari record MP4.',
@@ -635,6 +635,23 @@ function drawTreePanel(g, x, y, w, h) {
   g.restore();
 }
 // selfie panel: mirrored front camera, cropped to fill, with the hand skeleton on top
+/* ---------- beauty filter (selfie only; hand tracking keeps the raw camera) ---------- */
+const beautyOn = () => $('#beauty').checked;
+const bcv = document.createElement('canvas'), bctx = bcv.getContext('2d');
+// soft-focus skin smoothing: a low-resolution copy laid over the frame, then a warm, bright tint
+function beautify(g, sx, sy, sw, sh, w, h) {
+  bcv.width = Math.max(32, Math.round(w / 5)); bcv.height = Math.max(32, Math.round(h / 5));
+  bctx.imageSmoothingEnabled = true;
+  bctx.drawImage(video, sx, sy, sw, sh, 0, 0, bcv.width, bcv.height);
+  g.save();
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.globalAlpha = 0.42; g.drawImage(bcv, 0, 0, w, h);
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = 'soft-light'; g.fillStyle = 'rgba(255,186,150,0.38)'; g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = 'screen'; g.fillStyle = 'rgba(255,236,228,0.12)'; g.fillRect(0, 0, w, h);
+  g.restore();
+}
+function syncBeauty() { $('#preview').classList.toggle('beauty', beautyOn()); }
 function drawSelfiePanel(g, x, y, w, h) {
   g.fillStyle = '#05060d'; g.fillRect(x, y, w, h);
   const vw = video.videoWidth, vh = video.videoHeight;
@@ -643,6 +660,7 @@ function drawSelfiePanel(g, x, y, w, h) {
   g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
   g.translate(x + w, y); g.scale(-1, 1);
   g.drawImage(video, sx, sy, sw, sh, 0, 0, w, h);
+  if (beautyOn()) beautify(g, sx, sy, sw, sh, w, h);
   const P = (p) => [(p.x * vw - sx) * s, (p.y * vh - sy) * s];
   g.strokeStyle = '#f3cf7a'; g.fillStyle = '#fff'; g.lineWidth = Math.max(2, w / 260);
   (hand.lastLm || []).forEach((lm) => {
@@ -732,6 +750,9 @@ $('#recBtn').addEventListener('click', (e) => {
   $('#recSetup').hidden = false; $('#recResult').hidden = true;
 }, true);
 $('#recGo').addEventListener('click', startRec);
+$('#beauty').checked = store.get('xtree.beauty') !== 'off';
+$('#beauty').addEventListener('change', () => { store.set('xtree.beauty', beautyOn() ? 'on' : 'off'); syncBeauty(); });
+syncBeauty();
 $('#recShare').addEventListener('click', saveToAlbum);
 
 /* ---------- UI ---------- */
