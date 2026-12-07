@@ -27,7 +27,7 @@ For Netlify, make a second project from this repo with **Publish directory** `an
 
 ## christmas-tree · Gesture Christmas tree
 
-A particle Christmas tree you control with your hands through the webcam: a gift box opens to reveal the tree, an open palm turns it into a galaxy, a fist rebuilds it, a peace sign changes its colour, and a pinch grabs a wish card. It can record the interaction as a short video. Self-contained static site; photos you add stay in your own browser.
+A particle Christmas tree you control with your hands through the webcam: a gift box opens to reveal the tree, an open palm turns it into a galaxy, a fist rebuilds it, a peace sign changes its colour, and a pinch grabs a wish card. It plays synthesized Christmas music and can record the interaction as a short split-screen video (selfie + tree). Self-contained static site; photos you add stay in your own browser.
 
 - Live: `https://sunny-xia-ada.github.io/claude/christmas-tree/`
 - Details in [christmas-tree/README.md](christmas-tree/README.md).
@@ -78,7 +78,7 @@ Yidan 和 Claude 一起做的东西的备份。
 
 ### christmas-tree · 手势圣诞树
 
-用摄像头手势玩的粒子圣诞树：礼物盒开场，张手变星河，握拳聚回，比耶换颜色，捏合抓祝福卡片，还能录成小视频。照片只存在自己的浏览器里。
+用摄像头手势玩的粒子圣诞树：礼物盒开场，张手变星河，握拳聚回，比耶换颜色，捏合抓祝福卡片，有合成的圣诞背景音乐，还能录成分镜小视频（自拍 + 圣诞树）。照片只存在自己的浏览器里。
 
 - 网址：`https://sunny-xia-ada.github.io/claude/christmas-tree/`
 

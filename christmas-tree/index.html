@@ -88,6 +88,7 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
   <button id="colorBtn" type="button" aria-expanded="false" data-i18n="color">换颜色</button>
   <button id="photoBtn" type="button" aria-expanded="false" data-i18n="photos">我的照片</button>
   <button id="recBtn" type="button" aria-expanded="false" data-i18n="rec">录视频</button>
+  <button id="musicBtn" type="button" aria-pressed="false" data-i18n="music">开音乐</button>
   <button id="share" type="button" data-i18n="share">分享</button>
   <button id="lang" type="button">EN</button>
 </nav>
@@ -108,7 +109,9 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
 <section class="sheet" id="recSheet" hidden>
   <div id="recSetup">
     <h3 data-i18n="recTitle">录一段互动小视频，最长 60 秒</h3>
-    <label class="chk"><input id="recCam" type="checkbox" checked> <span data-i18n="recCam">视频里带上摄像头小窗</span></label>
+    <label class="chk"><input type="radio" name="recMode" value="split" checked> <span data-i18n="recSplit">分镜：自拍 + 圣诞树</span></label>
+    <label class="chk"><input type="radio" name="recMode" value="tree"> <span data-i18n="recTree">只录圣诞树</span></label>
+    <p class="note" data-i18n="recSplitNote">分镜会打开前置摄像头，拍下你的手势。手机竖屏是上下分镜，电脑横屏是左右分镜。背景音乐开着的话会一起录进去。</p>
     <div class="row"><button id="recGo" type="button" data-i18n="recGo">开始录制</button></div>
   </div>
   <div id="recResult" hidden>
@@ -141,6 +144,7 @@ button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-of
 <div class="toast" id="toast" role="status"></div>
 
 <script src="vendor/three.min.js"></script>
+<script src="music.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

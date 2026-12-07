@@ -21,7 +21,8 @@ const T = {
     camFail: '摄像头没有打开。你可以用鼠标、键盘或下方按钮来玩。',
     camBlocked: '这个预览窗口不允许使用摄像头。部署到自己的网址后再试手势，现在先用鼠标或键盘玩。',
     modelFail: '手势模型没有加载成功，先用鼠标或键盘玩吧。',
-    rec: '录视频', recStop: '停止', recCam: '视频里带上摄像头小窗', recGo: '开始录制', recTitle: '录一段互动小视频，最长 60 秒',
+    rec: '录视频', recStop: '停止', recSplit: '分镜：自拍 + 圣诞树', recTree: '只录圣诞树', recSplitNote: '分镜会打开前置摄像头，拍下你的手势。手机竖屏是上下分镜，电脑横屏是左右分镜。背景音乐开着的话会一起录进去。', recGo: '开始录制',
+    music: '开音乐', musicOn: '关音乐', recCamWait: '正在打开摄像头，准备分镜…', recTitle: '录一段互动小视频，最长 60 秒',
     recDone: '录好了', recSave: '保存视频', recShare: '分享视频', recNo: '这个浏览器不支持录视频',
     recWebm: '这个浏览器只能录成 WebM 格式，手机相册和小红书可能不认。用新版电脑 Chrome 或 iPhone Safari 能录成 MP4。',
     recMp4: 'MP4 格式，可以直接发小红书、朋友圈。', recFrame: '预览页里不能下载，部署到自己的网址后就能保存。',
@@ -41,7 +42,8 @@ const T = {
     camFail: 'The camera did not start. You can still play with the mouse, keyboard or the buttons.',
     camBlocked: 'This preview window does not allow the camera. Try gestures on your own deployed link; use mouse or keyboard for now.',
     modelFail: 'The hand model did not load. Use mouse or keyboard for now.',
-    rec: 'Record', recStop: 'Stop', recCam: 'Include the camera window', recGo: 'Start recording', recTitle: 'Record a short interactive video, up to 60 seconds',
+    rec: 'Record', recStop: 'Stop', recSplit: 'Split: selfie + tree', recTree: 'Tree only', recSplitNote: 'Split view turns on the front camera to show your gestures. Portrait screens stack top and bottom; wide screens go side by side. Background music is recorded too when it is on.', recGo: 'Start recording',
+    music: 'Music', musicOn: 'Mute', recCamWait: 'Starting the camera for split view…', recTitle: 'Record a short interactive video, up to 60 seconds',
     recDone: 'Your video is ready', recSave: 'Save video', recShare: 'Share video', recNo: 'This browser cannot record video',
     recWebm: 'This browser records WebM only, which phone galleries and some apps may not accept. Recent desktop Chrome or iPhone Safari record MP4.',
     recMp4: 'MP4, ready to post.', recFrame: 'Downloads are blocked in this preview. They work on your own deployed link.',
@@ -530,7 +532,7 @@ function stopHands() {
   hand.active = false;
   if (hand.stream) hand.stream.getTracks().forEach((tr) => tr.stop());
   hand.stream = null; video.srcObject = null;
-  $('#preview').hidden = true; cursor.hidden = true;
+  $('#preview').hidden = true; cursor.hidden = true; hand.lastLm = [];
   $('#cam').classList.remove('on'); $('#cam').textContent = t('cam');
   status('');
 }
@@ -549,6 +551,7 @@ function trackHands() {
   hand.lastT = video.currentTime;
   const res = hand.landmarker.detectForVideo(video, performance.now());
   const hands = res.landmarks || [];
+  hand.lastLm = hands;
   drawPreview(hands);
   status(`${t('tracking')} · ${t('hands')(hands.length)}`);
   const info = hands.map(classify);
@@ -599,35 +602,88 @@ function drawPreview(hands) {
 /* ---------- recording ---------- */
 const rec = { mr: null, chunks: [], cv: document.createElement('canvas'), t0: 0, url: '', file: null, tick: 0 };
 const rctx = rec.cv.getContext('2d');
-const recType = () => ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']
+const recType = (audio) => (audio
+  ? ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,opus', 'video/mp4;codecs=avc1,opus', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
+  : ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'])
   .find((x) => window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(x)) || '';
-function drawComposite() {
-  const w = rec.cv.width, h = rec.cv.height, g = rctx;
-  const bg = g.createRadialGradient(w / 2, h * 0.4, 0, w / 2, h * 0.4, Math.max(w, h) * 0.75);
+const recMode = () => (document.querySelector('input[name=recMode]:checked') || {}).value || 'split';
+const projY = new THREE.Vector3();
+function bgFill(g, x, y, w, h) {
+  const bg = g.createRadialGradient(x + w / 2, y + h * 0.4, 0, x + w / 2, y + h * 0.4, Math.max(w, h) * 0.75);
   bg.addColorStop(0, '#0b1022'); bg.addColorStop(0.6, '#04050c'); bg.addColorStop(1, '#020208');
-  g.fillStyle = bg; g.fillRect(0, 0, w, h);
-  g.drawImage(renderer.domElement, 0, 0, w, h);
-  const fs = Math.min(w * 0.1, h * 0.085);
+  g.fillStyle = bg; g.fillRect(x, y, w, h);
+}
+function drawTitle(g, cx, top, fs) {
   g.font = `${fs}px "Great Vibes", "Snell Roundhand", cursive`; g.textAlign = 'center'; g.textBaseline = 'top';
-  const tg = g.createLinearGradient(0, fs * 0.2, 0, fs * 1.3);
+  const tg = g.createLinearGradient(0, top + fs * 0.2, 0, top + fs * 1.3);
   tg.addColorStop(0.1, '#fff3cc'); tg.addColorStop(0.5, '#f3cf7a'); tg.addColorStop(0.95, '#b8862e');
   g.shadowColor = 'rgba(243,207,122,.5)'; g.shadowBlur = fs * 0.25; g.fillStyle = tg;
-  g.fillText('Merry Christmas', w / 2, fs * 0.3); g.shadowBlur = 0;
-  if ($('#recCam').checked && hand.active && video.videoWidth) {
-    const pw = Math.round(Math.min(w, h) * 0.3), ph = Math.round(pw * 0.75), x = Math.round(w * 0.03), y = h - ph - Math.round(h * 0.03);
-    g.save(); g.beginPath(); g.roundRect ? g.roundRect(x, y, pw, ph, pw * 0.07) : g.rect(x, y, pw, ph); g.clip();
-    g.translate(x + pw, y); g.scale(-1, 1); g.drawImage(video, 0, 0, pw, ph); g.drawImage(overlay, 0, 0, pw, ph);
-    g.restore();
+  g.fillText('Merry Christmas', cx, top + fs * 0.3); g.shadowBlur = 0;
+}
+// tree panel: crop the 3D canvas around the tree so it fills the panel at any screen shape
+function drawTreePanel(g, x, y, w, h) {
+  const src = renderer.domElement;
+  bgFill(g, x, y, w, h);
+  const py = (wy) => { projY.set(0, wy, 0).project(camera); return (1 - projY.y) / 2 * src.height; };
+  const top = py(BASE + H + 1.0), bot = py(BASE - 1.6);
+  const s = (h * 0.8) / Math.max(1, bot - top);
+  const dw = src.width * s, dh = src.height * s;
+  const dx = x + w / 2 - dw / 2, dy = y + h * 0.56 - ((top + bot) / 2) * s;
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  g.drawImage(src, dx, dy, dw, dh);
+  drawTitle(g, x + w / 2, y, Math.min(w * 0.12, h * 0.1));
+  g.restore();
+}
+// selfie panel: mirrored front camera, cropped to fill, with the hand skeleton on top
+function drawSelfiePanel(g, x, y, w, h) {
+  g.fillStyle = '#05060d'; g.fillRect(x, y, w, h);
+  const vw = video.videoWidth, vh = video.videoHeight;
+  if (!vw || !vh) return;
+  const s = Math.max(w / vw, h / vh), sw = w / s, sh = h / s, sx = (vw - sw) / 2, sy = (vh - sh) / 2;
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  g.translate(x + w, y); g.scale(-1, 1);
+  g.drawImage(video, sx, sy, sw, sh, 0, 0, w, h);
+  const P = (p) => [(p.x * vw - sx) * s, (p.y * vh - sy) * s];
+  g.strokeStyle = '#f3cf7a'; g.fillStyle = '#fff'; g.lineWidth = Math.max(2, w / 260);
+  (hand.lastLm || []).forEach((lm) => {
+    BONES.forEach(([a, b]) => { const [x1, y1] = P(lm[a]), [x2, y2] = P(lm[b]); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); });
+    lm.forEach((p) => { const [px, py2] = P(p); g.beginPath(); g.arc(px, py2, g.lineWidth * 1.4, 0, 7); g.fill(); });
+  });
+  g.restore();
+}
+function drawComposite() {
+  const w = rec.cv.width, h = rec.cv.height, g = rctx;
+  if (rec.mode !== 'split' || !hand.active) { drawTreePanel(g, 0, 0, w, h); return; }
+  g.fillStyle = '#f3cf7a';
+  if (h > w) { // portrait: selfie on top, tree below
+    const sh = Math.round(h * 0.42);
+    drawSelfiePanel(g, 0, 0, w, sh); drawTreePanel(g, 0, sh, w, h - sh);
+    g.fillStyle = 'rgba(243,207,122,.85)'; g.fillRect(0, sh - 1, w, 3);
+  } else { // landscape: selfie left, tree right
+    const sw = Math.round(w * 0.45);
+    drawSelfiePanel(g, 0, 0, sw, h); drawTreePanel(g, sw, 0, w - sw, h);
+    g.fillStyle = 'rgba(243,207,122,.85)'; g.fillRect(sw - 1, 0, 3, h);
   }
 }
-function startRec() {
+async function startRec() {
   closeSheets();
   if (!window.MediaRecorder || !rec.cv.captureStream) { toast(t('recNo')); return; }
-  const src = renderer.domElement, k = Math.min(1, 1280 / Math.max(src.width, src.height));
-  rec.cv.width = Math.round(src.width * k / 2) * 2; rec.cv.height = Math.round(src.height * k / 2) * 2;
+  rec.mode = recMode();
+  if (rec.mode === 'split' && !hand.active) { toast(t('recCamWait')); await startHands(); }
+  const src = renderer.domElement;
+  if (rec.mode === 'split' && hand.active) {
+    const portrait = stage.clientHeight > stage.clientWidth;
+    rec.cv.width = portrait ? 720 : 1280; rec.cv.height = portrait ? 1280 : 720;
+  } else {
+    const k = Math.min(1, 1280 / Math.max(src.width, src.height));
+    rec.cv.width = Math.round(src.width * k / 2) * 2; rec.cv.height = Math.round(src.height * k / 2) * 2;
+  }
   drawComposite();
-  const type = recType();
-  try { rec.mr = new MediaRecorder(rec.cv.captureStream(30), Object.assign({ videoBitsPerSecond: 6e6 }, type ? { mimeType: type } : {})); }
+  const stream = rec.cv.captureStream(30);
+  const audio = window.XMusic && XMusic.track();
+  if (audio) stream.addTrack(audio);
+  const type = recType(!!audio);
+  try { rec.mr = new MediaRecorder(stream, Object.assign({ videoBitsPerSecond: 6e6 }, type ? { mimeType: type } : {})); }
   catch (e) { rec.mr = null; toast(t('recNo')); return; }
   rec.chunks = [];
   rec.mr.ondataavailable = (e) => { if (e.data && e.data.size) rec.chunks.push(e.data); };
@@ -702,11 +758,32 @@ function applyLang() {
   $('#toggle').textContent = t(target > 0.5 ? 'gather' : 'scatter');
   $('#cam').textContent = t(hand.active ? 'camOn' : 'cam');
   if (!rec.mr) $('#recBtn').textContent = t('rec');
+  if (typeof syncMusic === 'function') syncMusic();
   renderSwatches();
   setCardImages();
 }
 $('#lang').addEventListener('click', () => { lang = lang === 'zh' ? 'en' : 'zh'; store.set('xtree.lang', lang); applyLang(); });
 $('#cam').addEventListener('click', startHands);
+
+/* ---------- background music ---------- */
+const musicPref = () => store.get('xtree.music') !== 'off';
+function syncMusic() {
+  const on = !!(window.XMusic && XMusic.on);
+  $('#musicBtn').classList.toggle('on', on); $('#musicBtn').setAttribute('aria-pressed', String(on));
+  $('#musicBtn').textContent = t(on ? 'musicOn' : 'music');
+}
+$('#musicBtn').addEventListener('click', () => {
+  if (!window.XMusic) return;
+  if (XMusic.on) { XMusic.stop(); store.set('xtree.music', 'off'); } else { XMusic.start(); store.set('xtree.music', 'on'); }
+  syncMusic();
+});
+// browsers only allow sound after a tap or key press, so start on the first one
+const firstGesture = (e) => {
+  if (e.target && e.target.closest && e.target.closest('#musicBtn')) return;
+  window.removeEventListener('pointerdown', firstGesture, true); window.removeEventListener('keydown', firstGesture, true);
+  if (window.XMusic && musicPref()) { XMusic.start(); syncMusic(); }
+};
+window.addEventListener('pointerdown', firstGesture, true); window.addEventListener('keydown', firstGesture, true);
 $('#toggle').addEventListener('click', () => setScatter(target < 0.5));
 
 $('#file').addEventListener('change', async (e) => {
