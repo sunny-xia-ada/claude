@@ -585,6 +585,33 @@ function prep(text){
   return text.split(/(```[\s\S]*?```)/g).map((p,i)=>i%2?p:p.replace(/==([^=\n]+)==/g,'<mark>$1</mark>').replace(/^[ \t]*\{\{deco:([a-z0-9-]+)\}\}[ \t]*$/gm,'\n<div data-deco="$1"></div>\n').replace(/^[ \t]*\{\{frame:([a-z0-9-]+)\}\}[ \t]*$/gm,'\n<div data-frame="$1">\n').replace(/^[ \t]*\{\{\/frame\}\}[ \t]*$/gm,'\n</div>\n')).join('');
 }
 
+// Themes with a page colour: WeChat drops the background of a wrapper that holds the whole article,
+// so the colour is laid as one band per block. Margins move into band padding so spacing stays the same.
+function cssParse(st){const o=[];(st||'').split(';').forEach(d=>{const i=d.indexOf(':');if(i>0)o.push([d.slice(0,i).trim().toLowerCase(),d.slice(i+1).trim()])});return o}
+function cssGet(o,k){let v=null;o.forEach(([a,b])=>{if(a===k)v=b});return v}
+function cssPx(v,fs){v=(v||'').trim();if(/^-?[\d.]+px$/.test(v))return parseFloat(v);if(/^-?[\d.]+em$/.test(v))return parseFloat(v)*fs;if(/^-?[\d.]+$/.test(v))return parseFloat(v);return 0}
+function boxSides(v){const a=(v||'0').trim().split(/\s+/);return [a[0],a[1]??a[0],a[2]??a[0],a[3]??a[1]??a[0]]}
+function wrapOut(doc,root,wrap,foot,z){
+  const W=cssParse(wrap),bg=cssGet(W,'background-color');
+  if(!bg)return `<section style="${wrap}">${root.innerHTML}${foot}</section>`;
+  if(foot){const t=doc.createElement('div');t.innerHTML=foot;root.append(...t.childNodes)}
+  const pad=boxSides(cssGet(W,'padding')),V=cssPx(pad[0],z),Vb=cssPx(pad[2],z),H=pad[1],rad=cssGet(W,'border-radius'),bd=cssGet(W,'border');
+  const text=W.filter(([k])=>!/^(padding|background-color|border|border-radius|margin)$/.test(k)).map(([k,v])=>k+':'+v).join(';');
+  const kids=[...root.childNodes].filter(n=>n.nodeType===1||(n.nodeType===3&&n.textContent.trim()));
+  const m=kids.map(n=>{if(n.nodeType!==1)return[0,0];const st=cssParse(n.getAttribute('style'));const fs=cssPx(cssGet(st,'font-size'),z)||z;
+    const sides=boxSides(cssGet(st,'margin'));let t=cssPx(sides[0],fs),b=cssPx(sides[2],fs);
+    if(cssGet(st,'margin-top')!=null)t=cssPx(cssGet(st,'margin-top'),fs);if(cssGet(st,'margin-bottom')!=null)b=cssPx(cssGet(st,'margin-bottom'),fs);
+    const rest=st.filter(([k])=>!/^margin(-top|-bottom)?$/.test(k)).map(([k,v])=>k+':'+v);
+    n.setAttribute('style',[`margin:0 ${sides[1]} 0 ${sides[3]}`].concat(rest).join(';'));return[Math.max(0,t),Math.max(0,b)]});
+  const r=x=>Math.round(x);
+  return kids.map((n,i)=>{const first=i===0,last=i===kids.length-1;
+    const pt=first?V+m[i][0]:Math.max(m[i-1][1],m[i][0]),pb=last?Vb+m[i][1]:0;
+    let st=`${text};background-color:${bg};margin:0;padding:${r(pt)}px ${H} ${r(pb)}px;box-sizing:border-box`;
+    if(bd){st+=`;border-left:${bd};border-right:${bd}`;if(first)st+=`;border-top:${bd}`;if(last)st+=`;border-bottom:${bd}`}
+    if(rad){if(first)st+=`;border-top-left-radius:${rad};border-top-right-radius:${rad}`;if(last)st+=`;border-bottom-left-radius:${rad};border-bottom-right-radius:${rad}`}
+    const inner=n.nodeType===1?n.outerHTML:`<p style="margin:0">${esc(n.textContent)}</p>`;
+    return `<section style="${st}">${inner}</section>`}).join('');
+}
 function build(text){
   const c=accent||TPL[tpl].c, S=TPL[tpl].make(c,size), t=T[lang];
   const html=marked.parse(prep(text),{gfm:true,breaks:true,headerIds:false,mangle:false});
@@ -647,10 +674,10 @@ function build(text){
   if(notes.length){
     foot=`<section style="${S.notes}"><section style="${S.notesh}">${esc(t.refs)}</section>`+notes.map((n,i)=>`<section style="${S.note}">[${i+1}] ${n.text&&n.text!==n.href?esc(n.text)+': ':''}${esc(n.href)}</section>`).join('')+'</section>';
   }
-  // WeChat drops the outermost section's background on paste, so the theme box lives on an inner section too
-  const outer=S.wrap.replace(/padding:[^;]*/,'padding:0').replace(/;?border:[^;]*/,'');
-  const out=`<section style="${outer}"><section style="${S.wrap};box-sizing:border-box">${root.innerHTML}${foot}</section></section>`;
+  // WeChat swaps <blockquote> for its own grey-bar quote, so quotes go out as plain sections
+  root.querySelectorAll('blockquote').forEach(q=>{const s=el('section',q.getAttribute('style'));s.append(...q.childNodes);q.replaceWith(s)});
   const plain=root.textContent;
+  const out=wrapOut(doc,root,S.wrap,foot,size);
   const all=title+' '+plain;
   const cjk=(all.match(/[㐀-鿿]/g)||[]).length;
   const words=(all.replace(/[㐀-鿿]/g,' ').match(/[A-Za-z0-9][A-Za-z0-9'’-]*/g)||[]).length;
