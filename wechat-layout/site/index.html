@@ -721,11 +721,11 @@ function build(text){
     sec.innerHTML=code.split('\n').map(l=>esc(l.replace(/\t/g,'    ')).replace(/ /g,'&nbsp;')||'&nbsp;').join('<br>');
     pre.replaceWith(sec);
   });
-  let h2n=0;
+  let h2n=0;const labs=[];
   root.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach(h=>{
     const k=h.tagName==='H1'?'h1':h.tagName==='H2'?'h2':'h3';
     const nh=el(k==='h3'?'h3':h.tagName.toLowerCase(),S[k]);
-    if(k==='h2'&&S.h2lab){h2n++;nh.appendChild(el('span',S.h2lab,S.h2fmt(String(h2n).padStart(2,'0'))));nh.appendChild(S.h2inline?doc.createTextNode(' '):doc.createElement('br'))}
+    if(k==='h2'&&S.h2lab){h2n++;const lb=el('span',S.h2lab);labs.push([lb,S.h2fmt(String(h2n).padStart(2,'0'))]);nh.appendChild(lb);nh.appendChild(S.h2inline?doc.createTextNode(' '):doc.createElement('br'))}
     if(S[k+'in']){const sp=el('span',S[k+'in']);sp.append(...h.childNodes);nh.appendChild(sp)}else nh.append(...h.childNodes);
     h.replaceWith(nh);
   });
@@ -752,6 +752,7 @@ function build(text){
   // WeChat swaps <blockquote> for its own grey-bar quote, so quotes go out as plain sections
   root.querySelectorAll('blockquote').forEach(q=>{const s=el('section',q.getAttribute('style'));s.append(...q.childNodes);q.replaceWith(s)});
   const plain=root.textContent;
+  labs.forEach(([e,t])=>{e.textContent=t});
   const out=wrapOut(doc,root,S.wrap,foot,size);
   const all=title+' '+plain;
   const cjk=(all.match(/[㐀-鿿]/g)||[]).length;
