@@ -25,6 +25,13 @@ One link for all your friends, with nobody's personal content in it. Details in 
 
 For Netlify, make a second project from this repo with **Publish directory** `annual-review-friends/dist` and an empty build command.
 
+## christmas-tree · Gesture Christmas tree
+
+A particle Christmas tree you control with your hands through the webcam: a gift box opens to reveal the tree, an open palm turns it into a galaxy, a fist rebuilds it, a peace sign changes its colour, and a pinch grabs a wish card. It can record the interaction as a short video. Self-contained static site; photos you add stay in your own browser.
+
+- Live: `https://sunny-xia-ada.github.io/claude/christmas-tree/`
+- Details in [christmas-tree/README.md](christmas-tree/README.md).
+
 ## Language
 
 Both sites open in English. The **中文** button in the top bar switches to Chinese (and **EN** switches back); the choice is remembered in that browser. Switching language never changes your saved data.
@@ -68,6 +75,12 @@ Yidan 和 Claude 一起做的东西的备份。
 一个网址给所有朋友用的复盘工作台，不含任何人的个人内容。详细说明见 [annual-review-friends/README.md](annual-review-friends/README.md)。
 
 连 Netlify 时另建一个项目，同样选这个仓库，**Publish directory** 填 `annual-review-friends/dist`，Build command 留空。
+
+### christmas-tree · 手势圣诞树
+
+用摄像头手势玩的粒子圣诞树：礼物盒开场，张手变星河，握拳聚回，比耶换颜色，捏合抓祝福卡片，还能录成小视频。照片只存在自己的浏览器里。
+
+- 网址：`https://sunny-xia-ada.github.io/claude/christmas-tree/`
 
 ### GitHub Pages
 

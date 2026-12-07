@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merry Christmas</title>
+<meta name="description" content="A gesture-controlled particle Christmas tree.">
+<style>
+/*
+VOICE: festive night, quiet and glowing; the tree is the whole show
+IDEA: a window onto a winter sky where a tree of light can burst into a galaxy
+PICTURE: full-screen 3D particle tree, photo cards hung among the lights
+COLOUR and TYPE: near-black blue night, gold script title, tree colour chosen by the viewer
+LAYOUT: title top centre, tools top right, gesture hints bottom, camera preview bottom left
+*/
+@font-face{font-family:"Great Vibes";src:url(fonts/great-vibes.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--gold:#f3cf7a;--ink:#f4efe2;--muted:rgba(244,239,226,.62);--panel:rgba(12,14,24,.62);--line:rgba(243,207,122,.28)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#03040a;color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#0b1022 0%,#04050c 60%,#020208 100%);touch-action:none}
+#stage canvas{display:block;width:100%;height:100%}
+.title{position:fixed;left:0;right:0;top:max(14px,env(safe-area-inset-top));text-align:center;pointer-events:none;z-index:2}
+.title h1{margin:0;font:400 clamp(40px,7vw,78px)/1.05 "Great Vibes","Snell Roundhand","Brush Script MT",cursive;background:linear-gradient(180deg,#fff3cc 10%,#f3cf7a 50%,#b8862e 95%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(243,207,122,.45))}
+.title p{margin:2px 0 0;font-size:13px;letter-spacing:.08em;color:var(--muted)}
+.tools{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:min(560px,60vw);z-index:5}
+.tools button,.tools label,.sheet button{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:13px;min-height:36px;padding:6px 12px;border-radius:999px;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);white-space:nowrap}
+.tools button:hover,.tools label:hover,.sheet button:hover{border-color:var(--gold)}
+button:focus-visible,label:focus-within{outline:2px solid var(--gold);outline-offset:2px}
+#cam.on{background:rgba(243,207,122,.18);border-color:var(--gold)}
+.sheet{position:fixed;top:calc(max(12px,env(safe-area-inset-top)) + 46px);right:max(12px,env(safe-area-inset-right));z-index:6;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);max-width:min(380px,calc(100vw - 24px))}
+.sheet[hidden]{display:none}
+.sheet h3{margin:0 0 8px;font-size:12px;font-weight:500;color:var(--muted)}
+.sw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 6px}
+.sw button{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:2px;min-height:0;font-size:11px;color:var(--muted);backdrop-filter:none}
+.sw i{display:block;width:30px;height:30px;border-radius:50%;border:2px solid transparent}
+.sw button[aria-pressed=true] i{border-color:#fff}
+.sw button[aria-pressed=true]{color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.hint{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:3;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;padding:8px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-size:13px;max-width:calc(100vw - 24px);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.hint b{color:var(--gold);font-weight:500;margin-right:4px}
+.hint .fb{flex-basis:100%;text-align:center;color:var(--muted);font-size:12px}
+.status{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));z-index:4;font-size:12px;color:var(--muted);max-width:34vw}
+.preview{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:168px;aspect-ratio:4/3;border-radius:12px;overflow:hidden;border:1px solid var(--line);z-index:4;background:#000}
+.preview[hidden]{display:none}
+.preview video,.preview canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.cursor{position:fixed;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2px solid var(--gold);box-shadow:0 0 14px var(--gold);pointer-events:none;z-index:7;transition:transform .12s,background .12s}
+.cursor.pinch{transform:scale(.6);background:var(--gold)}
+.cursor[hidden]{display:none}
+.toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:9;background:rgba(10,12,20,.9);border:1px solid var(--line);border-radius:14px;padding:12px 18px;font-size:14px;max-width:min(420px,calc(100vw - 32px));text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.show{opacity:1}
+#recBtn.rec{background:rgba(232,37,26,.25);border-color:#ff5a4e}
+#recBtn.rec::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff3b30;margin-right:6px;vertical-align:1px}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;margin:0 0 10px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:#f3cf7a}
+#recVideo{display:block;width:100%;max-height:46vh;border-radius:10px;background:#000;margin-bottom:6px}
+.note{margin:0 0 8px;font-size:12px;color:var(--muted)}
+.sheet .btn{display:inline-flex;align-items:center;border:1px solid var(--gold);background:rgba(243,207,122,.18);color:var(--ink);text-decoration:none;font-size:13px;min-height:36px;padding:6px 14px;border-radius:999px}
+#recGo{border-color:var(--gold);background:rgba(243,207,122,.18)}
+.linkbox{display:flex;gap:6px;margin-top:8px}
+.linkbox input{flex:1;font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#0b0d16;color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:600px){
+  .title h1{font-size:44px}
+  .tools{left:12px;right:12px;max-width:none;justify-content:center;top:calc(max(14px,env(safe-area-inset-top)) + 74px)}
+  .tools button,.tools label{min-height:34px;padding:5px 10px;font-size:12px}
+  .sheet{top:calc(max(14px,env(safe-area-inset-top)) + 160px);left:12px;right:12px;max-width:none}
+  .status{top:auto;left:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 118px);max-width:60vw}
+  .preview{width:96px;left:auto;right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 118px)}
+  .hint{font-size:11.5px;gap:2px 10px;padding:7px 12px;width:calc(100vw - 24px)}
+  .hint .fb{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.toast,.cursor{transition:none}}
+</style>
+</head>
+<body>
+<div id="stage" aria-label="Christmas tree"></div>
+
+<header class="title">
+  <h1>Merry Christmas</h1>
+  <p data-i18n="sub">张开手，送你一颗圣诞树🎄和一片星河</p>
+</header>
+
+<div class="status" id="status" aria-live="polite"></div>
+
+<nav class="tools" aria-label="tools">
+  <button id="cam" type="button" data-i18n="cam">开启手势</button>
+  <button id="toggle" type="button" data-i18n="scatter">散开</button>
+  <button id="colorBtn" type="button" aria-expanded="false" data-i18n="color">换颜色</button>
+  <button id="photoBtn" type="button" aria-expanded="false" data-i18n="photos">我的照片</button>
+  <button id="recBtn" type="button" aria-expanded="false" data-i18n="rec">录视频</button>
+  <button id="share" type="button" data-i18n="share">分享</button>
+  <button id="lang" type="button">EN</button>
+</nav>
+
+<section class="sheet" id="colorSheet" hidden>
+  <h3 data-i18n="pickColor">圣诞树颜色</h3>
+  <div class="sw" id="swatches"></div>
+</section>
+
+<section class="sheet" id="photoSheet" hidden>
+  <h3 data-i18n="photoNote">照片只保存在你这台设备的浏览器里，不会上传</h3>
+  <div class="row">
+    <label><span data-i18n="addPhotos">添加照片</span><input id="file" class="sr" type="file" accept="image/*" multiple></label>
+    <button id="clearPhotos" type="button" data-i18n="clearPhotos">换回祝福卡片</button>
+  </div>
+</section>
+
+<section class="sheet" id="recSheet" hidden>
+  <div id="recSetup">
+    <h3 data-i18n="recTitle">录一段互动小视频，最长 60 秒</h3>
+    <label class="chk"><input id="recCam" type="checkbox" checked> <span data-i18n="recCam">视频里带上摄像头小窗</span></label>
+    <div class="row"><button id="recGo" type="button" data-i18n="recGo">开始录制</button></div>
+  </div>
+  <div id="recResult" hidden>
+    <h3 data-i18n="recDone">录好了</h3>
+    <video id="recVideo" controls playsinline></video>
+    <p class="note" id="recNote"></p>
+    <div class="row"><a id="recSave" class="btn" href="#" data-i18n="recSave">保存视频</a><button id="recShare" type="button" data-i18n="recShare" hidden>分享视频</button></div>
+  </div>
+</section>
+
+<section class="sheet" id="shareSheet" hidden>
+  <h3 data-i18n="copyHint">复制这个链接发给朋友</h3>
+  <div class="linkbox"><input id="shareUrl" readonly aria-label="link"><button id="copyUrl" type="button" data-i18n="copy">复制</button></div>
+</section>
+
+<div class="hint" id="hint">
+  <span><b data-i18n="gOpen">张开手掌</b><span data-i18n="gOpenD">炸成星河</span></span>
+  <span><b data-i18n="gFist">握拳</b><span data-i18n="gFistD">聚回圣诞树</span></span>
+  <span><b data-i18n="gPeace">比耶</b><span data-i18n="gPeaceD">换颜色</span></span>
+  <span><b data-i18n="gPinch">捏合拇指和食指</b><span data-i18n="gPinchD">抓起照片</span></span>
+  <span><b data-i18n="gRelease">松开手指</b><span data-i18n="gReleaseD">放回照片</span></span>
+  <span class="fb" data-i18n="fallback">没有摄像头也能玩：点一下打开礼物 · 空格或双击 散开/聚拢 · 点照片 放大 · Esc 放回 · 拖动 旋转</span>
+</div>
+
+<div class="preview" id="preview" hidden>
+  <video id="video" playsinline muted></video>
+  <canvas id="overlay"></canvas>
+</div>
+<div class="cursor" id="cursor" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
