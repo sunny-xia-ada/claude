@@ -21,7 +21,7 @@ const T = {
     camFail: '摄像头没有打开。你可以用鼠标、键盘或下方按钮来玩。',
     camBlocked: '这个预览窗口不允许使用摄像头。部署到自己的网址后再试手势，现在先用鼠标或键盘玩。',
     modelFail: '手势模型没有加载成功，先用鼠标或键盘玩吧。',
-    rec: '录视频', recStop: '停止', recSplit: '分镜：自拍 + 圣诞树', recTree: '只录圣诞树', beauty: '自拍美颜（磨皮、提亮、暖色）', recSplitNote: '分镜会打开前置摄像头，拍下你的手势。手机竖屏是上下分镜，电脑横屏是左右分镜。背景音乐开着的话会一起录进去。', recGo: '开始录制',
+    rec: '录视频', recStop: '停止', recSplit: '分镜：自拍 + 圣诞树', recTree: '只录圣诞树', beauty: '自拍美颜（磨皮、美白、瘦脸）', recSplitNote: '分镜会打开前置摄像头，拍下你的手势。手机竖屏是上下分镜，电脑横屏是左右分镜。背景音乐开着的话会一起录进去。', recGo: '开始录制',
     music: '开音乐', musicOn: '关音乐', recCamWait: '正在打开摄像头，准备分镜…', recTitle: '录一段互动小视频，最长 60 秒',
     recDone: '录好了', recAgain: '重新录制', recCancel: '不要了', recDiscarded: '这段视频已删掉', recSave: '保存视频', recShare: '保存到相册', recFile: '下载文件', recAlbumHint: '点「保存到相册」，在弹出的菜单里选「存储视频」，视频就进相册了。', recNo: '这个浏览器不支持录视频',
     recWebm: '这个浏览器只能录成 WebM 格式，手机相册和小红书可能不认。用新版电脑 Chrome 或 iPhone Safari 能录成 MP4。',
@@ -42,7 +42,7 @@ const T = {
     camFail: 'The camera did not start. You can still play with the mouse, keyboard or the buttons.',
     camBlocked: 'This preview window does not allow the camera. Try gestures on your own deployed link; use mouse or keyboard for now.',
     modelFail: 'The hand model did not load. Use mouse or keyboard for now.',
-    rec: 'Record', recStop: 'Stop', recSplit: 'Split: selfie + tree', recTree: 'Tree only', beauty: 'Selfie beauty filter (smooth, brighter, warmer)', recSplitNote: 'Split view turns on the front camera to show your gestures. Portrait screens stack top and bottom; wide screens go side by side. Background music is recorded too when it is on.', recGo: 'Start recording',
+    rec: 'Record', recStop: 'Stop', recSplit: 'Split: selfie + tree', recTree: 'Tree only', beauty: 'Selfie beauty (smooth skin, brighten, slim face)', recSplitNote: 'Split view turns on the front camera to show your gestures. Portrait screens stack top and bottom; wide screens go side by side. Background music is recorded too when it is on.', recGo: 'Start recording',
     music: 'Music', musicOn: 'Mute', recCamWait: 'Starting the camera for split view…', recTitle: 'Record a short interactive video, up to 60 seconds',
     recDone: 'Your video is ready', recAgain: 'Record again', recCancel: 'Discard', recDiscarded: 'That video was deleted', recSave: 'Save video', recShare: 'Save to Photos', recFile: 'Download file', recAlbumHint: 'Tap Save to Photos, then choose Save Video in the menu to put it in your photo album.', recNo: 'This browser cannot record video',
     recWebm: 'This browser records WebM only, which phone galleries and some apps may not accept. Recent desktop Chrome or iPhone Safari record MP4.',
@@ -704,11 +704,13 @@ async function startHands() {
       const files = await vision.FilesetResolver.forVisionTasks(base + 'mediapipe/wasm');
       const opts = (delegate) => ({ baseOptions: { modelAssetPath: base + 'hand_landmarker.task', delegate }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: 0.6, minTrackingConfidence: 0.5 });
       hand.landmarker = await vision.HandLandmarker.createFromOptions(files, opts('GPU')).catch(() => vision.HandLandmarker.createFromOptions(files, opts('CPU')));
+      face.vision = vision; face.files = files; face.base = base;
     } catch (e) {
       console.error(e); status(''); toast(t('modelFail')); stopHands(); return;
     }
   }
   hand.active = true;
+  loadFace();
   $('#cam').classList.add('on'); $('#cam').textContent = t('camOn');
   status(t('tracking'));
 }
@@ -716,7 +718,7 @@ function stopHands() {
   hand.active = false;
   if (hand.stream) hand.stream.getTracks().forEach((tr) => tr.stop());
   hand.stream = null; video.srcObject = null;
-  $('#preview').hidden = true; cursor.hidden = true; hand.lastLm = [];
+  $('#preview').hidden = true; cursor.hidden = true; hand.lastLm = []; face.lm = null; XBeauty.ready = false;
   $('#cam').classList.remove('on'); $('#cam').textContent = t('cam');
   status('');
 }
@@ -736,6 +738,7 @@ function trackHands() {
   const res = hand.landmarker.detectForVideo(video, performance.now());
   const hands = res.landmarks || [];
   hand.lastLm = hands;
+  if (beautyOn()) beautyFrame();
   drawPreview(hands);
   status(`${t('tracking')} · ${t('hands')(hands.length)}`);
   const info = hands.map(classify);
@@ -820,10 +823,36 @@ function drawTreePanel(g, x, y, w, h) {
   g.restore();
 }
 // selfie panel: mirrored front camera, cropped to fill, with the hand skeleton on top
-/* ---------- beauty filter (selfie only; hand tracking keeps the raw camera) ---------- */
+/* ---------- beauty filter (selfie only; hand tracking keeps the raw camera) ----------
+   GPU path (beauty.js): edge-preserving skin smoothing, whitening, face slimming from face landmarks.
+   Fallback when WebGL is missing: a soft overlay drawn with 2D canvas. */
 const beautyOn = () => $('#beauty').checked;
+const face = { landmarker: null, loading: false, lm: null, n: 0 };
+$('#preview').insertBefore(XBeauty.canvas, $('#overlay'));
+async function loadFace() {
+  if (face.landmarker || face.loading || !face.vision || !beautyOn() || !XBeauty.ok) return;
+  face.loading = true;
+  const opts = (delegate) => ({ baseOptions: { modelAssetPath: face.base + 'face_landmarker.task', delegate }, runningMode: 'VIDEO', numFaces: 1, minFaceDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
+  try {
+    face.landmarker = await face.vision.FaceLandmarker.createFromOptions(face.files, opts('GPU')).catch(() => face.vision.FaceLandmarker.createFromOptions(face.files, opts('CPU')));
+  } catch (e) { console.warn('face model', e); }
+  face.loading = false;
+}
+// called once per new camera frame while beauty is on
+function beautyFrame() {
+  if (!XBeauty.ok) return;
+  if (face.landmarker && (face.n++ % 2 === 0)) {
+    try {
+      const r = face.landmarker.detectForVideo(video, performance.now() + 0.5);
+      const lm = r.faceLandmarks && r.faceLandmarks[0];
+      if (!lm) face.lm = null;
+      else if (!face.lm || face.lm.length !== lm.length) face.lm = lm.map((p) => ({ x: p.x, y: p.y }));
+      else lm.forEach((p, i) => { const q = face.lm[i]; q.x += (p.x - q.x) * 0.6; q.y += (p.y - q.y) * 0.6; });
+    } catch (e) { face.landmarker = null; face.lm = null; }
+  }
+  XBeauty.render(video, face.lm);
+}
 const bcv = document.createElement('canvas'), bctx = bcv.getContext('2d');
-// soft-focus skin smoothing: a low-resolution copy laid over the frame, then a warm, bright tint
 function beautify(g, sx, sy, sw, sh, w, h) {
   bcv.width = Math.max(32, Math.round(w / 5)); bcv.height = Math.max(32, Math.round(h / 5));
   bctx.imageSmoothingEnabled = true;
@@ -836,7 +865,12 @@ function beautify(g, sx, sy, sw, sh, w, h) {
   g.globalCompositeOperation = 'screen'; g.fillStyle = 'rgba(255,236,228,0.12)'; g.fillRect(0, 0, w, h);
   g.restore();
 }
-function syncBeauty() { $('#preview').classList.toggle('beauty', beautyOn()); }
+const beautyGL = () => beautyOn() && XBeauty.ok && XBeauty.ready && hand.active;
+function syncBeauty() {
+  $('#preview').classList.toggle('beauty', beautyOn() && !XBeauty.ok);
+  $('#preview').classList.toggle('beauty-gl', beautyOn() && XBeauty.ok);
+  if (beautyOn()) loadFace();
+}
 function drawSelfiePanel(g, x, y, w, h) {
   g.fillStyle = '#05060d'; g.fillRect(x, y, w, h);
   const vw = video.videoWidth, vh = video.videoHeight;
@@ -844,8 +878,8 @@ function drawSelfiePanel(g, x, y, w, h) {
   const s = Math.max(w / vw, h / vh), sw = w / s, sh = h / s, sx = (vw - sw) / 2, sy = (vh - sh) / 2;
   g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
   g.translate(x + w, y); g.scale(-1, 1);
-  g.drawImage(video, sx, sy, sw, sh, 0, 0, w, h);
-  if (beautyOn()) beautify(g, sx, sy, sw, sh, w, h);
+  if (beautyGL()) g.drawImage(XBeauty.canvas, sx, sy, sw, sh, 0, 0, w, h);
+  else { g.drawImage(video, sx, sy, sw, sh, 0, 0, w, h); if (beautyOn()) beautify(g, sx, sy, sw, sh, w, h); }
   const P = (p) => [(p.x * vw - sx) * s, (p.y * vh - sy) * s];
   g.strokeStyle = '#f3cf7a'; g.fillStyle = '#fff'; g.lineWidth = Math.max(2, w / 260);
   (hand.lastLm || []).forEach((lm) => {
