@@ -21,6 +21,8 @@ uniform vec2 cen[${N}];
 uniform vec2 dst[${N}];
 uniform float rad2;
 uniform float nPts;
+uniform vec2 guardP, guardUp;
+uniform float guardH;
 uniform vec4 face; // ellipse centre (xy) and radii (zw), in pixels; zw = 0 when no face
 vec3 tex(vec2 q){ return texture2D(t, q).rgb; }
 void main(){
@@ -34,7 +36,9 @@ void main(){
     f = f * f * (3. - 2. * f);
     disp += f * (dst[i] - cen[i]); wt += f;
   }
-  x -= disp / max(1., wt);
+  // never move anything at or above the nose: eyes and glasses stay untouched
+  float guard = 1. - smoothstep(-guardH, -guardH * .15, dot(x - guardP, guardUp));
+  x -= guard * disp / max(1., wt);
   vec2 q = x / res;
   vec3 c0 = tex(q);
 
@@ -97,14 +101,16 @@ void main(){
   [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  const U = {}; ['t', 'res', 'smoothAmt', 'whiteAmt', 'step', 'cen', 'dst', 'rad2', 'nPts', 'face'].forEach((n) => { U[n] = gl.getUniformLocation(pr, n); });
+  const U = {}; ['t', 'res', 'smoothAmt', 'whiteAmt', 'step', 'cen', 'dst', 'rad2', 'nPts', 'face', 'guardP', 'guardUp', 'guardH'].forEach((n) => { U[n] = gl.getUniformLocation(pr, n); });
   gl.uniform1i(U.t, 0);
 
-  // face-mesh landmark indices used for slimming (left jaw / right jaw in image space)
-  const JAW = [[93, 1], [132, -1], [58, -1], [323, 1], [361, -1], [288, -1]];
+  // face-mesh landmark indices on the lower jaw contour (below the nose), left then right
+  const JAW = [58, 172, 136, 288, 397, 365];
   const cenA = new Float32Array(N * 2), dstA = new Float32Array(N * 2);
+  const sm = { have: false, c: new Float32Array(N * 2), d: new Float32Array(N * 2), g: [0, 0, 0, 1, 1], fc: [0, 0, 1, 1], r2: 1 };
+  let fade = 0;
   api.strength = { smooth: 0.85, white: 0.5, slim: 1 };
-
+  const ema = (o, v, k) => o + (v - o) * k;
   api.render = function (video, lm) {
     const w = video.videoWidth, h = video.videoHeight;
     if (!w || !h) return false;
@@ -116,22 +122,41 @@ void main(){
     gl.uniform1f(U.smoothAmt, S.smooth);
     gl.uniform1f(U.whiteAmt, S.white);
     gl.uniform1f(U.step, Math.max(1.5, h / 480 * 2.2));
-    let n = 0;
     if (lm && lm.length > 400) {
       const P = (i) => [lm[i].x * w, (1 - lm[i].y) * h]; // GL space: y up
       const L = P(234), R = P(454), top = P(10), chin = P(152), nose = P(1);
       const fw = Math.hypot(R[0] - L[0], R[1] - L[1]);
-      const mid = [(nose[0] + chin[0]) / 2, (nose[1] + chin[1]) / 2];
-      JAW.forEach(([i, kind], k) => {
-        const c = P(i), a = kind > 0 ? nose : mid;
-        const pull = (kind > 0 ? 0.12 : 0.15) * S.slim;
-        cenA[k * 2] = c[0]; cenA[k * 2 + 1] = c[1];
-        dstA[k * 2] = c[0] + (a[0] - c[0]) * pull; dstA[k * 2 + 1] = c[1] + (a[1] - c[1]) * pull;
+      const fh = Math.hypot(top[0] - chin[0], top[1] - chin[1]) || 1;
+      const up = [(top[0] - chin[0]) / fh, (top[1] - chin[1]) / fh], right = [up[1], -up[0]];
+      const k = sm.have ? 0.35 : 1; // smooth frame to frame so the warp doesn't jitter
+      JAW.forEach((i, j) => {
+        const c = P(i), hd = (c[0] - chin[0]) * right[0] + (c[1] - chin[1]) * right[1];
+        const pull = 0.075 * S.slim; // gentle: about 2-3% of face width per side, straight inward
+        const d = [c[0] - right[0] * hd * pull, c[1] - right[1] * hd * pull];
+        sm.c[j * 2] = ema(sm.c[j * 2], c[0], k); sm.c[j * 2 + 1] = ema(sm.c[j * 2 + 1], c[1], k);
+        sm.d[j * 2] = ema(sm.d[j * 2], d[0], k); sm.d[j * 2 + 1] = ema(sm.d[j * 2 + 1], d[1], k);
       });
+      const g = [nose[0], nose[1], up[0], up[1], fh * 0.22];
+      g.forEach((v, i) => { sm.g[i] = ema(sm.g[i], v, k); });
+      const fc = [(L[0] + R[0]) / 2, (top[1] + chin[1]) / 2, fw * 0.55, fh * 0.6];
+      fc.forEach((v, i) => { sm.fc[i] = ema(sm.fc[i], v, k); });
+      sm.r2 = ema(sm.r2, (fw * 0.3) ** 2, k);
+      sm.have = true;
+      fade = Math.min(1, fade + 0.15);
+    } else {
+      fade = Math.max(0, fade - 0.15); // ease out instead of snapping when the face is lost
+      if (!fade) sm.have = false;
+    }
+    let n = 0;
+    if (sm.have) {
+      for (let j = 0; j < N * 2; j++) { cenA[j] = sm.c[j]; dstA[j] = sm.c[j] + (sm.d[j] - sm.c[j]) * fade; }
       n = N;
-      gl.uniform1f(U.rad2, (fw * 0.42) ** 2);
-      const fc = [(L[0] + R[0]) / 2, (top[1] + chin[1]) / 2];
-      gl.uniform4f(U.face, fc[0], fc[1], fw * 0.55, Math.abs(top[1] - chin[1]) * 0.6);
+      gl.uniform1f(U.rad2, sm.r2);
+      gl.uniform2f(U.guardP, sm.g[0], sm.g[1]);
+      const ul = Math.hypot(sm.g[2], sm.g[3]) || 1;
+      gl.uniform2f(U.guardUp, sm.g[2] / ul, sm.g[3] / ul);
+      gl.uniform1f(U.guardH, sm.g[4]);
+      gl.uniform4f(U.face, sm.fc[0], sm.fc[1], sm.fc[2], sm.fc[3]);
     } else {
       gl.uniform4f(U.face, 0, 0, 0, 0);
       gl.uniform1f(U.rad2, 1);
