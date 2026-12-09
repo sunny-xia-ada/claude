@@ -13,7 +13,8 @@ A particle Christmas tree you control with your hands through the webcam. It ope
   - Pinch: grab the nearest photo; release: put it back
   - Peace sign (index and middle finger up): switch to the next tree colour
 - 10 tree colours: classic green, white, pink, purple, blue and five neon colours
-- An original fluffy bunny in a Santa hat sits by the tree and hops when the tree bursts, changes colour or a card is grabbed; a candy cane, a present and hanging ornaments in the top corners join it (all drawn in code, also in recordings)
+- Hand-painted watercolour look: warm cream paper, a soft sage tree wrapped in a sheer pink ribbon with pink bows, a gold glitter star, gold flecks and snow, and a pink trunk and wash at the base
+- An original hand-drawn bunny and bear sit by the tree and hop when the tree bursts, changes colour or a card is grabbed; a candy cane, a present and hanging ornaments in the top corners join them (all painted in code, also in recordings)
 - Add your own photos: they take the first cards and the wishes fill the rest (stored only in your browser's localStorage, never uploaded)
 - Record button: saves a short video, up to 60 seconds. The default is a split view: your mirrored selfie camera with the hand skeleton, next to the tree reacting (stacked top and bottom on portrait screens, side by side on wide screens). A tree-only option is also there. An optional beauty filter (on by default) smooths skin while keeping eyes and edges sharp, brightens skin and slims the face (from on-device face landmarks) on the selfie half; hand tracking still uses the raw camera. Background music is recorded too when it is on. It records MP4 where the browser supports it (recent desktop Chrome, Safari) and WebM otherwise. After stopping you choose: Save to Photos (the phone's share sheet, then Save Video), Record again, or Discard.
 - Music: a Christmas tune ("Jingle Bells", James Lord Pierpont, 1857, public domain) arranged for celesta, harp, warm strings, bass and sleigh bells with hall reverb, all synthesized live in the browser with Web Audio, so no audio file or recording is used. It starts on your first tap or key press (browsers block sound before that); the Music / Mute button turns it off and remembers the choice.
@@ -21,11 +22,7 @@ A particle Christmas tree you control with your hands through the webcam. It ope
 - Chinese UI by default, English toggle
 - Works without a camera: Space or double-click to scatter/gather, click a photo to enlarge, Esc to put it back, drag to rotate
 
-## Live
-
-`https://sunny-xia-ada.github.io/claude/christmas-tree/` (GitHub Pages, from this repo's default branch).
-
-## Deploy elsewhere
+## Deploy
 
 The folder is fully self-contained (all libraries, the hand model and the font are in `vendor/` and `fonts/`), so it also works where public CDNs are slow or blocked.
 
@@ -43,6 +40,7 @@ Any static host works. The camera needs HTTPS (or `localhost`). For local testin
 - `vendor/hand_landmarker.task`: MediaPipe hand landmark model (Apache-2.0)
 - `vendor/face_landmarker.task`: MediaPipe face landmark model for the beauty filter (Apache-2.0)
 - `fonts/great-vibes.woff2`: Great Vibes (SIL OFL)
+- `_headers`: content types for Netlify
 
 The wish cards are drawn in code; there are no bundled photos.
 
@@ -60,6 +58,6 @@ The wish cards are drawn in code; there are no bundled photos.
 - 分享按钮：手机上弹出系统分享，电脑上复制链接；链接会带上当前颜色，照片不会被分享
 - 没有摄像头也能玩：空格或双击散开/聚拢，点照片放大，Esc 放回，拖动旋转
 
-网址：`https://sunny-xia-ada.github.io/claude/christmas-tree/`。也可以把整个文件夹拖到 Netlify 部署。摄像头需要 HTTPS。所有依赖都在文件夹里，国内访问不依赖外部 CDN。
+部署：把整个文件夹拖到 Netlify 即可。摄像头需要 HTTPS。所有依赖都在文件夹里，国内访问不依赖外部 CDN。
 
 </details>
