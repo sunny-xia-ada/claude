@@ -1434,7 +1434,8 @@ function classify(lm) {
   // all fingertips gathered at the thumb, like a closed flower bud
   const bunched = [8, 12, 16, 20].every((k) => D(lm[k], lm[4]) / s < 0.5);
   // a real pinch keeps the middle finger away from the thumb; a closing bud does not
-  const midFar = D(lm[12], lm[4]) / s > 0.6;
+  // a grab pinch keeps at least two of middle, ring and pinky open, so a fist or a closing hand never grabs
+  const midFar = D(lm[12], lm[4]) / s > 0.6 && (up[1] + up[2] + up[3]) >= 2;
   return { ext, pinch, peace, bunched, midFar, px: lm[9].x, x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 };
 }
 const toNdc = (x, y) => [Math.max(-1, Math.min(1, -(x - 0.5) * 2.4)), Math.max(-1, Math.min(1, -(y - 0.5) * 2.4))];
@@ -1486,12 +1487,12 @@ function trackHands() {
     cursor.style.top = ((1 - ny) / 2 * stage.clientHeight) + 'px';
   } else cursor.hidden = true;
   if (pinchHand) { hand.pinchIn++; hand.pinchOut = 0; } else { hand.pinchOut++; hand.pinchIn = 0; }
-  if (!hand.pinchOn && hand.pinchIn >= 4 && now - hand.bunchSeen > 700) { // never right around a bloom
+  if (!hand.pinchOn && hand.pinchIn >= 5 && now - hand.bunchSeen > 700) { // never right around a bloom
     hand.pinchOn = true;
     const [nx, ny] = toNdc(pinchHand.x, pinchHand.y);
     const gb = giftAt(nx, ny, 0.3);
     if (gb) openGiftBox(gb);
-    else { const c = nearestCard(nx, ny, 0.55); if (c && uni.uIntro.value >= 1) grab(c); }
+    else { const c = nearestCard(nx, ny, 0.3); if (c && uni.uIntro.value >= 1) grab(c); } // only a card right under the pinch
   }
   if (hand.pinchOn && hand.pinchOut >= 3) { hand.pinchOn = false; release(); }
   cursor.classList.toggle('pinch', hand.pinchOn);
