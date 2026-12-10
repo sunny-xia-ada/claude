@@ -21,7 +21,7 @@ const T = {
     camFail: '摄像头没有打开。你可以用鼠标、键盘或下方按钮来玩。',
     camBlocked: '这个预览窗口不允许使用摄像头。部署到自己的网址后再试手势，现在先用鼠标或键盘玩。',
     modelFail: '手势模型没有加载成功，先用鼠标或键盘玩吧。',
-    rec: '录视频', recStop: '停止', recSplit: '分镜：自拍 + 圣诞树', recTree: '只录圣诞树', beauty: '自拍美颜（磨皮、美白、瘦脸）', recSplitNote: '分镜会打开前置摄像头，拍下你的手势。手机竖屏是上下分镜，电脑横屏是左右分镜。背景音乐开着的话会一起录进去。', recGo: '开始录制',
+    rec: '录视频', recStop: '停止', recSplit: '分镜：自拍 + 圣诞树', recTree: '只录圣诞树', beauty: '自拍美颜', recSplitNote: '分镜会打开前置摄像头，拍下你的手势。手机竖屏是上下分镜，电脑横屏是左右分镜。背景音乐开着的话会一起录进去。', recGo: '开始录制',
     music: '开音乐', musicOn: '关音乐', recCamWait: '正在打开摄像头，准备分镜…', recTitle: '录一段互动小视频，最长 60 秒',
     recDone: '录好了', recAgain: '重新录制', recCancel: '不要了', recDiscarded: '这段视频已删掉', recSave: '保存视频', recShare: '保存到相册', recFile: '下载文件', recAlbumHint: '点「保存到相册」，在弹出的菜单里选「存储视频」，视频就进相册了。', recNo: '这个浏览器不支持录视频',
     recWebm: '这个浏览器只能录成 WebM 格式，手机相册和小红书可能不认。用新版电脑 Chrome 或 iPhone Safari 能录成 MP4。',
