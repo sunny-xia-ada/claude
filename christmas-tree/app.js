@@ -1370,7 +1370,7 @@ window.addEventListener('keydown', (e) => {
 });
 
 /* ---------- hand tracking ---------- */
-const hand = { active: false, landmarker: null, stream: null, lastT: -1, open: 0, fist: 0, peace: 0, peaceUsed: false, pinchOn: false, pinchIn: 0, pinchOut: 0, trail: [], waveCool: 0, bunch: 0, bunchT: 0, bloomHold: false };
+const hand = { active: false, landmarker: null, stream: null, lastT: -1, open: 0, fist: 0, peace: 0, peaceUsed: false, pinchOn: false, pinchIn: 0, pinchOut: 0, trail: [], waveCool: 0, bunch: 0, bunchT: 0, bunchSeen: 0, bloomHold: false };
 function onWave(dir) {
   if (!intro.opened) { openGift(); return; }
   if (held.on || grabbed) { release(); return; }
@@ -1432,8 +1432,10 @@ function classify(lm) {
   // peace sign: index + middle up and spread apart, ring + pinky folded
   const peace = up[0] && up[1] && !up[2] && !up[3] && D(lm[8], lm[12]) / s > 0.3;
   // all fingertips gathered at the thumb, like a closed flower bud
-  const bunched = [8, 12, 16, 20].every((k) => D(lm[k], lm[4]) / s < 0.45);
-  return { ext, pinch, peace, bunched, px: lm[9].x, x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 };
+  const bunched = [8, 12, 16, 20].every((k) => D(lm[k], lm[4]) / s < 0.5);
+  // a real pinch keeps the middle finger away from the thumb; a closing bud does not
+  const midFar = D(lm[12], lm[4]) / s > 0.6;
+  return { ext, pinch, peace, bunched, midFar, px: lm[9].x, x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 };
 }
 const toNdc = (x, y) => [Math.max(-1, Math.min(1, -(x - 0.5) * 2.4)), Math.max(-1, Math.min(1, -(y - 0.5) * 2.4))];
 function trackHands() {
@@ -1450,7 +1452,7 @@ function trackHands() {
   let anyOpen = false, anyFist = false, anyPeace = false, anyBunch = false, pinchHand = null;
   info.forEach((h) => {
     if (h.bunched && !hand.pinchOn) anyBunch = true;
-    else if (h.pinch < (hand.pinchOn ? 0.5 : 0.32)) { if (!pinchHand || h.pinch < pinchHand.pinch) pinchHand = h; }
+    else if (h.pinch < (hand.pinchOn ? 0.5 : 0.32) && (hand.pinchOn || h.midFar)) { if (!pinchHand || h.pinch < pinchHand.pinch) pinchHand = h; }
     else if (h.peace && h.pinch > 0.5) anyPeace = true;
     else if (h.ext >= 4 && h.pinch > 0.55) anyOpen = true;
     else if (h.ext === 0) anyFist = true;
@@ -1464,7 +1466,7 @@ function trackHands() {
   }
   const moving = hand.trail.length > 1 && Math.abs(hand.trail[hand.trail.length - 1].x - hand.trail[0].x) > 0.06;
   // bloom: fingertips bunched together, then opened -> fireworks, next time Santa
-  if (anyBunch) { hand.bunch++; if (hand.bunch >= 3) hand.bunchT = now; } else hand.bunch = 0;
+  if (anyBunch) { hand.bunch++; hand.bunchSeen = now; if (hand.bunch >= 3) hand.bunchT = now; } else hand.bunch = 0;
   if (anyOpen && hand.bunchT && now - hand.bunchT < 900) { hand.bunchT = 0; hand.bloomHold = true; celebrate(); }
   if (!anyOpen) hand.bloomHold = false;
   hand.open = anyOpen && !moving && !hand.bloomHold && now > hand.waveCool - 500 ? hand.open + 1 : 0;
@@ -1484,7 +1486,7 @@ function trackHands() {
     cursor.style.top = ((1 - ny) / 2 * stage.clientHeight) + 'px';
   } else cursor.hidden = true;
   if (pinchHand) { hand.pinchIn++; hand.pinchOut = 0; } else { hand.pinchOut++; hand.pinchIn = 0; }
-  if (!hand.pinchOn && hand.pinchIn >= 2) {
+  if (!hand.pinchOn && hand.pinchIn >= 4 && now - hand.bunchSeen > 700) { // never right around a bloom
     hand.pinchOn = true;
     const [nx, ny] = toNdc(pinchHand.x, pinchHand.y);
     const gb = giftAt(nx, ny, 0.3);
