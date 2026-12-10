@@ -4,7 +4,12 @@ A particle Christmas tree you control with your hands through the webcam. It ope
 
 ## Features
 
-- Opening gift box that releases the tree when you open your hand
+- Opening letter addressed to the person who gets the link (`?to=Name&from=Name`, set in the Share sheet); wave or tap to open it, then the gift box opens and the lit tree grows up from the ground
+- Fairy lights wound round the tree that switch on from the bottom up
+- Wave: spins the tree; in galaxy mode or while Santa flies past, it stops a photo and brings it to the front
+- Bunch your fingertips, then open your hand: fireworks and confetti; do it again and a particle Santa on a reindeer sleigh leaps past the tree with a photo, a wish card and a present hanging from it, dropping colourful presents (without a camera, tap empty space; keys F and S)
+- Tap or pinch a present on the ground: the bunny, the bear or an original lamb pops out
+- Cards show who the tree is from and to when names are in the link
 - 3D particle tree (Three.js) with garlands, ornaments, a glowing star, falling snow and 20 cards
 - By default the cards carry short encouraging wishes (Chinese or English, following the UI language)
 - Hand tracking in the browser with MediaPipe Hand Landmarker (nothing leaves the device)
@@ -20,7 +25,7 @@ A particle Christmas tree you control with your hands through the webcam. It ope
 - Music: a Christmas tune ("Jingle Bells", James Lord Pierpont, 1857, public domain) arranged for celesta, harp, warm strings, bass and sleigh bells with hall reverb, all synthesized live in the browser with Web Audio, so no audio file or recording is used. It starts on your first tap or key press (browsers block sound before that); the Music / Mute button turns it off and remembers the choice.
 - Share button: uses the phone's share sheet where available, otherwise copies the link. The chosen colour travels in the link (for example `#neonPink`). Photos are not shared.
 - Chinese UI by default, English toggle
-- Works without a camera: Space or double-click to scatter/gather, click a photo to enlarge, Esc to put it back, drag to rotate
+- Works without a camera: tap the letter to open, tap empty space for fireworks and Santa, tap a present to open it, Space or double-click to scatter/gather, click a photo to enlarge, Esc to put it back, drag to rotate
 
 ## Deploy
 
@@ -41,6 +46,7 @@ Any static host works. The camera needs HTTPS (or `localhost`). For local testin
 - `vendor/face_landmarker.task`: MediaPipe face landmark model for the beauty filter (Apache-2.0)
 - `fonts/great-vibes.woff2`: Great Vibes (SIL OFL)
 - `_headers`: content types for Netlify
+- `edgeone.json`: content types for EdgeOne Pages
 
 The wish cards are drawn in code; there are no bundled photos.
 
@@ -56,7 +62,11 @@ The wish cards are drawn in code; there are no bundled photos.
 - 录视频：最长 60 秒。默认是分镜：镜像的自拍画面（带手势骨架）加上圣诞树的反应，竖屏上下分、横屏左右分；也可以选只录圣诞树。自拍美颜默认打开（磨皮、美白、瘦脸），可以关掉；手势识别仍用原始画面。背景音乐开着时会一起录进去。录完可以选：保存到相册、重新录制、或者不要了。浏览器支持时录成 MP4（新版电脑 Chrome、Safari），否则是 WebM
 - 背景音乐：浏览器里用 Web Audio 实时合成的《Jingle Bells》，编配了钢片琴、竖琴、弦乐铺底、贝斯和雪橇铃，带混响（James Lord Pierpont 1857 年作，已是公版），没有用任何音频文件。第一次点屏幕或按键后开始播放（浏览器规定），「关音乐」按钮可以关掉，会记住你的选择。
 - 分享按钮：手机上弹出系统分享，电脑上复制链接；链接会带上当前颜色，照片不会被分享
-- 没有摄像头也能玩：空格或双击散开/聚拢，点照片放大，Esc 放回，拖动旋转
+- 开场有一封信，写着收网页的人的名字（分享时填名字，名字放在链接里）；挥手或点一下打开，亮着灯的圣诞树从地上长出来
+- 挥手转圣诞树；星河模式或圣诞老人飞过时，挥手停住一张照片放大
+- 五指合拢再张开放礼花；再来一次，粒子拼成的圣诞老人坐麋鹿车从树前跃过，挂着照片、贺卡和礼物，并丢下彩色礼物盒
+- 点或捏礼物盒，会跳出小兔子、小熊或原创小羊
+- 没有摄像头也能玩：点信封打开，点空白处放礼花和圣诞老人，点礼物盒拆礼物，空格或双击散开/聚拢，点照片放大，Esc 放回，拖动旋转
 
 部署：把整个文件夹拖到 Netlify 即可。摄像头需要 HTTPS。所有依赖都在文件夹里，国内访问不依赖外部 CDN。
 

@@ -16,7 +16,7 @@ const T = {
     copyHint: '复制这个链接发给朋友', copy: '复制',
     gOpen: '张开手掌', gOpenD: '炸成星河', gFist: '握拳', gFistD: '聚回圣诞树',
     gPeace: '比耶', gPeaceD: '换颜色', gPinch: '捏合拇指和食指', gPinchD: '抓起照片', gRelease: '松开手指', gReleaseD: '放回照片',
-    fallback: '没有摄像头也能玩：点一下打开礼物 · 空格或双击 散开/聚拢 · 点照片 放大 · Esc 放回 · 拖动 旋转',
+    fallback: '没有摄像头也能玩：点信封打开 · 点空白处 放礼花和圣诞老人 · 点礼物盒 拆礼物 · 空格或双击 散开/聚拢 · 点照片 放大 · 拖动 旋转',
     loading: '正在加载手势模型…', starting: '正在打开摄像头…', tracking: '手势识别中', hands: (n) => n ? `看到 ${n} 只手` : '把手举到摄像头前',
     camFail: '摄像头没有打开。你可以用鼠标、键盘或下方按钮来玩。',
     camBlocked: '这个预览窗口不允许使用摄像头。部署到自己的网址后再试手势，现在先用鼠标或键盘玩。',
@@ -28,6 +28,9 @@ const T = {
     recMp4: 'MP4 格式，可以直接发小红书、朋友圈。', recFrame: '预览页里不能下载，部署到自己的网址后就能保存。',
     copied: '链接已复制，发给朋友吧', photosAdded: (n) => `已添加 ${n} 张照片`, photosTemp: '浏览器存储满了，这些照片只在本次打开时有效',
     photosCleared: '已换回祝福卡片', shareText: '给你看一棵会变成星河的圣诞树',
+    gWave: '挥手', gWaveD: '转圣诞树 / 停住照片', gBloom: '五指合拢再张开', gBloomD: '礼花 / 圣诞老人',
+    dear: (n) => `亲爱的${n || '你'}：`, letter: '圣诞快乐！这棵会发光的圣诞树是送给你的。挥挥手，看它从地上长出来吧。', sign: (n) => `—— ${n}`, letterGo: '挥挥手，或点一下打开',
+    shareTo: '收信人的名字', shareFrom: '你的名字', shareSend: '发给朋友', caption: (a, b) => [a && `给 ${a}`, b && `来自 ${b}`].filter(Boolean).join(' · '),
     colors: { green: '经典绿', white: '白', pink: '粉', purple: '紫', blue: '蓝', neonGreen: '荧光绿', neonPink: '荧光粉', neonCyan: '荧光蓝', neonYellow: '荧光黄', neonOrange: '荧光橙' },
   },
   en: {
@@ -37,7 +40,7 @@ const T = {
     copyHint: 'Copy this link and send it to a friend', copy: 'Copy',
     gOpen: 'Open palm', gOpenD: 'burst into a galaxy', gFist: 'Fist', gFistD: 'rebuild the tree',
     gPeace: 'Peace sign', gPeaceD: 'next colour', gPinch: 'Pinch thumb and index', gPinchD: 'grab a photo', gRelease: 'Release', gReleaseD: 'put it back',
-    fallback: 'No camera? Tap to open the gift · Space or double-click to scatter/gather · click a photo to enlarge · Esc to put back · drag to rotate',
+    fallback: 'No camera? Tap the letter to open · tap empty space for fireworks and Santa · tap a present to open it · Space or double-click to scatter/gather · click a photo to enlarge · drag to rotate',
     loading: 'Loading hand model…', starting: 'Starting camera…', tracking: 'Tracking', hands: (n) => n ? `${n} hand${n > 1 ? 's' : ''} in view` : 'Raise a hand to the camera',
     camFail: 'The camera did not start. You can still play with the mouse, keyboard or the buttons.',
     camBlocked: 'This preview window does not allow the camera. Try gestures on your own deployed link; use mouse or keyboard for now.',
@@ -49,11 +52,18 @@ const T = {
     recMp4: 'MP4, ready to post.', recFrame: 'Downloads are blocked in this preview. They work on your own deployed link.',
     copied: 'Link copied. Send it to a friend!', photosAdded: (n) => `Added ${n} photo${n > 1 ? 's' : ''}`, photosTemp: 'Browser storage is full, so these photos last only until you close the page',
     photosCleared: 'Back to the wish cards', shareText: 'A Christmas tree that turns into a galaxy',
+    gWave: 'Wave', gWaveD: 'spin the tree / stop a photo', gBloom: 'Bunch fingertips, then open', gBloomD: 'fireworks / Santa',
+    dear: (n) => `Dear ${n || 'you'},`, letter: 'Merry Christmas! This glowing tree is for you. Wave your hand and watch it grow from the ground.', sign: (n) => `— ${n}`, letterGo: 'Wave, or tap to open',
+    shareTo: "Friend's name", shareFrom: 'Your name', shareSend: 'Send', caption: (a, b) => [a && `To ${a}`, b && `From ${b}`].filter(Boolean).join(' · '),
     colors: { green: 'Classic', white: 'White', pink: 'Pink', purple: 'Purple', blue: 'Blue', neonGreen: 'Neon green', neonPink: 'Neon pink', neonCyan: 'Neon blue', neonYellow: 'Neon yellow', neonOrange: 'Neon orange' },
   },
 };
 let lang = store.get('xtree.lang') === 'en' ? 'en' : 'zh';
 const t = (k) => T[lang][k];
+// names for the opening letter and the cards, carried in the shared link (?to=…&from=…)
+const clipName = (v) => (v || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 20);
+const qs = new URLSearchParams(location.search);
+const toName = clipName(qs.get('to')), fromName = clipName(qs.get('from'));
 
 /* ---------- tree colours ---------- */
 const THEMES = {
@@ -200,13 +210,14 @@ const TREE_VS = `
       float ang = uTime * 0.06 * e * (0.4 + aRand);
       float c = cos(ang), s = sin(ang);
       p.xz = mat2(c, -s, s, c) * p.xz;
-      float bi = clamp(uIntro * 1.6 - aRand * 0.6, 0.0, 1.0);
+      float hgt = clamp((position.y + 5.0) / 10.0, 0.0, 1.0); // grows up from the ground, bottom first
+      float bi = clamp(uIntro * 1.8 - hgt * 0.65 - aRand * 0.15, 0.0, 1.0);
       float be = bi * bi * (3.0 - 2.0 * bi);
-      p = mix(uBox + (vec3(fract(aRand * 13.1), fract(aRand * 7.7), fract(aRand * 3.3)) - 0.5) * 1.4, p, be);
+      p = mix(vec3(position.x * 0.7, -5.0 + aRand * 0.4, position.z * 0.7), p, be);
       p += 0.035 * vec3(sin(uTime * 1.3 + aRand * 40.0), cos(uTime * 1.1 + aRand * 30.0), sin(uTime * 0.9 + aRand * 20.0));
       vec4 mv = modelViewMatrix * vec4(p, 1.0);
       gl_Position = projectionMatrix * mv;
-      float show = smoothstep(0.0, 0.12, be);
+      float show = smoothstep(0.0, 0.3, be);
       vTw = (0.45 + 0.55 * pow(0.5 + 0.5 * sin(uTime * 2.6 + aRand * 60.0), 3.0)) * show;
       // brush size per kind: foliage washes, ribbon, glitter, ornaments
       float k = aKind;
@@ -504,6 +515,38 @@ function drawBear(cheer) {
   grain(g, 512, 640, 81);
   const tx = new THREE.CanvasTexture(c); tx.anisotropy = 4; return tx;
 }
+function drawLamb() { // an original fluffy lamb with a rose scarf
+  const c = document.createElement('canvas'); c.width = 512; c.height = 640;
+  const g = c.getContext('2d');
+  wash(g, 256, 606, 150, 20, '#d9a7b4', { seed: 701, alpha: 0.35, light: 0, edge: 0 });
+  [[196, 596], [316, 596]].forEach(([x, y], i) => { wash(g, x, y - 30, 24, 46, '#b98a76', { seed: 702 + i, shade: 'rgba(120,80,60,.6)', alpha: 0.95, light: 0.15 }); ink(g, x, y - 30, 22, 44, 0, 702 + i, 3); });
+  const r = seeded(710);
+  for (let k = 0; k < 15; k++) { // woolly body made of puffs
+    const a = (k / 15) * TAU, x = 256 + Math.cos(a) * 118, y = 452 + Math.sin(a) * 92;
+    wash(g, x, y, 54 + r() * 12, 50 + r() * 10, PAL.fur, { seed: 711 + k, shade: PAL.furSh, alpha: 0.9, light: 0.4, edge: 0.25 });
+  }
+  wash(g, 256, 452, 120, 96, PAL.fur, { seed: 730, alpha: 0.95, light: 0.5, edge: 0 });
+  for (let k = 0; k < 15; k++) { const a = (k / 15) * TAU; ink(g, 256 + Math.cos(a) * 118, 452 + Math.sin(a) * 92, 58, 52, a, 731 + k, 2.6, -0.17, 0.17); } // scalloped outer edge only
+  wash(g, 256, 352, 112, 28, PAL.rose, { seed: 750, shade: PAL.roseSh, alpha: 0.8, light: 0.25 }); ink(g, 256, 352, 112, 28, 0, 750, 3);
+  g.save(); g.globalAlpha = 0.8; g.fillStyle = PAL.rose; g.beginPath(); g.moveTo(206, 362); g.quadraticCurveTo(186, 410, 196, 456); g.lineTo(226, 450); g.quadraticCurveTo(220, 404, 232, 366); g.closePath(); g.fill(); g.restore();
+  [[150, -0.9, 760], [362, 0.9, 761]].forEach(([x, rot, s]) => { // floppy ears
+    wash(g, x, 250, 52, 24, '#f0d6c8', { rot, seed: s, shade: 'rgba(190,140,120,.7)', alpha: 0.9 });
+    wash(g, x, 252, 28, 11, PAL.pink, { rot, seed: s + 3, alpha: 0.55, light: 0, edge: 0 }); ink(g, x, 250, 52, 24, rot, s, 3);
+  });
+  wash(g, 256, 262, 98, 92, '#f6e3d6', { seed: 770, shade: 'rgba(196,150,128,.6)', alpha: 0.95 }); ink(g, 256, 262, 98, 92, 0, 770);
+  for (let k = 0; k < 7; k++) { // woolly fringe on the head
+    const x = 196 + k * 20, y = 178 + Math.abs(k - 3) * 6;
+    wash(g, x, y, 26, 24, PAL.fur, { seed: 780 + k, shade: PAL.furSh, alpha: 0.95, light: 0.4, edge: 0.3 });
+  }
+  [[218, 270], [294, 270]].forEach(([x, y], i) => inkStroke(g, [[x - 14, y + 4], [x, y - 8], [x + 14, y + 4]], 6, PAL.eye));
+  [[194, 304], [318, 304]].forEach(([x, y], i) => wash(g, x, y, 22, 13, PAL.pink, { seed: 790 + i, alpha: 0.55, light: 0, edge: 0 }));
+  wash(g, 256, 304, 11, 8, '#c98a8a', { seed: 795, alpha: 0.9, light: 0.2 });
+  inkStroke(g, [[240, 318], [256, 330], [272, 318]], 3.2);
+  [[120, 420, -0.4, 801], [392, 420, 0.4, 802]].forEach(([x, y, rr, s]) => { wash(g, x, y, 30, 40, '#f0d6c8', { rot: rr, seed: s, alpha: 0.9 }); ink(g, x, y, 30, 40, rr, s, 3); });
+  [[78, 330, 16, 0.2], [436, 326, 15, -0.3], [100, 236, 11, 0.5], [418, 232, 12, 0.1]].forEach(([x, y, R, rr]) => wcStar(g, x, y, R, rr));
+  grain(g, 512, 640, 803);
+  const tx = new THREE.CanvasTexture(c); tx.anisotropy = 4; return tx;
+}
 function drawCane() {
   const c = document.createElement('canvas'); c.width = 160; c.height = 400; const g = c.getContext('2d');
   const path = () => { g.beginPath(); g.moveTo(110, 388); g.lineTo(111, 110); g.arc(80, 110, 30, 0, Math.PI, true); };
@@ -659,6 +702,7 @@ function openGift() {
   if (intro.opened) return;
   intro.opened = true;
   $('#toggle').disabled = false;
+  const L = $('#letter'); if (L) { L.classList.add('out'); setTimeout(() => { L.hidden = true; }, 700); }
 }
 $('#toggle').disabled = true;
 
@@ -752,6 +796,12 @@ function cardTexture(draw) {
   const g = c.getContext('2d'); g.scale(2, 2);
   g.fillStyle = '#f7f2e6'; g.fillRect(0, 0, 320, 384);
   g.save(); g.beginPath(); g.rect(18, 18, 284, 284); g.clip(); g.translate(18, 18); draw(g, 284); g.restore();
+  const cap = T[lang].caption(toName, fromName);
+  if (cap) { // who it is from and to, on the card's bottom margin
+    let fs = 22; const font = () => (lang === 'zh' ? `600 ${fs}px "Kaiti SC","STKaiti","KaiTi",serif` : `italic ${fs}px Georgia,serif`);
+    g.font = font(); while (g.measureText(cap).width > 280 && fs > 12) { fs--; g.font = font(); }
+    g.fillStyle = '#b0577a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(cap, 160, 343);
+  }
   g.strokeStyle = 'rgba(0,0,0,.08)'; g.lineWidth = 2; g.strokeRect(1, 1, 318, 382);
   const tx = new THREE.CanvasTexture(c); tx.anisotropy = 4; return tx;
 }
@@ -790,7 +840,7 @@ async function restorePhotos() {
 }
 
 /* ---------- state ---------- */
-let target = 0, mix = 0, grabbed = null, spin = 0, spinVel = 0.12, dragging = false;
+let target = 0, mix = 0, grabbed = null, spin = 0, spinVel = 0.12, spinBoost = 0, dragging = false;
 const front = new THREE.Vector3();
 function setScatter(on) {
   if (!intro.opened) { if (on) openGift(); return; }
@@ -807,7 +857,7 @@ function grab(card) {
     c.m.renderOrder = on ? 10 : 1; c.m.material.depthTest = !on; c.m.material.transparent = on; c.m.material.needsUpdate = true;
   });
 }
-function release() { grabbed = null; }
+function release() { grabbed = null; if (held.on) held.on = false; }
 function nearestCard(nx, ny, maxD) {
   let best = null, bd = maxD;
   cards.forEach((c) => {
@@ -870,6 +920,367 @@ function drawDeco(time) {
   dctx.setTransform(pr, 0, 0, pr, 0, 0); dctx.clearRect(0, 0, w, h);
   if (uni.uIntro.value > 0.05) { dctx.globalAlpha = Math.min(1, uni.uIntro.value * 1.5); drawHang(dctx, 0, 0, w, w < 600 ? 0.6 : 1, time, w >= 600); /* wide screens: toolbar sits top right */ dctx.globalAlpha = 1; }
 }
+/* ---------- friend's additions: lights, fireworks, Santa's sleigh, gift boxes ---------- */
+const TAU = Math.PI * 2;
+const DOT_FS = `
+    varying vec3 vColor; varying float vA, vCore;
+    void main(){
+      vec2 q = gl_PointCoord - 0.5; float d = length(q) * 2.0;
+      if (d > 1.0) discard;
+      float halo = pow(1.0 - d, 1.6);
+      float core = smoothstep(0.42, 0.0, d) * vCore;
+      vec3 c = mix(vColor, vec3(1.0, 0.98, 0.92), core * 0.85);
+      gl_FragColor = vec4(c, clamp(halo * vA + core, 0.0, 1.0));
+    }`;
+const dotMat = (vs, uniforms) => new THREE.ShaderMaterial({ uniforms, vertexShader: vs, fragmentShader: DOT_FS, transparent: true, depthWrite: false, vertexColors: true });
+
+/* lit fairy lights wound round the tree, switched on from the bottom up */
+const LN = 190, lPos = new Float32Array(LN * 3), lCol = new Float32Array(LN * 3), lU = new Float32Array(LN), lR = new Float32Array(LN);
+const LCOL = ['#ffcf5a', '#ff8fb0', '#fff1c9', '#ffb36b', '#9fd7ff', '#ffd27a'].map((h) => new THREE.Color(h));
+for (let i = 0; i < LN; i++) {
+  const u = i / LN, y = BASE + 0.5 + u * (H - 1.5), a = u * TAU * 6.5 + (i % 2) * Math.PI;
+  const R = coneR(y) * 1.02 + 0.06;
+  lPos.set([Math.cos(a) * R, y, Math.sin(a) * R], i * 3);
+  const c = LCOL[i % LCOL.length]; lCol.set([c.r, c.g, c.b], i * 3);
+  lU[i] = u; lR[i] = Math.random();
+}
+const lGeo = new THREE.BufferGeometry();
+lGeo.setAttribute('position', new THREE.BufferAttribute(lPos, 3));
+lGeo.setAttribute('color', new THREE.BufferAttribute(lCol, 3));
+lGeo.setAttribute('aU', new THREE.BufferAttribute(lU, 1));
+lGeo.setAttribute('aRand', new THREE.BufferAttribute(lR, 1));
+const lUni = { uTime: uni.uTime, uPix: uni.uPix, uOn: { value: 0 }, uMix: uni.uMix };
+const lights = new THREE.Points(lGeo, dotMat(`
+    attribute float aU; attribute float aRand;
+    uniform float uTime, uPix, uOn, uMix;
+    varying vec3 vColor; varying float vA, vCore;
+    void main(){
+      vec4 wp = modelMatrix * vec4(position, 1.0);
+      vec4 mv = viewMatrix * wp;
+      gl_Position = projectionMatrix * mv;
+      float lit = clamp(uOn * 1.6 - aU * 0.6, 0.0, 1.0);
+      float tw = 0.55 + 0.45 * sin(uTime * (1.6 + aRand * 2.2) + aRand * 40.0);
+      float front = mix(0.28, 1.0, smoothstep(-1.5, 1.5, wp.z));
+      vA = lit * front * (0.55 + 0.45 * tw) * (1.0 - smoothstep(0.0, 0.5, uMix));
+      vCore = vA;
+      gl_PointSize = (0.34 + 0.12 * tw) * uPix * (900.0 / -mv.z);
+      vColor = color;
+    }`, lUni));
+lights.renderOrder = 2;
+group.add(lights);
+
+/* sparks: fireworks, confetti and the sleigh's gold trail share one pool */
+const FN = 2600, fPos = new Float32Array(FN * 3), fCol = new Float32Array(FN * 3), fSize = new Float32Array(FN), fAlpha = new Float32Array(FN);
+const fVel = new Float32Array(FN * 3), fLife = new Float32Array(FN), fMax = new Float32Array(FN), fKind = new Uint8Array(FN);
+let fNext = 0;
+const fGeo = new THREE.BufferGeometry();
+fGeo.setAttribute('position', new THREE.BufferAttribute(fPos, 3));
+fGeo.setAttribute('color', new THREE.BufferAttribute(fCol, 3));
+fGeo.setAttribute('aSize', new THREE.BufferAttribute(fSize, 1));
+fGeo.setAttribute('aAlpha', new THREE.BufferAttribute(fAlpha, 1));
+const sparks = new THREE.Points(fGeo, dotMat(`
+    attribute float aSize; attribute float aAlpha; uniform float uPix;
+    varying vec3 vColor; varying float vA, vCore;
+    void main(){
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      gl_Position = projectionMatrix * mv;
+      vA = aAlpha; vCore = aAlpha * 0.9;
+      gl_PointSize = aSize * uPix * (900.0 / -mv.z);
+      vColor = color;
+    }`, { uPix: uni.uPix }));
+sparks.renderOrder = 6; sparks.frustumCulled = false;
+scene.add(sparks);
+const FW_PAL = [['#ff7aa2', '#ffd0dc'], ['#f5c04a', '#fff0b8'], ['#8fd18a', '#e4f7c8'], ['#78c6ff', '#d6efff'], ['#c79bff', '#efe0ff'], ['#ff9a5c', '#ffe0c4']].map((p) => p.map((h) => new THREE.Color(h)));
+function spark(x, y, z, vx, vy, vz, c, size, life, k) {
+  const i = fNext; fNext = (fNext + 1) % FN;
+  fPos.set([x, y, z], i * 3); fVel.set([vx, vy, vz], i * 3); fCol.set([c.r, c.g, c.b], i * 3);
+  fSize[i] = size; fLife[i] = life; fMax[i] = life; fKind[i] = k;
+}
+const visHalfW = (z) => Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * (camera.position.z - z) * camera.aspect;
+function burst(x, y, z, n = 190) {
+  const [a, b] = FW_PAL[Math.floor(Math.random() * FW_PAL.length)], c = new THREE.Color();
+  for (let k = 0; k < n; k++) {
+    const u = Math.random() * 2 - 1, th = Math.random() * TAU, s = Math.sqrt(1 - u * u), sp = 4 + Math.random() * 1.8;
+    c.copy(a).lerp(b, Math.random() * 0.7);
+    spark(x, y, z, Math.cos(th) * s * sp, u * sp + 0.6, Math.sin(th) * s * sp * 0.6, c, 0.22 + Math.random() * 0.14, 1.6 + Math.random() * 0.8, 0);
+  }
+  for (let k = 0; k < 24; k++) spark(x, y, z, (Math.random() - 0.5) * 1.2, (Math.random() - 0.5) * 1.2, 0, b, 0.42, 0.5, 0); // the flash
+}
+const pendingBursts = [];
+function fireworks() {
+  const hw = Math.min(5.2, visHalfW(1) - 1);
+  [0, 0.35, 0.7, 1.05].forEach((d, k) => pendingBursts.push({ at: uni.uTime.value + d, x: (k % 2 ? 1 : -1) * (0.8 + Math.random() * (hw - 0.8)), y: 1.5 + Math.random() * 4, z: 0.5 + Math.random() * 2 }));
+  // confetti drifting down all around
+  const c = new THREE.Color();
+  for (let k = 0; k < 220; k++) {
+    const [a, b] = FW_PAL[k % FW_PAL.length]; c.copy(k % 3 ? a : b);
+    spark((Math.random() * 2 - 1) * (hw + 1), 7 + Math.random() * 5, (Math.random() - 0.5) * 6 + 1, (Math.random() - 0.5) * 0.6, -0.8 - Math.random() * 0.8, 0, c, 0.13 + Math.random() * 0.08, 5 + Math.random() * 2, 1);
+  }
+  bunnyCheer();
+}
+function updateSparks(dt, time) {
+  while (pendingBursts.length && pendingBursts[0].at <= time) { const p = pendingBursts.shift(); burst(p.x, p.y, p.z); }
+  for (let i = 0; i < FN; i++) {
+    if (fLife[i] <= 0) { fAlpha[i] = 0; continue; }
+    fLife[i] -= dt;
+    const j = i * 3, k = fKind[i];
+    if (k === 0) { fVel[j + 1] -= 2.6 * dt; const d = Math.exp(-dt * 1.4); fVel[j] *= d; fVel[j + 1] *= d; fVel[j + 2] *= d; }
+    else if (k === 1) { fVel[j] = Math.sin(time * 2 + i) * 0.5; }
+    else { fVel[j + 1] -= 0.6 * dt; }
+    fPos[j] += fVel[j] * dt; fPos[j + 1] += fVel[j + 1] * dt; fPos[j + 2] += fVel[j + 2] * dt;
+    const f = fLife[i] / fMax[i];
+    fAlpha[i] = k === 1 ? Math.min(1, f * 4) * 0.9 : Math.pow(f, 0.7) * (0.75 + 0.25 * Math.sin(time * 30 + i));
+    if (fLife[i] <= 0) fAlpha[i] = 0;
+  }
+  fGeo.attributes.position.needsUpdate = true; fGeo.attributes.aAlpha.needsUpdate = true;
+  fGeo.attributes.color.needsUpdate = true; fGeo.attributes.aSize.needsUpdate = true;
+}
+
+/* Santa on a reindeer sleigh, drawn on a canvas and turned into particles */
+const sleighPts = (() => {
+  const W = 640, Hh = 260, c = document.createElement('canvas'); c.width = W; c.height = Hh; const g = c.getContext('2d');
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  const oval = (x, y, rx, ry, col, rot = 0) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, TAU); g.fill(); };
+  const line = (pts, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); };
+  [[78, 0], [200, 1]].forEach(([x, k]) => { // two galloping reindeer, facing left
+    const y = 128 + k * 6;
+    line([[x + 30, y + 8], [x + 46, y + 30], [x + 40, y + 52]], 6, '#9a6740'); line([[x + 20, y + 10], [x + 26, y + 36], [x + 44, y + 50]], 6, '#9a6740');
+    line([[x - 24, y + 8], [x - 44, y + 28], [x - 58, y + 32]], 6, '#9a6740'); line([[x - 16, y + 10], [x - 30, y + 34], [x - 26, y + 52]], 6, '#9a6740');
+    oval(x, y, 48, 22, '#b47c50', -0.08);
+    line([[x - 36, y - 6], [x - 50, y - 34]], 15, '#b47c50');
+    oval(x - 58, y - 42, 17, 12, '#b47c50', -0.3); oval(x - 74, y - 38, 9, 7, '#c9956a');
+    oval(x - 82, y - 37, 5.5, 5.5, k ? '#5b3a26' : '#ff3d4e');
+    line([[x - 52, y - 52], [x - 46, y - 80], [x - 58, y - 96]], 4.5, '#7a5232'); line([[x - 47, y - 74], [x - 34, y - 88]], 4, '#7a5232');
+    line([[x - 62, y - 54], [x - 70, y - 82], [x - 84, y - 92]], 4.5, '#7a5232'); line([[x - 69, y - 76], [x - 82, y - 78]], 4, '#7a5232');
+    oval(x + 48, y - 8, 8, 6, '#f3e6d4');
+    oval(x - 30, y - 18, 11, 6, '#e2b85c'); // gold collar bell
+  });
+  line([[60, 112], [180, 116], [300, 122], [348, 120]], 3, '#e2b85c'); line([[180, 116], [348, 112]], 3, '#e2b85c'); // reins
+  // sleigh
+  g.fillStyle = '#d8354a'; g.beginPath(); g.moveTo(344, 96); g.quadraticCurveTo(352, 182, 420, 186); g.lineTo(588, 186); g.quadraticCurveTo(606, 140, 600, 92); g.lineTo(560, 100); g.lineTo(560, 140); g.lineTo(400, 140); g.quadraticCurveTo(380, 120, 386, 96); g.closePath(); g.fill();
+  line([[350, 100], [358, 170], [420, 186], [588, 186], [600, 96]], 6, '#e2b85c');
+  line([[330, 206], [600, 206], [624, 196], [632, 180]], 7, '#e2b85c'); line([[330, 206], [318, 196], [322, 184]], 7, '#e2b85c');
+  line([[420, 186], [416, 206]], 6, '#e2b85c'); line([[560, 186], [564, 206]], 6, '#e2b85c');
+  // gift sack with presents poking out
+  oval(560, 74, 40, 34, '#7a9a6a'); [[536, 40, '#ff8fb0'], [566, 34, '#f5c04a'], [590, 48, '#78c6ff']].forEach(([x, y, col]) => { g.fillStyle = col; g.fillRect(x - 12, y - 12, 24, 24); });
+  // Santa
+  oval(478, 104, 40, 40, '#e0303f'); g.fillStyle = '#3a2a22'; g.fillRect(442, 112, 72, 9); g.fillStyle = '#f5c04a'; g.fillRect(470, 110, 14, 13);
+  oval(478, 140, 46, 8, '#fff7ee');
+  line([[452, 92], [428, 58], [420, 34]], 14, '#e0303f'); oval(420, 28, 10, 10, '#fff7ee'); // waving arm
+  oval(482, 56, 18, 18, '#f6cdb4'); oval(484, 78, 22, 17, '#fff7ee'); oval(470, 52, 4, 4, '#fff7ee');
+  oval(468, 54, 3.2, 3.2, '#3a2a22'); oval(474, 62, 5, 4, '#ef8a8a');
+  g.fillStyle = '#e0303f'; g.beginPath(); g.moveTo(462, 46); g.quadraticCurveTo(486, 6, 520, 24); g.quadraticCurveTo(508, 34, 504, 46); g.closePath(); g.fill();
+  oval(483, 44, 24, 6, '#fff7ee'); oval(522, 26, 8, 8, '#fff7ee');
+  const d = g.getImageData(0, 0, W, Hh).data, out = [];
+  for (let y = 0; y < Hh; y += 4) for (let x = 0; x < W; x += 4) {
+    const jx = x + Math.floor(Math.random() * 3), jy = y + Math.floor(Math.random() * 3), o = (jy * W + jx) * 4;
+    if (d[o + 3] > 140) out.push([(jx - W / 2) * 0.012, -(jy - Hh / 2) * 0.012, d[o] / 255, d[o + 1] / 255, d[o + 2] / 255]);
+  }
+  return out;
+})();
+const SN2 = sleighPts.length, sHome = new Float32Array(SN2 * 3), sFrom = new Float32Array(SN2 * 3), sP = new Float32Array(SN2 * 3), sC = new Float32Array(SN2 * 3), sSz = new Float32Array(SN2), sR = new Float32Array(SN2);
+sleighPts.forEach(([x, y, r, gg, b], i) => {
+  sHome.set([x, y, (Math.random() - 0.5) * 0.25], i * 3);
+  const a = Math.random() * TAU, rr = 3 + Math.random() * 6;
+  sFrom.set([Math.cos(a) * rr, Math.sin(a) * rr * 0.7, (Math.random() - 0.5) * 4], i * 3);
+  sC.set([Math.min(1, r * 1.05), Math.min(1, gg * 1.05), Math.min(1, b * 1.05)], i * 3);
+  sSz[i] = 0.085 + Math.random() * 0.05; sR[i] = Math.random();
+});
+const slGeo = new THREE.BufferGeometry();
+slGeo.setAttribute('position', new THREE.BufferAttribute(sP, 3));
+slGeo.setAttribute('color', new THREE.BufferAttribute(sC, 3));
+slGeo.setAttribute('aSize', new THREE.BufferAttribute(sSz, 1));
+slGeo.setAttribute('aRand', new THREE.BufferAttribute(sR, 1));
+const slUni = { uPix: uni.uPix, uTime: uni.uTime, uFade: { value: 1 } };
+const sleighDots = new THREE.Points(slGeo, dotMat(`
+    attribute float aSize; attribute float aRand; uniform float uPix, uTime, uFade;
+    varying vec3 vColor; varying float vA, vCore;
+    void main(){
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      gl_Position = projectionMatrix * mv;
+      float tw = 0.7 + 0.3 * sin(uTime * 5.0 + aRand * 50.0);
+      vA = uFade * (0.75 + 0.25 * tw); vCore = uFade * 0.35 * tw;
+      gl_PointSize = aSize * uPix * (900.0 / -mv.z);
+      vColor = color;
+    }`, slUni));
+sleighDots.frustumCulled = false;
+const sleigh = new THREE.Group(); sleigh.visible = false; sleigh.renderOrder = 7; sleigh.add(sleighDots); scene.add(sleigh);
+// photo, wish card and a present dangling from the sleigh on gold threads
+const hangLine = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([
+  new THREE.Vector3(0.6, -1.0, 0), new THREE.Vector3(0.6, -1.75, 0), new THREE.Vector3(2.1, -1.0, 0), new THREE.Vector3(2.1, -2.0, 0), new THREE.Vector3(3.15, -1.0, 0), new THREE.Vector3(3.15, -1.6, 0)]),
+  new THREE.LineBasicMaterial({ color: 0xc7962f, transparent: true }));
+sleigh.add(hangLine);
+const hangPhoto = new THREE.Mesh(cardGeo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true }));
+const hangWish = new THREE.Mesh(cardGeo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true }));
+hangPhoto.scale.setScalar(0.75); hangPhoto.position.set(2.1, -2.5, 0.05);
+hangWish.scale.setScalar(0.6); hangWish.position.set(0.6, -2.18, 0.05);
+const giftColors = [['#ef7f9f', '#f5c04a'], ['#7fb37a', '#ef7f9f'], ['#f2b84b', '#d8354a'], ['#7cb8e8', '#fff1c9'], ['#b48be0', '#f5c04a'], ['#ff9a6a', '#7fb37a']];
+const giftTex = giftColors.map(([body, rib], k) => {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d');
+  wash(g, 128, 236, 96, 12, '#d9a7b4', { seed: 600 + k, alpha: 0.3, light: 0, edge: 0 });
+  wcBox(g, 48, 82, 160, 148, body, rib, 610 + k * 3);
+  grain(g, 256, 256, 620 + k);
+  return new THREE.CanvasTexture(c);
+});
+const hangGift = new THREE.Sprite(new THREE.SpriteMaterial({ map: giftTex[0], transparent: true }));
+hangGift.center.set(0.5, 0.9); hangGift.scale.setScalar(0.85); hangGift.position.set(3.15, -1.55, 0.05);
+sleigh.add(hangPhoto, hangWish, hangGift);
+const fly = { on: false, t: 0, dropped: 0, sc: 1, xs: 0 };
+const FLY_T = 6.4;
+function refreshHangCards() {
+  [[hangPhoto, 0], [hangWish, userImgs.length ? 1 : 3]].forEach(([m, i]) => {
+    const draw = i < userImgs.length ? drawImage(userImgs[i]) : drawWish(i - userImgs.length);
+    if (m.material.map) m.material.map.dispose();
+    m.material.map = cardTexture(draw); m.material.needsUpdate = true;
+  });
+}
+function santa() {
+  if (fly.on) return fireworks();
+  refreshHangCards();
+  const hw = visHalfW(4);
+  fly.on = true; fly.t = 0; fly.dropped = 0;
+  fly.sc = Math.min(1, (hw * 1.5) / 8); fly.xs = hw * 0.55;
+  hangPhoto.visible = true;
+  sleigh.visible = true; bunnyCheer();
+}
+function sleighAt(u) { // u: 0..1 along the leap, right to left in front of the tree
+  const hw = visHalfW(4);
+  const x0 = fly.xs, x1 = -(hw + 6 * fly.sc);
+  return [x0 + (x1 - x0) * u, -0.6 + Math.sin(Math.PI * u) * 4.6 + u * 1.2, 4 + Math.sin(Math.PI * u) * 1.2];
+}
+const tmpW = new THREE.Vector3();
+function updateSleigh(dt, time) {
+  if (!fly.on) return;
+  fly.t += dt;
+  const as = Math.min(1, fly.t / 1.1), ae = ease(as); // particles gather into Santa first
+  const u = Math.max(0, (fly.t - 1.3) / (FLY_T - 1.3)), ue = u * u * (3 - 2 * u) * 0.35 + u * 0.65;
+  const [x, y, z] = sleighAt(Math.min(1, ue));
+  sleigh.position.set(x, y + Math.sin(time * 6) * 0.08 * (1 - u), z);
+  sleigh.scale.setScalar(fly.sc);
+  sleigh.rotation.z = u > 0 ? -0.22 * Math.cos(Math.PI * ue) : Math.sin(time * 3) * 0.03;
+  for (let i = 0; i < SN2; i++) {
+    const j = i * 3;
+    const lag = ease(Math.min(1, Math.max(0, as * 1.4 - sR[i] * 0.4)));
+    sP[j] = sFrom[j] + (sHome[j] - sFrom[j]) * lag + (u > 0 ? Math.sin(time * 9 + i) * 0.015 : 0);
+    sP[j + 1] = sFrom[j + 1] + (sHome[j + 1] - sFrom[j + 1]) * lag;
+    sP[j + 2] = sFrom[j + 2] + (sHome[j + 2] - sFrom[j + 2]) * lag;
+  }
+  slGeo.attributes.position.needsUpdate = true;
+  const hangOn = ease(Math.min(1, Math.max(0, (fly.t - 0.9) / 0.5)));
+  hangLine.material.opacity = hangPhoto.material.opacity = hangWish.material.opacity = hangGift.material.opacity = hangOn;
+  hangPhoto.rotation.z = Math.sin(time * 3.1) * 0.12; hangWish.rotation.z = Math.sin(time * 2.7 + 1) * 0.14;
+  slUni.uFade.value = u > 0.93 ? Math.max(0, 1 - (u - 0.93) / 0.07) : 1;
+  // a trail of gold dust behind the sleigh
+  if (u > 0 && u < 0.97) {
+    const gold = FW_PAL[1][Math.random() < 0.5 ? 0 : 1];
+    for (let k = 0; k < 4; k++) spark(x + 3.6 * fly.sc + (Math.random() - 0.5) * 0.6, y - 0.9 * fly.sc + (Math.random() - 0.5) * 0.5, z, (Math.random() - 0.5) * 0.4, -0.2 - Math.random() * 0.3, 0, gold, 0.1 + Math.random() * 0.08, 1.2 + Math.random() * 0.6, 2);
+  }
+  // drop presents onto the ground in front of the tree
+  [0.32, 0.47, 0.62].forEach((d, k) => { if (fly.dropped === k && u >= d) { fly.dropped++; dropGift(x + 0.5 * fly.sc, y - 1 * fly.sc, z); } });
+  if (u >= 1) { fly.on = false; sleigh.visible = false; }
+}
+
+/* colourful presents on the ground; tap or pinch one and a friend pops out */
+const lambTex = drawLamb();
+const POPS = [() => bunnyTex.cheer, () => bearTex.cheer, () => lambTex];
+const gifts = [];
+let giftN = 0;
+function dropGift(x, y, z) {
+  const hw = Math.min(3.4, visHalfW(3.4) - 1.6);
+  const slots = [-0.62, 0.62, 0, -0.31, 0.31].map((f) => f * hw * 1.1);
+  const used = gifts.filter((g) => !g.open).map((g) => g.tx);
+  let tx = slots.find((s) => !used.some((u) => Math.abs(u - s) < 0.5));
+  if (tx === undefined) tx = (Math.random() - 0.5) * hw * 2;
+  while (gifts.filter((g) => !g.open).length >= 4) { const old = gifts.find((g) => !g.open); old.open = true; old.t = 99; }
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: giftTex[(giftN + 1) % giftTex.length], transparent: true, depthTest: false }));
+  sp.center.set(0.5, 0.05); sp.renderOrder = 6; scene.add(sp);
+  const pop = new THREE.Sprite(new THREE.SpriteMaterial({ map: POPS[giftN % POPS.length](), transparent: true, depthTest: false }));
+  pop.center.set(0.5, 0.04); pop.renderOrder = 6; pop.visible = false; scene.add(pop);
+  giftN++;
+  gifts.push({ sp, pop, x, y, z, tx, ty: BASE + 0.05, tz: 3.4, vy: 0, landed: false, open: false, t: 0, sc: 1.35 + Math.random() * 0.2 });
+}
+function openGiftBox(gb) {
+  if (gb.open || !gb.landed) return;
+  gb.open = true; gb.t = 0; gb.pop.visible = true;
+  burst(gb.tx, gb.ty + 0.8, gb.tz, 70);
+  bunnyCheer();
+}
+function giftAt(nx, ny, maxD) {
+  let best = null, bd = maxD;
+  gifts.forEach((gb) => {
+    if (gb.open || !gb.landed) return;
+    tmpV.set(gb.tx, gb.ty + 0.55 * gb.sc, gb.tz).project(camera);
+    const d = Math.hypot(tmpV.x - nx, (tmpV.y - ny) * 0.8);
+    if (d < bd) { bd = d; best = gb; }
+  });
+  return best;
+}
+function updateGifts(dt, time) {
+  for (let k = gifts.length - 1; k >= 0; k--) {
+    const gb = gifts[k];
+    if (!gb.landed) { // fall with a little bounce
+      gb.vy -= 14 * dt; gb.y += gb.vy * dt; gb.x += (gb.tx - gb.x) * Math.min(1, dt * 2.5); gb.z += (gb.tz - gb.z) * Math.min(1, dt * 2.5);
+      if (gb.y <= gb.ty) { gb.y = gb.ty; if (gb.vy < -3) gb.vy *= -0.35; else { gb.vy = 0; gb.landed = true; gb.x = gb.tx; gb.z = gb.tz; } }
+      gb.sp.position.set(gb.x, gb.y, gb.z); gb.sp.scale.setScalar(gb.sc);
+      gb.sp.material.rotation = Math.sin(time * 8 + k) * 0.15;
+      continue;
+    }
+    if (!gb.open) {
+      const wob = Math.sin(time * 2.2 + k * 1.7);
+      gb.sp.position.set(gb.tx, gb.ty, gb.tz); gb.sp.material.rotation = wob * 0.04;
+      gb.sp.scale.set(gb.sc * (1 + Math.max(0, wob - 0.85) * 0.4), gb.sc * (1 - Math.max(0, wob - 0.85) * 0.3), 1);
+      continue;
+    }
+    gb.t += dt;
+    const t = gb.t;
+    const jig = t < 0.3 ? Math.sin(t * 60) * 0.12 : 0;
+    gb.sp.material.rotation = jig; gb.sp.material.opacity = 1 - Math.min(1, Math.max(0, (t - 0.3) / 0.5));
+    const up = ease(Math.min(1, Math.max(0, (t - 0.2) / 0.5))), out = ease(Math.min(1, Math.max(0, (t - 3.0) / 0.5)));
+    const hop = Math.abs(Math.sin((t - 0.2) * 3.2)) * 0.35 * (t > 0.7 ? 1 : 0);
+    const s = up * (1 - out) * 2.5;
+    gb.pop.position.set(gb.tx, gb.ty + up * 0.8 + hop, gb.tz + 0.1); gb.pop.scale.set(s * 0.8, s, 1);
+    gb.pop.material.rotation = Math.sin(t * 4) * 0.08;
+    if (t > 3.6) { scene.remove(gb.sp, gb.pop); gb.sp.material.dispose(); gb.pop.material.dispose(); gifts.splice(k, 1); }
+  }
+}
+
+/* a held photo or card: stopped with a wave and brought to the front */
+const held = { m: null, from: new THREE.Vector3(), g: 0, on: false, base: 0.75 };
+function holdHanging() {
+  if (!fly.on || !hangPhoto.visible || hangPhoto.material.opacity < 0.5) return false;
+  const m = new THREE.Mesh(cardGeo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, map: hangPhoto.material.map, transparent: true, depthTest: false }));
+  m.renderOrder = 11; scene.add(m);
+  hangPhoto.getWorldPosition(held.from);
+  held.m = m; held.g = 0; held.on = true; held.base = 0.75 * fly.sc;
+  hangPhoto.visible = false;
+  bunnyCheer();
+  return true;
+}
+function updateHeld(dt) {
+  if (!held.m) return;
+  held.g += ((held.on ? 1 : 0) - held.g) * Math.min(1, dt * 5);
+  const e = ease(Math.min(1, held.g));
+  held.m.position.lerpVectors(held.from, front, e);
+  held.m.quaternion.copy(camera.quaternion);
+  held.m.scale.setScalar(held.base + (2.45 - held.base) * e);
+  held.m.material.opacity = held.on ? 1 : Math.min(1, held.g * 2);
+  if (!held.on && held.g < 0.03) { scene.remove(held.m); held.m.material.dispose(); held.m = null; }
+}
+
+/* fireworks and Santa take turns: the bloom gesture or a tap on empty space */
+let celebrateN = 0;
+function celebrate() {
+  if (!intro.opened || uni.uIntro.value < 0.9) return;
+  if (celebrateN++ % 2 === 0) fireworks(); else santa();
+}
+function updateExtras(dt, time, intro01) {
+  lUni.uOn.value = ease(Math.min(1, Math.max(0, intro01 * 1.4 - 0.4)));
+  updateSparks(dt, time);
+  updateSleigh(dt, time);
+  updateGifts(dt, time);
+  updateHeld(dt);
+}
+
 /* ---------- render loop ---------- */
 const clock = new THREE.Clock();
 const ease = (x) => x * x * (3 - 2 * x);
@@ -878,7 +1289,8 @@ function frame() {
   uni.uTime.value = time;
   mix += Math.sign(target - mix) * Math.min(Math.abs(target - mix), dt / 1.5);
   uni.uMix.value = mix;
-  if (!dragging) spin += spinVel * dt * (1 - mix * 0.6);
+  if (!dragging) spin += (spinVel * (1 - mix * 0.6) + spinBoost) * dt;
+  spinBoost *= Math.exp(-dt * 1.1);
   group.rotation.y = spin;
   if (intro.opened) intro.t += dt;
   const it = intro.t, intro01 = Math.min(1, Math.max(0, (it - 0.3) / 2.2));
@@ -913,6 +1325,7 @@ function frame() {
     c.m.scale.setScalar(s);
   });
   updateFriends(dt, time, intro01, mix);
+  updateExtras(dt, time, intro01);
   drawDeco(time);
   if (hand.active) trackHands();
   renderer.render(scene, camera);
@@ -922,7 +1335,7 @@ function frame() {
 
 /* ---------- mouse, touch, keyboard ---------- */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-let down = null, lastTap = 0;
+let down = null, lastTap = 0, tapTimer = 0;
 stage.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, spin, moved: false }; stage.setPointerCapture(e.pointerId); });
 stage.addEventListener('pointermove', (e) => {
   if (!down) return;
@@ -934,23 +1347,37 @@ stage.addEventListener('pointerup', (e) => {
   const moved = down.moved; down = null; dragging = false;
   if (moved) return;
   if (!intro.opened) { openGift(); return; }
-  if (grabbed) { release(); return; }
+  if (grabbed || held.on) { release(); return; }
   ndc.set((e.clientX / stage.clientWidth) * 2 - 1, -(e.clientY / stage.clientHeight) * 2 + 1);
   ray.setFromCamera(ndc, camera);
+  const gb = giftAt(ndc.x, ndc.y, 0.16);
+  if (gb) { openGiftBox(gb); return; }
+  if (fly.on && hangPhoto.visible && ray.intersectObject(hangPhoto)[0] && holdHanging()) return;
   const hit = ray.intersectObjects(cards.map((c) => c.m))[0];
   const card = hit ? cards.find((c) => c.m === hit.object) : nearestCard(ndc.x, ndc.y, 0.08);
   if (card) { grab(card); return; }
   const now = performance.now();
-  if (now - lastTap < 350) { setScatter(target < 0.5); lastTap = 0; } else lastTap = now;
+  if (now - lastTap < 350) { clearTimeout(tapTimer); setScatter(target < 0.5); lastTap = 0; }
+  else { lastTap = now; clearTimeout(tapTimer); tapTimer = setTimeout(celebrate, 360); } // a single tap: fireworks, then Santa
 });
 window.addEventListener('keydown', (e) => {
   if (e.target.closest && e.target.closest('input')) return;
   if (e.code === 'Space') { e.preventDefault(); setScatter(target < 0.5); }
   if (e.key === 'Escape') { release(); closeSheets(); }
+  if (!intro.opened) return;
+  if (e.key === 'f' || e.key === 'F') fireworks();
+  if (e.key === 's' || e.key === 'S') santa();
 });
 
 /* ---------- hand tracking ---------- */
-const hand = { active: false, landmarker: null, stream: null, lastT: -1, open: 0, fist: 0, peace: 0, peaceUsed: false, pinchOn: false, pinchIn: 0, pinchOut: 0 };
+const hand = { active: false, landmarker: null, stream: null, lastT: -1, open: 0, fist: 0, peace: 0, peaceUsed: false, pinchOn: false, pinchIn: 0, pinchOut: 0, trail: [], waveCool: 0, bunch: 0, bunchT: 0, bloomHold: false };
+function onWave(dir) {
+  if (!intro.opened) { openGift(); return; }
+  if (held.on || grabbed) { release(); return; }
+  if (fly.on && holdHanging()) return; // stop the photo hanging from Santa's sleigh
+  if (mix > 0.5) { const c = nearestCard(0, 0.1, 0.9); if (c) { grab(c); return; } }
+  spinBoost = dir * 5; bunnyCheer();
+}
 const video = $('#video'), overlay = $('#overlay'), octx = overlay.getContext('2d'), cursor = $('#cursor');
 const status = (s) => { $('#status').textContent = s; };
 const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -1004,7 +1431,9 @@ function classify(lm) {
   const pinch = D(lm[4], lm[8]) / s;
   // peace sign: index + middle up and spread apart, ring + pinky folded
   const peace = up[0] && up[1] && !up[2] && !up[3] && D(lm[8], lm[12]) / s > 0.3;
-  return { ext, pinch, peace, x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 };
+  // all fingertips gathered at the thumb, like a closed flower bud
+  const bunched = [8, 12, 16, 20].every((k) => D(lm[k], lm[4]) / s < 0.45);
+  return { ext, pinch, peace, bunched, px: lm[9].x, x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 };
 }
 const toNdc = (x, y) => [Math.max(-1, Math.min(1, -(x - 0.5) * 2.4)), Math.max(-1, Math.min(1, -(y - 0.5) * 2.4))];
 function trackHands() {
@@ -1017,16 +1446,30 @@ function trackHands() {
   drawPreview(hands);
   status(`${t('tracking')} · ${t('hands')(hands.length)}`);
   const info = hands.map(classify);
-  let anyOpen = false, anyFist = false, anyPeace = false, pinchHand = null;
+  const now = performance.now();
+  let anyOpen = false, anyFist = false, anyPeace = false, anyBunch = false, pinchHand = null;
   info.forEach((h) => {
-    if (h.pinch < (hand.pinchOn ? 0.5 : 0.32)) { if (!pinchHand || h.pinch < pinchHand.pinch) pinchHand = h; }
+    if (h.bunched && !hand.pinchOn) anyBunch = true;
+    else if (h.pinch < (hand.pinchOn ? 0.5 : 0.32)) { if (!pinchHand || h.pinch < pinchHand.pinch) pinchHand = h; }
     else if (h.peace && h.pinch > 0.5) anyPeace = true;
     else if (h.ext >= 4 && h.pinch > 0.55) anyOpen = true;
     else if (h.ext === 0) anyFist = true;
   });
-  hand.open = anyOpen ? hand.open + 1 : 0;
+  // wave: an open hand sweeping sideways
+  const wv = info.find((h) => h.ext >= 3 && !h.bunched);
+  hand.trail = wv ? hand.trail.filter((p) => now - p.t < 320).concat({ t: now, x: wv.px }) : [];
+  if (hand.trail.length > 3 && now > hand.waveCool) {
+    const dx = hand.trail[hand.trail.length - 1].x - hand.trail[0].x;
+    if (Math.abs(dx) > 0.2) { hand.waveCool = now + 900; hand.trail = []; onWave(dx < 0 ? 1 : -1); }
+  }
+  const moving = hand.trail.length > 1 && Math.abs(hand.trail[hand.trail.length - 1].x - hand.trail[0].x) > 0.06;
+  // bloom: fingertips bunched together, then opened -> fireworks, next time Santa
+  if (anyBunch) { hand.bunch++; if (hand.bunch >= 3) hand.bunchT = now; } else hand.bunch = 0;
+  if (anyOpen && hand.bunchT && now - hand.bunchT < 900) { hand.bunchT = 0; hand.bloomHold = true; celebrate(); }
+  if (!anyOpen) hand.bloomHold = false;
+  hand.open = anyOpen && !moving && !hand.bloomHold && now > hand.waveCool - 500 ? hand.open + 1 : 0;
   hand.fist = anyFist ? hand.fist + 1 : 0;
-  if (hand.open === 5) setScatter(true);
+  if (hand.open === 7) setScatter(true);
   if (hand.fist === 6) { release(); setScatter(false); }
   // peace sign: next tree colour, once per gesture
   hand.peace = anyPeace ? hand.peace + 1 : 0;
@@ -1044,8 +1487,9 @@ function trackHands() {
   if (!hand.pinchOn && hand.pinchIn >= 2) {
     hand.pinchOn = true;
     const [nx, ny] = toNdc(pinchHand.x, pinchHand.y);
-    const c = nearestCard(nx, ny, 0.55);
-    if (c && uni.uIntro.value >= 1) grab(c);
+    const gb = giftAt(nx, ny, 0.3);
+    if (gb) openGiftBox(gb);
+    else { const c = nearestCard(nx, ny, 0.55); if (c && uni.uIntro.value >= 1) grab(c); }
   }
   if (hand.pinchOn && hand.pinchOut >= 3) { hand.pinchOn = false; release(); }
   cursor.classList.toggle('pinch', hand.pinchOn);
@@ -1290,7 +1734,13 @@ function applyLang() {
   if (typeof syncMusic === 'function') syncMusic();
   renderSwatches();
   setCardImages();
+  fillLetter();
 }
+function fillLetter() {
+  $('#dear').textContent = t('dear')(toName);
+  const sg = $('#sign'); sg.textContent = fromName ? t('sign')(fromName) : ''; sg.hidden = !fromName;
+}
+$('#letter').addEventListener('click', openGift);
 $('#lang').addEventListener('click', () => { lang = lang === 'zh' ? 'en' : 'zh'; store.set('xtree.lang', lang); applyLang(); });
 $('#cam').addEventListener('click', startHands);
 
@@ -1342,15 +1792,24 @@ $('#file').addEventListener('change', async (e) => {
 });
 $('#clearPhotos').addEventListener('click', () => { store.del('xtree.photos'); userImgs = []; setCardImages(); toast(t('photosCleared')); });
 
-$('#share').addEventListener('click', async () => {
-  const url = location.href.split('#')[0] + '#' + theme;
-  const data = { title: 'Merry Christmas', text: t('shareText'), url };
-  if (navigator.share) {
-    try { await navigator.share(data); return; } catch (e) { if (e && e.name === 'AbortError') return; }
-  }
-  try { await navigator.clipboard.writeText(url); toast(t('copied')); return; } catch (e) {}
-  $('#shareUrl').value = url; closeSheets('#shareSheet'); $('#shareSheet').hidden = false; $('#shareUrl').select();
+const shareLink = () => {
+  const u = new URL(location.href); u.hash = theme; u.search = '';
+  const to = clipName($('#shareTo').value), from = clipName($('#shareFrom').value);
+  if (to) u.searchParams.set('to', to);
+  if (from) u.searchParams.set('from', from);
+  return u.href;
+};
+const syncShare = () => { $('#shareUrl').value = shareLink(); };
+$('#share').addEventListener('click', () => {
+  const show = $('#shareSheet').hidden; closeSheets();
+  if (!show) return;
+  if (!$('#shareFrom').value) $('#shareFrom').value = store.get('xtree.from') || fromName || '';
+  $('#shareSend').hidden = !navigator.share;
+  syncShare(); $('#shareSheet').hidden = false;
 });
+$('#shareTo').addEventListener('input', syncShare);
+$('#shareFrom').addEventListener('input', () => { store.set('xtree.from', clipName($('#shareFrom').value)); syncShare(); });
+$('#shareSend').addEventListener('click', () => { navigator.share({ title: 'Merry Christmas', text: t('shareText'), url: shareLink() }).catch(() => {}); });
 $('#copyUrl').addEventListener('click', () => {
   const inp = $('#shareUrl'); inp.select();
   const done = () => toast(t('copied'));

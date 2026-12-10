@@ -65,6 +65,30 @@ button:focus-visible,label:focus-within{outline:2px solid var(--rose);outline-of
 .linkbox{display:flex;gap:6px;margin-top:8px}
 .linkbox input{flex:1;font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#fffaf3;color:var(--ink)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.names{display:flex;gap:8px;margin-bottom:4px}
+.names label{flex:1;display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.names input{font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#fffaf3;color:var(--ink)}
+/* opening letter */
+.letter{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:max(90px,13vh);background:radial-gradient(ellipse at 50% 62%,rgba(251,245,236,.75),rgba(246,238,226,.2));cursor:pointer;transition:opacity .7s}
+.letter.out{opacity:0;pointer-events:none}
+.letter[hidden]{display:none}
+.env{position:relative;width:min(330px,84vw);height:190px;animation:envIn .9s cubic-bezier(.2,.9,.3,1.25) both}
+.env-back{position:absolute;inset:0;border-radius:10px;background:linear-gradient(160deg,#f6c9d4,#eeb2c2);box-shadow:0 10px 30px rgba(150,90,90,.18)}
+.flap{position:absolute;left:0;right:0;top:0;height:62%;background:linear-gradient(180deg,#f3bccb,#e9a5b8);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;animation:flap .6s .8s ease-in-out both;z-index:1}
+.slot{position:absolute;left:6%;right:6%;bottom:12px;height:560px;overflow:hidden;z-index:2;pointer-events:none}
+.paper{position:absolute;left:0;right:0;bottom:0;height:300px;padding:16px 18px;border-radius:6px;border:1px solid rgba(214,150,170,.45);background:radial-gradient(ellipse at 18% 12%,rgba(242,169,189,.2),transparent 45%),radial-gradient(ellipse at 88% 28%,rgba(159,188,146,.18),transparent 40%),#fffaf2;box-shadow:0 2px 12px rgba(120,80,60,.12);transform:translateY(250px);animation:rise 1.1s 1.25s cubic-bezier(.2,.8,.3,1) both;text-align:left}
+.ptitle{font:400 34px/1 "Great Vibes","Snell Roundhand",cursive;color:#c7962f;text-align:center;margin-bottom:8px}
+.dear{margin:0 0 4px;font:600 18px/1.4 "Kaiti SC","STKaiti","KaiTi",Georgia,serif;color:#9c3a5c;overflow-wrap:anywhere}
+.lbody{margin:0;font:16px/1.6 "Kaiti SC","STKaiti","KaiTi",Georgia,serif;color:var(--ink)}
+.sign{margin:6px 0 0;text-align:right;font:16px "Kaiti SC","STKaiti","KaiTi",Georgia,serif;color:#9c3a5c;overflow-wrap:anywhere}
+.sign[hidden]{display:none}
+.pocket{position:absolute;left:0;right:0;bottom:0;height:66%;border-radius:0 0 10px 10px;background:linear-gradient(170deg,#f8d3dc,#f0b7c6);clip-path:polygon(0 0,50% 48%,100% 0,100% 100%,0 100%);z-index:3}
+.seal{position:absolute;left:50%;top:56%;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f7dd8a,#c7962f);box-shadow:0 2px 6px rgba(120,80,30,.3);z-index:4}
+.go{margin:16px 0 0;font-size:13px;letter-spacing:.06em;color:#b0577a;animation:pulse 1.6s 2.3s ease-in-out infinite both}
+@keyframes envIn{from{transform:translateY(60px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes flap{to{transform:rotateX(180deg)}}
+@keyframes rise{to{transform:translateY(-62px)}}
+@keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
 @media(max-width:600px){
   .title h1{font-size:44px}
   .tools{left:12px;right:12px;max-width:none;justify-content:center;top:calc(max(14px,env(safe-area-inset-top)) + 74px)}
@@ -74,8 +98,9 @@ button:focus-visible,label:focus-within{outline:2px solid var(--rose);outline-of
   .preview{width:96px;left:auto;right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 118px)}
   .hint{font-size:11.5px;gap:2px 10px;padding:7px 12px;width:calc(100vw - 24px)}
   .hint .fb{font-size:11px}
+  .letter{padding-bottom:calc(max(12px,env(safe-area-inset-bottom)) + 128px)}
 }
-@media(prefers-reduced-motion:reduce){.toast,.cursor{transition:none}}
+@media(prefers-reduced-motion:reduce){.toast,.cursor{transition:none}.env,.flap,.paper,.go{animation:none}.flap{transform:rotateX(180deg)}.paper{transform:translateY(-62px)}}
 </style>
 </head>
 <body>
@@ -132,7 +157,12 @@ button:focus-visible,label:focus-within{outline:2px solid var(--rose);outline-of
 
 <section class="sheet" id="shareSheet" hidden>
   <h3 data-i18n="copyHint">复制这个链接发给朋友</h3>
+  <div class="names">
+    <label><span data-i18n="shareTo">收信人的名字</span><input id="shareTo" maxlength="20" autocomplete="off"></label>
+    <label><span data-i18n="shareFrom">你的名字</span><input id="shareFrom" maxlength="20" autocomplete="off"></label>
+  </div>
   <div class="linkbox"><input id="shareUrl" readonly aria-label="link"><button id="copyUrl" type="button" data-i18n="copy">复制</button></div>
+  <div class="row" style="margin-top:8px"><button id="shareSend" type="button" data-i18n="shareSend" hidden>发给朋友</button></div>
 </section>
 
 <div class="hint" id="hint">
@@ -141,9 +171,26 @@ button:focus-visible,label:focus-within{outline:2px solid var(--rose);outline-of
   <span><b data-i18n="gPeace">比耶</b><span data-i18n="gPeaceD">换颜色</span></span>
   <span><b data-i18n="gPinch">捏合拇指和食指</b><span data-i18n="gPinchD">抓起照片</span></span>
   <span><b data-i18n="gRelease">松开手指</b><span data-i18n="gReleaseD">放回照片</span></span>
-  <span class="fb" data-i18n="fallback">没有摄像头也能玩：点一下打开礼物 · 空格或双击 散开/聚拢 · 点照片 放大 · Esc 放回 · 拖动 旋转</span>
+  <span><b data-i18n="gWave">挥手</b><span data-i18n="gWaveD">转圣诞树 / 停住照片</span></span>
+  <span><b data-i18n="gBloom">五指合拢再张开</b><span data-i18n="gBloomD">礼花 / 圣诞老人</span></span>
+  <span class="fb" data-i18n="fallback">没有摄像头也能玩：点信封打开 · 点空白处 放礼花和圣诞老人 · 点礼物盒 拆礼物 · 空格或双击 散开/聚拢 · 点照片 放大 · 拖动 旋转</span>
 </div>
 
+<div class="letter" id="letter" role="dialog" aria-label="letter">
+  <div class="env">
+    <div class="env-back"></div>
+    <div class="flap"></div>
+    <div class="slot"><div class="paper">
+      <div class="ptitle">Merry Christmas</div>
+      <p class="dear" id="dear">亲爱的你：</p>
+      <p class="lbody" data-i18n="letter">圣诞快乐！这棵会发光的圣诞树是送给你的。挥挥手，看它从地上长出来吧。</p>
+      <p class="sign" id="sign" hidden></p>
+    </div></div>
+    <div class="pocket"></div>
+    <div class="seal"></div>
+  </div>
+  <p class="go" data-i18n="letterGo">挥挥手，或点一下打开</p>
+</div>
 <div class="preview" id="preview" hidden>
   <video id="video" playsinline muted></video>
   <canvas id="overlay"></canvas>
