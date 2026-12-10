@@ -1036,6 +1036,87 @@ function updateSparks(dt, time) {
   fGeo.attributes.color.needsUpdate = true; fGeo.attributes.aSize.needsUpdate = true;
 }
 
+/* a starry night sky that fills the screen while Santa flies: drawn in screen space behind everything */
+const nightUni = { uNight: { value: 0 }, uTime: uni.uTime, uPix: uni.uPix };
+const nightSky = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+  uniforms: nightUni, transparent: true, depthWrite: false,
+  vertexShader: `varying vec2 vP; void main(){ vP = position.xy; gl_Position = vec4(position.xy, 0.99995, 1.0); }`,
+  fragmentShader: `uniform float uNight; varying vec2 vP;
+    void main(){
+      float h = vP.y * 0.5 + 0.5;
+      vec3 top = vec3(0.035, 0.05, 0.16), mid = vec3(0.09, 0.08, 0.25), low = vec3(0.24, 0.15, 0.33);
+      vec3 c = h > 0.45 ? mix(mid, top, (h - 0.45) / 0.55) : mix(low, mid, h / 0.45);
+      float band = exp(-pow((vP.y - vP.x * 0.35 - 0.25) * 3.2, 2.0)) * 0.07; // a faint milky way
+      gl_FragColor = vec4(c + vec3(0.55, 0.55, 0.75) * band, uNight * 0.9);
+    }`,
+}));
+nightSky.frustumCulled = false; nightSky.renderOrder = -10; scene.add(nightSky);
+const STN = 760, stScr = new Float32Array(STN * 2), stCol = new Float32Array(STN * 3), stSz = new Float32Array(STN), stR = new Float32Array(STN);
+const STCOL = ['#ffffff', '#fff3cf', '#ffe08a', '#d6e6ff', '#ffd6e6'].map((h) => new THREE.Color(h));
+for (let i = 0; i < STN; i++) {
+  stScr.set([Math.random() * 2 - 1, 1 - Math.pow(Math.random(), 1.35) * 2], i * 2);
+  const c = STCOL[i % 7 === 0 ? 2 : i % STCOL.length]; stCol.set([c.r, c.g, c.b], i * 3);
+  stSz[i] = i % 23 === 0 ? 9 + Math.random() * 4 : 2 + Math.pow(Math.random(), 2.2) * 5; stR[i] = Math.random();
+}
+const stGeo = new THREE.BufferGeometry();
+stGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(STN * 3), 3));
+stGeo.setAttribute('aScr', new THREE.BufferAttribute(stScr, 2));
+stGeo.setAttribute('color', new THREE.BufferAttribute(stCol, 3));
+stGeo.setAttribute('aSize', new THREE.BufferAttribute(stSz, 1));
+stGeo.setAttribute('aRand', new THREE.BufferAttribute(stR, 1));
+const stars = new THREE.Points(stGeo, dotMat(`
+    attribute vec2 aScr; attribute float aSize; attribute float aRand; uniform float uTime, uPix, uNight;
+    varying vec3 vColor; varying float vA, vCore;
+    void main(){
+      float on = clamp(uNight * 1.6 - aRand * 0.6, 0.0, 1.0); // stars come out one by one
+      float tw = 0.5 + 0.5 * sin(uTime * (1.3 + aRand * 3.2) + aRand * 60.0);
+      gl_Position = vec4(aScr, 0.9999, 1.0);
+      vA = on * (0.35 + 0.65 * tw); vCore = vA;
+      gl_PointSize = aSize * uPix * (0.75 + 0.45 * tw);
+      vColor = color;
+    }`, nightUni));
+stars.frustumCulled = false; stars.renderOrder = -9; scene.add(stars);
+// shooting stars streaking across the night
+const MTN = 4, MTD = 26, mtPos = new Float32Array(MTN * MTD * 3), mtCol = new Float32Array(MTN * MTD * 3), mtSz = new Float32Array(MTN * MTD), mtA = new Float32Array(MTN * MTD);
+const meteors = Array.from({ length: MTN }, () => ({ t: 1, x: 0, y: 0, life: 1 }));
+for (let i = 0; i < MTN * MTD; i++) { const k = (i % MTD) / MTD; mtCol.set([1, 0.95 - k * 0.15, 0.85 - k * 0.2], i * 3); mtSz[i] = (1 - k) * 6 + 1.5; }
+const mtGeo = new THREE.BufferGeometry();
+mtGeo.setAttribute('position', new THREE.BufferAttribute(mtPos, 3));
+mtGeo.setAttribute('color', new THREE.BufferAttribute(mtCol, 3));
+mtGeo.setAttribute('aSize', new THREE.BufferAttribute(mtSz, 1));
+mtGeo.setAttribute('aAlpha', new THREE.BufferAttribute(mtA, 1));
+const meteorDots = new THREE.Points(mtGeo, dotMat(`
+    attribute float aSize; attribute float aAlpha; uniform float uPix;
+    varying vec3 vColor; varying float vA, vCore;
+    void main(){ gl_Position = vec4(position.xy, 0.9998, 1.0); vA = aAlpha; vCore = aAlpha; gl_PointSize = aSize * uPix; vColor = color; }`, { uPix: uni.uPix }));
+meteorDots.frustumCulled = false; meteorDots.renderOrder = -8; scene.add(meteorDots);
+let nextMeteor = 0;
+function updateNight(dt, time) {
+  const want = fly.on || (held.on && held.fromSleigh) ? 1 : 0;
+  const n = nightUni.uNight;
+  n.value = want ? Math.min(1, n.value + dt * 1.1) : Math.max(0, n.value - dt * 0.55);
+  nightSky.visible = stars.visible = meteorDots.visible = n.value > 0.001;
+  document.body.classList.toggle('night', n.value > 0.35); // keep the line under the title readable on the night sky
+  if (!nightSky.visible) return;
+  if (want && n.value > 0.6 && time > nextMeteor) {
+    const m = meteors.find((q) => q.t >= q.life);
+    if (m) { m.t = 0; m.life = 0.8 + Math.random() * 0.5; m.x = -0.2 + Math.random() * 1.3; m.y = 0.45 + Math.random() * 0.55; m.sp = 2.2 + Math.random() * 1.2; }
+    nextMeteor = time + 0.5 + Math.random() * 1.1;
+  }
+  const ax = 1 / Math.max(0.3, camera.aspect); // same angle on screen whatever the shape of the window
+  meteors.forEach((m, mi) => {
+    m.t += dt;
+    const f = Math.min(1, m.t / m.life), fade = Math.sin(Math.PI * f) * n.value;
+    const dx = -ax, dy = -0.55, hx = m.x + dx * m.sp * m.t * 0.5, hy = m.y + dy * m.sp * m.t * 0.5;
+    for (let k = 0; k < MTD; k++) {
+      const i = mi * MTD + k, back = k * 0.011 * (0.4 + f);
+      mtPos[i * 3] = hx - dx * back; mtPos[i * 3 + 1] = hy - dy * back;
+      mtA[i] = m.t < m.life ? fade * (1 - k / MTD) : 0;
+    }
+  });
+  mtGeo.attributes.position.needsUpdate = true; mtGeo.attributes.aAlpha.needsUpdate = true;
+}
+
 /* Santa on a reindeer sleigh, drawn on a canvas and turned into particles */
 const sleighPts = (() => {
   const W = 640, Hh = 260, c = document.createElement('canvas'); c.width = W; c.height = Hh; const g = c.getContext('2d');
@@ -1044,14 +1125,14 @@ const sleighPts = (() => {
   const line = (pts, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); };
   [[78, 0], [200, 1]].forEach(([x, k]) => { // two galloping reindeer, facing left
     const y = 128 + k * 6;
-    line([[x + 30, y + 8], [x + 46, y + 30], [x + 40, y + 52]], 6, '#9a6740'); line([[x + 20, y + 10], [x + 26, y + 36], [x + 44, y + 50]], 6, '#9a6740');
-    line([[x - 24, y + 8], [x - 44, y + 28], [x - 58, y + 32]], 6, '#9a6740'); line([[x - 16, y + 10], [x - 30, y + 34], [x - 26, y + 52]], 6, '#9a6740');
-    oval(x, y, 48, 22, '#b47c50', -0.08);
-    line([[x - 36, y - 6], [x - 50, y - 34]], 15, '#b47c50');
-    oval(x - 58, y - 42, 17, 12, '#b47c50', -0.3); oval(x - 74, y - 38, 9, 7, '#c9956a');
+    line([[x + 30, y + 8], [x + 46, y + 30], [x + 40, y + 52]], 7, '#b67a45'); line([[x + 20, y + 10], [x + 26, y + 36], [x + 44, y + 50]], 7, '#b67a45');
+    line([[x - 24, y + 8], [x - 44, y + 28], [x - 58, y + 32]], 7, '#b67a45'); line([[x - 16, y + 10], [x - 30, y + 34], [x - 26, y + 52]], 7, '#b67a45');
+    oval(x, y, 48, 22, '#cf9158', -0.08); oval(x + 4, y + 8, 34, 9, '#f0d2a8', -0.08); // belly
+    line([[x - 36, y - 6], [x - 50, y - 34]], 15, '#cf9158');
+    oval(x - 58, y - 42, 17, 12, '#cf9158', -0.3); oval(x - 74, y - 38, 9, 7, '#e2b07c');
     oval(x - 82, y - 37, 5.5, 5.5, k ? '#5b3a26' : '#ff3d4e');
-    line([[x - 52, y - 52], [x - 46, y - 80], [x - 58, y - 96]], 4.5, '#7a5232'); line([[x - 47, y - 74], [x - 34, y - 88]], 4, '#7a5232');
-    line([[x - 62, y - 54], [x - 70, y - 82], [x - 84, y - 92]], 4.5, '#7a5232'); line([[x - 69, y - 76], [x - 82, y - 78]], 4, '#7a5232');
+    line([[x - 52, y - 52], [x - 46, y - 80], [x - 58, y - 96]], 5.5, '#e0b14a'); line([[x - 47, y - 74], [x - 34, y - 88]], 5, '#e0b14a');
+    line([[x - 62, y - 54], [x - 70, y - 82], [x - 84, y - 92]], 5.5, '#e0b14a'); line([[x - 69, y - 76], [x - 82, y - 78]], 5, '#e0b14a');
     oval(x + 48, y - 8, 8, 6, '#f3e6d4');
     oval(x - 30, y - 18, 11, 6, '#e2b85c'); // gold collar bell
   });
@@ -1126,7 +1207,7 @@ const hangGift = new THREE.Sprite(new THREE.SpriteMaterial({ map: giftTex[0], tr
 hangGift.center.set(0.5, 0.9); hangGift.scale.setScalar(0.85); hangGift.position.set(3.15, -1.55, 0.05);
 sleigh.add(hangPhoto, hangWish, hangGift);
 const fly = { on: false, t: 0, dropped: 0, sc: 1, xs: 0 };
-const FLY_T = 6.4;
+const FLY_T = 7.4, FLY_IN = 1.2;
 function refreshHangCards() {
   [[hangPhoto, 0], [hangWish, userImgs.length ? 1 : 3]].forEach(([m, i]) => {
     const draw = i < userImgs.length ? drawImage(userImgs[i]) : drawWish(i - userImgs.length);
@@ -1143,21 +1224,24 @@ function santa() {
   hangPhoto.visible = true;
   sleigh.visible = true; bunnyCheer();
 }
-function sleighAt(u) { // u: 0..1 along the leap, right to left in front of the tree
-  const hw = visHalfW(4);
-  const x0 = fly.xs, x1 = -(hw + 6 * fly.sc);
-  return [x0 + (x1 - x0) * u, -0.6 + Math.sin(Math.PI * u) * 4.6 + u * 1.2, 4 + Math.sin(Math.PI * u) * 1.2];
+function sleighAt(u) { // u: 0..1, out of the sky far behind on the right, swooping past the front of the tree, up and away on the left
+  const hw = visHalfW(4), v = 1 - u;
+  const P = [[hw * 1.05, 6.2, -7], [hw * 0.15, -3.4, 11], [-(hw + 6.5 * fly.sc), 5.2, 3]];
+  return [0, 1, 2].map((k) => v * v * P[0][k] + 2 * v * u * P[1][k] + u * u * P[2][k]);
 }
 const tmpW = new THREE.Vector3();
+const STDUST = ['#ffe9a8', '#ffffff', '#cfe3ff', '#ffc4dc'].map((h) => new THREE.Color(h));
 function updateSleigh(dt, time) {
   if (!fly.on) return;
   fly.t += dt;
-  const as = Math.min(1, fly.t / 1.1), ae = ease(as); // particles gather into Santa first
-  const u = Math.max(0, (fly.t - 1.3) / (FLY_T - 1.3)), ue = u * u * (3 - 2 * u) * 0.35 + u * 0.65;
+  const as = Math.min(1, fly.t / 1.1), ae = ease(as); // stars far up in the sky gather into Santa first
+  const u = Math.max(0, (fly.t - FLY_IN) / (FLY_T - FLY_IN)), ue = u * u * (3 - 2 * u) * 0.35 + u * 0.65;
   const [x, y, z] = sleighAt(Math.min(1, ue));
-  sleigh.position.set(x, y + Math.sin(time * 6) * 0.08 * (1 - u), z);
+  sleigh.position.set(x, y + Math.sin(time * 6) * 0.08, z);
   sleigh.scale.setScalar(fly.sc);
-  sleigh.rotation.z = u > 0 ? -0.22 * Math.cos(Math.PI * ue) : Math.sin(time * 3) * 0.03;
+  const [x2, y2] = sleighAt(Math.min(1, ue + 0.02));
+  const pitch = Math.atan2(y2 - y, x - x2 + 1e-4); // nose up while climbing, down while swooping
+  sleigh.rotation.z = Math.max(-0.42, Math.min(0.42, pitch * 0.7)) + Math.sin(time * 3) * 0.03;
   for (let i = 0; i < SN2; i++) {
     const j = i * 3;
     const lag = ease(Math.min(1, Math.max(0, as * 1.4 - sR[i] * 0.4)));
@@ -1171,12 +1255,19 @@ function updateSleigh(dt, time) {
   hangPhoto.rotation.z = Math.sin(time * 3.1) * 0.12; hangWish.rotation.z = Math.sin(time * 2.7 + 1) * 0.14;
   slUni.uFade.value = u > 0.93 ? Math.max(0, 1 - (u - 0.93) / 0.07) : 1;
   // a trail of gold dust behind the sleigh
-  if (u > 0 && u < 0.97) {
-    const gold = FW_PAL[1][Math.random() < 0.5 ? 0 : 1];
-    for (let k = 0; k < 4; k++) spark(x + 3.6 * fly.sc + (Math.random() - 0.5) * 0.6, y - 0.9 * fly.sc + (Math.random() - 0.5) * 0.5, z, (Math.random() - 0.5) * 0.4, -0.2 - Math.random() * 0.3, 0, gold, 0.1 + Math.random() * 0.08, 1.2 + Math.random() * 0.6, 2);
+  if (fly.t > 0.6 && u < 0.97) {
+    sleigh.updateMatrixWorld();
+    [[3.6, -0.95, 5], [0.6, -0.95, 3], [-2.6, -0.65, 2], [-1.2, -0.6, 2]].forEach(([lx, ly, n]) => {
+      tmpW.set(lx, ly, 0); sleigh.localToWorld(tmpW);
+      for (let k = 0; k < n; k++) {
+        const r = Math.random(), c = r < 0.45 ? STDUST[0] : r < 0.75 ? STDUST[1] : r < 0.9 ? STDUST[2] : STDUST[3];
+        const big = Math.random() < 0.12;
+        spark(tmpW.x + (Math.random() - 0.5) * 0.5, tmpW.y + (Math.random() - 0.5) * 0.4, tmpW.z, (Math.random() - 0.5) * 0.5, -0.15 - Math.random() * 0.35, 0, c, big ? 0.3 : 0.09 + Math.random() * 0.09, 1.4 + Math.random() * 1.1, 2);
+      }
+    });
   }
   // drop presents onto the ground in front of the tree
-  [0.32, 0.47, 0.62].forEach((d, k) => { if (fly.dropped === k && u >= d) { fly.dropped++; dropGift(x + 0.5 * fly.sc, y - 1 * fly.sc, z); } });
+  [0.4, 0.5, 0.6].forEach((d, k) => { if (fly.dropped === k && u >= d) { fly.dropped++; dropGift(x + 0.5 * fly.sc, y - 1 * fly.sc, z); } });
   if (u >= 1) { fly.on = false; sleigh.visible = false; }
 }
 
@@ -1251,7 +1342,7 @@ function holdHanging() {
   const m = new THREE.Mesh(cardGeo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, map: hangPhoto.material.map, transparent: true, depthTest: false }));
   m.renderOrder = 11; scene.add(m);
   hangPhoto.getWorldPosition(held.from);
-  held.m = m; held.g = 0; held.on = true; held.base = 0.75 * fly.sc;
+  held.m = m; held.g = 0; held.on = true; held.base = 0.75 * fly.sc; held.fromSleigh = true;
   hangPhoto.visible = false;
   bunnyCheer();
   return true;
@@ -1277,6 +1368,7 @@ function updateExtras(dt, time, intro01) {
   lUni.uOn.value = ease(Math.min(1, Math.max(0, intro01 * 1.4 - 0.4)));
   updateSparks(dt, time);
   updateSleigh(dt, time);
+  updateNight(dt, time);
   updateGifts(dt, time);
   updateHeld(dt);
 }

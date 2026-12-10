@@ -21,6 +21,8 @@ html,body{margin:0;height:100%;background:#f6eee2;color:var(--ink);font:15px/1.5
 #stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#fbf5ec 0%,#f6eee2 60%,#efe2d2 100%);touch-action:none}
 #stage canvas{display:block;width:100%;height:100%}
 .title{position:fixed;left:0;right:0;top:max(14px,env(safe-area-inset-top));text-align:center;pointer-events:none;z-index:2}
+.title p{transition:color .8s}
+body.night .title p{color:#f3e6cc}
 .title h1{margin:0;font:400 clamp(40px,7vw,78px)/1.05 "Great Vibes","Snell Roundhand","Brush Script MT",cursive;background:linear-gradient(180deg,#e6bf62 10%,#c7962f 50%,#9a6a1f 95%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(255,250,240,.9))}
 .title p{margin:2px 0 0;font-size:13px;letter-spacing:.08em;color:var(--muted)}
 .tools{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:min(560px,60vw);z-index:5}

@@ -7,7 +7,7 @@ A particle Christmas tree you control with your hands through the webcam. It ope
 - Opening letter addressed to the person who gets the link (`?to=Name&from=Name`, set in the Share sheet); wave or tap to open it, then the gift box opens and the lit tree grows up from the ground
 - Fairy lights wound round the tree that switch on from the bottom up
 - Wave: spins the tree; in galaxy mode or while Santa flies past, it stops a photo and brings it to the front
-- Bunch your fingertips, then open your hand: fireworks and confetti; do it again and a particle Santa on a reindeer sleigh leaps past the tree with a photo, a wish card and a present hanging from it, dropping colourful presents (without a camera, tap empty space; keys F and S)
+- Bunch your fingertips, then open your hand: fireworks and confetti; do it again and the sky turns to a starry night with shooting stars while a particle Santa on a reindeer sleigh flies out of the stars, swoops past the tree trailing stardust, with a photo, a wish card and a present hanging from it, dropping colourful presents (without a camera, tap empty space; keys F and S)
 - Tap or pinch a present on the ground: the bunny, the bear or an original lamb pops out
 - Cards show who the tree is from and to when names are in the link
 - 3D particle tree (Three.js) with garlands, ornaments, a glowing star, falling snow and 20 cards
@@ -64,7 +64,7 @@ The wish cards are drawn in code; there are no bundled photos.
 - 分享按钮：手机上弹出系统分享，电脑上复制链接；链接会带上当前颜色，照片不会被分享
 - 开场有一封信，写着收网页的人的名字（分享时填名字，名字放在链接里）；挥手或点一下打开，亮着灯的圣诞树从地上长出来
 - 挥手转圣诞树；星河模式或圣诞老人飞过时，挥手停住一张照片放大
-- 五指合拢再张开放礼花；再来一次，粒子拼成的圣诞老人坐麋鹿车从树前跃过，挂着照片、贺卡和礼物，并丢下彩色礼物盒
+- 五指合拢再张开放礼花；再来一次，天空变成满天星辰的夜空，还有流星，粒子拼成的圣诞老人坐麋鹿雪橇从星空飞出来，拖着星尘从树前掠过，挂着照片、贺卡和礼物，并丢下彩色礼物盒
 - 点或捏礼物盒，会跳出小兔子、小熊或原创小羊
 - 没有摄像头也能玩：点信封打开，点空白处放礼花和圣诞老人，点礼物盒拆礼物，空格或双击散开/聚拢，点照片放大，Esc 放回，拖动旋转
 
