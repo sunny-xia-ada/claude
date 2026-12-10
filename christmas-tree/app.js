@@ -970,15 +970,18 @@ async function startHands() {
   $('#preview').hidden = false;
   if (!hand.landmarker) {
     status(t('loading'));
+    let stage = 'import';
     try {
       const base = new URL('vendor/', location.href).href;
-      const vision = await import(base + 'mediapipe/vision_bundle.mjs');
+      const vision = await import(base + 'mediapipe/vision_bundle.js');
+      stage = 'wasm';
       const files = await vision.FilesetResolver.forVisionTasks(base + 'mediapipe/wasm');
+      stage = 'model';
       const opts = (delegate) => ({ baseOptions: { modelAssetPath: base + 'hand_landmarker.task', delegate }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: 0.6, minTrackingConfidence: 0.5 });
       hand.landmarker = await vision.HandLandmarker.createFromOptions(files, opts('GPU')).catch(() => vision.HandLandmarker.createFromOptions(files, opts('CPU')));
       face.vision = vision; face.files = files; face.base = base;
     } catch (e) {
-      console.error(e); status(''); toast(t('modelFail')); stopHands(); return;
+      console.error(e); status(''); toast(t('modelFail') + ' [' + stage + ']'); stopHands(); return;
     }
   }
   hand.active = true;
