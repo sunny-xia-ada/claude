@@ -1488,7 +1488,7 @@ window.addEventListener('keydown', (e) => {
 });
 
 /* ---------- hand tracking ---------- */
-const hand = { active: false, landmarker: null, stream: null, lastT: -1, open: 0, fist: 0, peace: 0, peaceUsed: false, pinchOn: false, pinchIn: 0, pinchOut: 0, trail: [], waveCool: 0, bunch: 0, bunchT: 0, bunchSeen: 0, bloomHold: false };
+const hand = { active: false, landmarker: null, stream: null, lastT: -1, open: 0, fist: 0, peace: 0, peaceUsed: false, pinchOn: false, pinchT: 0, pinchOut: 0, trail: [], waveCool: 0, bunch: 0, bunchT: 0, bunchSeen: 0, bloomHold: false };
 function onWave(dir) {
   if (!intro.opened) { openGift(); return; }
   if (held.on || grabbed) { release(); return; }
@@ -1552,9 +1552,10 @@ function classify(lm) {
   const peace = up[0] && up[1] && !up[2] && !up[3] && D(lm[8], lm[12]) / s > 0.3;
   // all fingertips gathered at the thumb, like a closed flower bud
   const bunched = [8, 12, 16, 20].every((k) => D(lm[k], lm[4]) / s < 0.5);
-  // a grab pinch keeps the middle finger away from the thumb and at least one of middle, ring, pinky up;
-  // a fist (no finger up, middle tip at the thumb) and a closing bud fail both, so they never grab
-  const midFar = D(lm[12], lm[4]) / s > 0.5 && (up[1] + up[2] + up[3]) >= 1;
+  // a grab pinch: thumb meets the index tip out in front of the hand, any way the other fingers rest.
+  // in a fist the index tip curls back into the palm (no further from the wrist than its knuckle),
+  // and in a closing bud the middle tip is at the thumb too, so neither counts
+  const midFar = D(lm[12], lm[4]) / s > 0.35 && D(lm[0], lm[8]) > D(lm[0], lm[5]) * 1.1;
   return { ext, pinch, peace, bunched, midFar, px: lm[9].x, x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 };
 }
 const toNdc = (x, y) => [Math.max(-1, Math.min(1, -(x - 0.5) * 2.4)), Math.max(-1, Math.min(1, -(y - 0.5) * 2.4))];
@@ -1572,7 +1573,7 @@ function trackHands() {
   let anyOpen = false, anyFist = false, anyPeace = false, anyBunch = false, pinchHand = null;
   info.forEach((h) => {
     if (h.bunched && !hand.pinchOn) anyBunch = true;
-    else if (h.pinch < (hand.pinchOn ? 0.55 : 0.38) && (hand.pinchOn || h.midFar)) { if (!pinchHand || h.pinch < pinchHand.pinch) pinchHand = h; }
+    else if (h.pinch < (hand.pinchOn ? 0.6 : 0.42) && (hand.pinchOn || h.midFar)) { if (!pinchHand || h.pinch < pinchHand.pinch) pinchHand = h; }
     else if (h.peace && h.pinch > 0.5) anyPeace = true;
     else if (h.ext >= 4 && h.pinch > 0.55) anyOpen = true;
     else if (h.ext === 0) anyFist = true;
@@ -1606,14 +1607,16 @@ function trackHands() {
     cursor.style.top = ((1 - ny) / 2 * stage.clientHeight) + 'px';
   } else cursor.hidden = true;
   // one missed camera frame no longer restarts the count, so a pinch holds on slower phones
-  if (pinchHand) { hand.pinchIn++; hand.pinchOut = 0; } else { hand.pinchOut++; hand.pinchIn = Math.max(0, hand.pinchIn - 1); }
-  if (!hand.pinchOn && pinchHand && hand.pinchIn >= 3 && now - hand.bunchSeen > 400) { // never right around a bloom
+  // a pinch streak survives one missed camera frame, so slower phones still hold it
+  if (pinchHand) { if (hand.pinchOut > 1 || !hand.pinchT) hand.pinchT = now; hand.pinchOut = 0; } else hand.pinchOut++;
+  // held about a quarter second, and no bud just before: a hand closing into a bud passes through a pinch for a moment
+  if (!hand.pinchOn && pinchHand && now - hand.pinchT > 250 && now - hand.bunchSeen > 450) {
     hand.pinchOn = true;
     const [nx, ny] = toNdc(pinchHand.x, pinchHand.y);
     const gb = giftAt(nx, ny, 0.3);
     if (gb) openGiftBox(gb);
     else if (fly.on && holdHanging()) {} // the photo hanging from Santa's sleigh
-    else { const c = nearestCard(nx, ny, 0.6); if (c && uni.uIntro.value >= 1) grab(c); } // the card nearest the pinch
+    else { const c = nearestCard(nx, ny, 1.2); if (c && uni.uIntro.value >= 1) grab(c); } // the card nearest the pinch, wherever the dot is
   }
   if (hand.pinchOn && hand.pinchOut >= 4) { hand.pinchOn = false; release(); }
   cursor.classList.toggle('pinch', hand.pinchOn);
