@@ -2,6 +2,11 @@
 
 A particle Christmas tree you control with your hands through the webcam. It opens on a gift box: open your hand (or tap) and the box opens to reveal the tree and a sky full of stars. Open your palm and the tree bursts into a galaxy of light with photo cards floating in it; make a fist and it rebuilds; pinch thumb and index finger to grab a photo and enlarge it, then let go to put it back.
 
+## Two looks
+
+- `index.html`: the hand-painted watercolour tree
+- `dreamy.html`: a dreamy pastel tree with feathery drooping tiers, snowy tips, warm gold lights, crystal drops, bows, stars, snowflakes and pearls, sheer rainbow ribbons swirling round it, a visible trunk on a glittery snow mound and a hazy bokeh background. Five palettes: peach & blue, lavender, frosty lilac, classic green with red bows, and pastel rainbow. Santa's sleigh turns pearly and rose-pink under a rose-violet night sky. Everything else (gestures, letter, cards, presents, recording) works the same.
+
 ## Features
 
 - Opening letter addressed to the person who gets the link (`?to=Name&from=Name`, set in the Share sheet); wave or tap to open it, then the gift box opens and the lit tree grows up from the ground

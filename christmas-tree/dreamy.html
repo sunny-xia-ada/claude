@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#f6eee2">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merry Christmas</title>
+<meta name="description" content="A gesture-controlled particle Christmas tree.">
+<style>
+/*
+VOICE: gentle and hand-painted, like a watercolour Christmas card
+IDEA: a painted tree on warm paper that can burst into a galaxy of pigment and gold flecks
+PICTURE: full-screen 3D watercolour tree, photo cards hung among the washes, a hand-drawn bunny and bear
+COLOUR and TYPE: warm cream paper, sage, blush pink and gold; deep gold script title, warm brown text
+LAYOUT: title top centre, tools top right, gesture hints bottom, camera preview bottom left
+*/
+@font-face{font-family:"Great Vibes";src:url(fonts/great-vibes.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--gold:#c7962f;--rose:#e58fab;--ink:#5a3f33;--muted:rgba(90,63,51,.66);--panel:rgba(253,248,241,.82);--line:rgba(214,150,170,.45)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#f6e2dc;color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#fbefe8 0%,#f6e2dc 60%,#efd4d4 100%);touch-action:none}
+#stage canvas{display:block;width:100%;height:100%}
+.title{position:fixed;left:0;right:0;top:max(14px,env(safe-area-inset-top));text-align:center;pointer-events:none;z-index:2}
+.title p{transition:color .8s}
+body.night .title p{color:#f3e6cc}
+.title h1{margin:0;font:400 clamp(40px,7vw,78px)/1.05 "Great Vibes","Snell Roundhand","Brush Script MT",cursive;background:linear-gradient(180deg,#e6bf62 10%,#c7962f 50%,#9a6a1f 95%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(255,250,240,.9))}
+.title p{margin:2px 0 0;font-size:13px;letter-spacing:.08em;color:var(--muted)}
+.tools{position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:min(560px,60vw);z-index:5}
+.tools button,.tools label,.sheet button{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:13px;min-height:36px;padding:6px 12px;border-radius:999px;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);white-space:nowrap}
+.tools button:hover,.tools label:hover,.sheet button:hover{border-color:var(--rose)}
+button:focus-visible,label:focus-within{outline:2px solid var(--rose);outline-offset:2px}
+#cam.on{background:rgba(229,143,171,.2);border-color:var(--rose)}
+.sheet{position:fixed;top:calc(max(12px,env(safe-area-inset-top)) + 46px);right:max(12px,env(safe-area-inset-right));z-index:6;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);max-width:min(380px,calc(100vw - 24px))}
+.sheet[hidden]{display:none}
+.sheet h3{margin:0 0 8px;font-size:12px;font-weight:500;color:var(--muted)}
+.sw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 6px}
+.sw button{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:2px;min-height:0;font-size:11px;color:var(--muted);backdrop-filter:none}
+.sw i{display:block;width:30px;height:30px;border-radius:50%;border:2px solid transparent}
+.sw i{box-shadow:0 0 0 1px rgba(90,63,51,.15)}.sw button[aria-pressed=true] i{border-color:var(--ink)}
+.sw button[aria-pressed=true]{color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row+.row{margin-top:8px}
+.hint{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:3;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;padding:8px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-size:13px;max-width:calc(100vw - 24px);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.hint b{color:#b0577a;font-weight:500;margin-right:4px}
+.hint .fb{flex-basis:100%;text-align:center;color:var(--muted);font-size:12px}
+.status{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));z-index:4;font-size:12px;color:var(--muted);max-width:34vw}
+.preview{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:168px;aspect-ratio:4/3;border-radius:12px;overflow:hidden;border:1px solid var(--line);z-index:4;background:#efe2d2}
+.preview[hidden]{display:none}
+#deco{position:fixed;left:0;top:0;width:100vw;height:170px;pointer-events:none;z-index:2}
+.preview .bcv{display:none}.preview.beauty-gl .bcv{display:block}
+.preview.beauty video{filter:brightness(1.08) contrast(.94) saturate(1.08) sepia(.08) blur(.4px)}
+.preview video,.preview canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.cursor{position:fixed;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2px solid var(--rose);box-shadow:0 0 12px rgba(229,143,171,.7);pointer-events:none;z-index:7;transition:transform .12s,background .12s}
+.cursor.pinch{transform:scale(.6);background:var(--rose)}
+.cursor[hidden]{display:none}
+.toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:9;background:rgba(253,248,241,.95);border:1px solid var(--line);box-shadow:0 6px 24px rgba(120,80,60,.15);border-radius:14px;padding:12px 18px;font-size:14px;max-width:min(420px,calc(100vw - 32px));text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.show{opacity:1}
+#recBtn.rec{background:rgba(229,100,120,.18);border-color:#d9566f}
+#recBtn.rec::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff3b30;margin-right:6px;vertical-align:1px}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;margin:0 0 10px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:#d9789a}
+#recVideo{display:block;width:100%;max-height:46vh;border-radius:10px;background:#efe2d2;margin-bottom:6px}
+.note{margin:0 0 8px;font-size:12px;color:var(--muted)}
+.sheet .btn{display:inline-flex;align-items:center;border:1px solid var(--rose);background:rgba(229,143,171,.2);color:var(--ink);text-decoration:none;font-size:13px;min-height:36px;padding:6px 14px;border-radius:999px}
+#recGo,#recShare{border-color:var(--rose);background:rgba(229,143,171,.2)}
+.sheet .btn.quiet{border-color:var(--line);background:transparent}
+.linkbox{display:flex;gap:6px;margin-top:8px}
+.linkbox input{flex:1;font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#fffaf3;color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.names{display:flex;gap:8px;margin-bottom:4px}
+.names label{flex:1;display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.names input{font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#fffaf3;color:var(--ink)}
+/* opening letter */
+.letter{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:max(90px,13vh);background:radial-gradient(ellipse at 50% 62%,rgba(253,240,240,.75),rgba(246,226,222,.2));cursor:pointer;transition:opacity .7s}
+.letter.out{opacity:0;pointer-events:none}
+.letter[hidden]{display:none}
+.env{position:relative;width:min(330px,84vw);height:190px;animation:envIn .9s cubic-bezier(.2,.9,.3,1.25) both}
+.env-back{position:absolute;inset:0;border-radius:10px;background:linear-gradient(160deg,#f6c9d4,#eeb2c2);box-shadow:0 10px 30px rgba(150,90,90,.18)}
+.flap{position:absolute;left:0;right:0;top:0;height:62%;background:linear-gradient(180deg,#f3bccb,#e9a5b8);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;animation:flap .6s .8s ease-in-out both;z-index:1}
+.slot{position:absolute;left:6%;right:6%;bottom:12px;height:560px;overflow:hidden;z-index:2;pointer-events:none}
+.paper{position:absolute;left:0;right:0;bottom:0;height:300px;padding:16px 18px;border-radius:6px;border:1px solid rgba(214,150,170,.45);background:radial-gradient(ellipse at 18% 12%,rgba(242,169,189,.2),transparent 45%),radial-gradient(ellipse at 88% 28%,rgba(159,188,146,.18),transparent 40%),#fffaf2;box-shadow:0 2px 12px rgba(120,80,60,.12);transform:translateY(250px);animation:rise 1.1s 1.25s cubic-bezier(.2,.8,.3,1) both;text-align:left}
+.ptitle{font:400 34px/1 "Great Vibes","Snell Roundhand",cursive;color:#c7962f;text-align:center;margin-bottom:8px}
+.dear{margin:0 0 4px;font:600 18px/1.4 "Kaiti SC","STKaiti","KaiTi",Georgia,serif;color:#9c3a5c;overflow-wrap:anywhere}
+.lbody{margin:0;font:16px/1.6 "Kaiti SC","STKaiti","KaiTi",Georgia,serif;color:var(--ink)}
+.sign{margin:6px 0 0;text-align:right;font:16px "Kaiti SC","STKaiti","KaiTi",Georgia,serif;color:#9c3a5c;overflow-wrap:anywhere}
+.sign[hidden]{display:none}
+.pocket{position:absolute;left:0;right:0;bottom:0;height:66%;border-radius:0 0 10px 10px;background:linear-gradient(170deg,#f8d3dc,#f0b7c6);clip-path:polygon(0 0,50% 48%,100% 0,100% 100%,0 100%);z-index:3}
+.seal{position:absolute;left:50%;top:56%;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f7dd8a,#c7962f);box-shadow:0 2px 6px rgba(120,80,30,.3);z-index:4}
+.go{margin:16px 0 0;font-size:13px;letter-spacing:.06em;color:#b0577a;animation:pulse 1.6s 2.3s ease-in-out infinite both}
+@keyframes envIn{from{transform:translateY(60px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes flap{to{transform:rotateX(180deg)}}
+@keyframes rise{to{transform:translateY(-62px)}}
+@keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
+@media(max-width:600px){
+  .title h1{font-size:44px}
+  .tools{left:12px;right:12px;max-width:none;justify-content:center;top:calc(max(14px,env(safe-area-inset-top)) + 74px)}
+  .tools button,.tools label{min-height:34px;padding:5px 10px;font-size:12px}
+  .sheet{top:calc(max(14px,env(safe-area-inset-top)) + 160px);left:12px;right:12px;max-width:none}
+  .status{top:auto;left:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 118px);max-width:60vw}
+  .preview{width:96px;left:auto;right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 118px)}
+  .hint{font-size:11.5px;gap:2px 10px;padding:7px 12px;width:calc(100vw - 24px)}
+  .hint .fb{font-size:11px}
+  .letter{padding-bottom:calc(max(12px,env(safe-area-inset-bottom)) + 128px)}
+}
+@media(prefers-reduced-motion:reduce){.toast,.cursor{transition:none}.env,.flap,.paper,.go{animation:none}.flap{transform:rotateX(180deg)}.paper{transform:translateY(-62px)}}
+</style>
+</head>
+<body>
+<div id="stage" aria-label="Christmas tree"></div>
+
+<header class="title">
+  <h1>Merry Christmas</h1>
+  <p data-i18n="sub">张开手，送你一颗圣诞树🎄和一片星河</p>
+</header>
+
+<div class="status" id="status" aria-live="polite"></div>
+
+<nav class="tools" aria-label="tools">
+  <button id="cam" type="button" data-i18n="cam">开启手势</button>
+  <button id="toggle" type="button" data-i18n="scatter">散开</button>
+  <button id="colorBtn" type="button" aria-expanded="false" data-i18n="color">换颜色</button>
+  <button id="photoBtn" type="button" aria-expanded="false" data-i18n="photos">我的照片</button>
+  <button id="recBtn" type="button" aria-expanded="false" data-i18n="rec">录视频</button>
+  <button id="musicBtn" type="button" aria-pressed="false" data-i18n="music">开音乐</button>
+  <button id="share" type="button" data-i18n="share">分享</button>
+  <button id="lang" type="button">EN</button>
+</nav>
+
+<section class="sheet" id="colorSheet" hidden>
+  <h3 data-i18n="pickColor">圣诞树颜色</h3>
+  <div class="sw" id="swatches"></div>
+</section>
+
+<section class="sheet" id="photoSheet" hidden>
+  <h3 data-i18n="photoNote">照片只保存在你这台设备的浏览器里，不会上传</h3>
+  <div class="row">
+    <label><span data-i18n="addPhotos">添加照片</span><input id="file" class="sr" type="file" accept="image/*" multiple></label>
+    <button id="clearPhotos" type="button" data-i18n="clearPhotos">换回祝福卡片</button>
+  </div>
+</section>
+
+<section class="sheet" id="recSheet" hidden>
+  <div id="recSetup">
+    <h3 data-i18n="recTitle">录一段互动小视频，最长 60 秒</h3>
+    <label class="chk"><input type="radio" name="recMode" value="split" checked> <span data-i18n="recSplit">分镜：自拍 + 圣诞树</span></label>
+    <label class="chk"><input type="radio" name="recMode" value="tree"> <span data-i18n="recTree">只录圣诞树</span></label>
+    <label class="chk"><input id="beauty" type="checkbox" checked> <span data-i18n="beauty">自拍美颜</span></label>
+    <p class="note" data-i18n="recSplitNote">分镜会打开前置摄像头，拍下你的手势。手机竖屏是上下分镜，电脑横屏是左右分镜。背景音乐开着的话会一起录进去。</p>
+    <div class="row"><button id="recGo" type="button" data-i18n="recGo">开始录制</button></div>
+  </div>
+  <div id="recResult" hidden>
+    <h3 data-i18n="recDone">录好了</h3>
+    <video id="recVideo" controls playsinline></video>
+    <p class="note" id="recNote"></p>
+    <div class="row"><button id="recShare" type="button" data-i18n="recShare" hidden>保存到相册</button><a id="recSave" class="btn" href="#" data-i18n="recSave">保存视频</a></div>
+    <div class="row"><button id="recAgain" type="button" data-i18n="recAgain">重新录制</button><button id="recCancel" type="button" data-i18n="recCancel">不要了</button></div>
+  </div>
+</section>
+
+<section class="sheet" id="shareSheet" hidden>
+  <h3 data-i18n="copyHint">复制这个链接发给朋友</h3>
+  <div class="names">
+    <label><span data-i18n="shareTo">收信人的名字</span><input id="shareTo" maxlength="20" autocomplete="off"></label>
+    <label><span data-i18n="shareFrom">你的名字</span><input id="shareFrom" maxlength="20" autocomplete="off"></label>
+  </div>
+  <div class="linkbox"><input id="shareUrl" readonly aria-label="link"><button id="copyUrl" type="button" data-i18n="copy">复制</button></div>
+  <div class="row" style="margin-top:8px"><button id="shareSend" type="button" data-i18n="shareSend" hidden>发给朋友</button></div>
+</section>
+
+<div class="hint" id="hint">
+  <span><b data-i18n="gOpen">张开手掌</b><span data-i18n="gOpenD">炸成星河</span></span>
+  <span><b data-i18n="gFist">握拳</b><span data-i18n="gFistD">聚回圣诞树</span></span>
+  <span><b data-i18n="gPeace">比耶</b><span data-i18n="gPeaceD">换颜色</span></span>
+  <span><b data-i18n="gPinch">捏合拇指和食指</b><span data-i18n="gPinchD">抓起照片</span></span>
+  <span><b data-i18n="gRelease">松开手指</b><span data-i18n="gReleaseD">放回照片</span></span>
+  <span><b data-i18n="gWave">挥手</b><span data-i18n="gWaveD">转圣诞树 / 停住照片</span></span>
+  <span><b data-i18n="gBloom">五指合拢再张开</b><span data-i18n="gBloomD">礼花 / 圣诞老人</span></span>
+  <span class="fb" data-i18n="fallback">没有摄像头也能玩：点信封打开 · 点空白处 放礼花和圣诞老人 · 点礼物盒 拆礼物 · 空格或双击 散开/聚拢 · 点照片 放大 · 拖动 旋转</span>
+</div>
+
+<div class="letter" id="letter" role="dialog" aria-label="letter">
+  <div class="env">
+    <div class="env-back"></div>
+    <div class="flap"></div>
+    <div class="slot"><div class="paper">
+      <div class="ptitle">Merry Christmas</div>
+      <p class="dear" id="dear">亲爱的你：</p>
+      <p class="lbody" data-i18n="letter">圣诞快乐！这棵会发光的圣诞树是送给你的。挥挥手，看它从地上长出来吧。</p>
+      <p class="sign" id="sign" hidden></p>
+    </div></div>
+    <div class="pocket"></div>
+    <div class="seal"></div>
+  </div>
+  <p class="go" data-i18n="letterGo">挥挥手，或点一下打开</p>
+</div>
+<div class="preview" id="preview" hidden>
+  <video id="video" playsinline muted></video>
+  <canvas id="overlay"></canvas>
+</div>
+<div class="cursor" id="cursor" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>window.XTREE_STYLE = 'dreamy';</script>
+<script src="vendor/three.min.js"></script>
+<script src="beauty.js?v=20261211d"></script>
+<script src="music.js?v=20261211d"></script>
+<script src="app.js?v=20261211d"></script>
+</body>
+</html>
