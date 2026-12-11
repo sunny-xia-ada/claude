@@ -83,8 +83,11 @@ let theme = fromHash() || (THEMES[store.get('xtree.theme')] ? store.get('xtree.t
 
 /* ---------- three.js scene ---------- */
 const stage = $('#stage');
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-const PR = Math.min(window.devicePixelRatio || 1, 2);
+const DPR = window.devicePixelRatio || 1, PHONE = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 700;
+// soft particles need no anti-aliasing on sharp screens, and it costs a lot on phones
+const renderer = new THREE.WebGLRenderer({ antialias: DPR < 1.5 && !PHONE, alpha: true, powerPreference: 'high-performance' });
+const PR_MAX = Math.min(DPR, PHONE ? 1.5 : 2);
+let PR = PR_MAX;
 renderer.setPixelRatio(PR);
 stage.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
@@ -869,6 +872,19 @@ function nearestCard(nx, ny, maxD) {
   return best;
 }
 
+/* ---------- smoothness: draw at a lower resolution when the device can't keep up ---------- */
+const perf = { acc: 0, n: 0, next: 3, low: 0 };
+function adaptRes(rawDt, time) {
+  if (document.hidden || rawDt > 0.5) return; // ignore pauses such as a backgrounded tab
+  perf.acc += rawDt; perf.n++;
+  if (time < perf.next) return;
+  const avg = perf.acc / perf.n; perf.acc = 0; perf.n = 0; perf.next = time + 1.2;
+  let v = PR;
+  if (avg > 1 / 45 && PR > 1) v = Math.max(1, PR - 0.25);           // under ~45 fps: fewer pixels
+  else if (avg < 1 / 58 && PR < PR_MAX && ++perf.low >= 3) { v = Math.min(PR_MAX, PR + 0.25); perf.low = 0; } // steady 60: sharpen again
+  if (v !== PR) { PR = v; renderer.setPixelRatio(PR); uni.uPix.value = PR; resize(); }
+}
+
 /* ---------- layout ---------- */
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight;
@@ -914,7 +930,9 @@ function drawHang(g, ox, oy, w, k, time, leftOnly) {
 }
 const deco = document.createElement('canvas'); deco.id = 'deco'; document.body.appendChild(deco);
 const dctx = deco.getContext('2d');
+let decoTick = 0;
 function drawDeco(time) {
+  if ((decoTick++ & 1) && uni.uIntro.value >= 1) return; // the slow swing looks the same at half the rate
   const w = innerWidth, h = 170, pr = Math.min(2, devicePixelRatio || 1);
   if (deco.width !== Math.round(w * pr)) { deco.width = Math.round(w * pr); deco.height = Math.round(h * pr); }
   dctx.setTransform(pr, 0, 0, pr, 0, 0); dctx.clearRect(0, 0, w, h);
@@ -995,6 +1013,7 @@ function spark(x, y, z, vx, vy, vz, c, size, life, k) {
   const i = fNext; fNext = (fNext + 1) % FN;
   fPos.set([x, y, z], i * 3); fVel.set([vx, vy, vz], i * 3); fCol.set([c.r, c.g, c.b], i * 3);
   fSize[i] = size; fLife[i] = life; fMax[i] = life; fKind[i] = k;
+  sparksLive = true; sparks.visible = true;
 }
 const visHalfW = (z) => Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * (camera.position.z - z) * camera.aspect;
 function burst(x, y, z, n = 190) {
@@ -1018,10 +1037,14 @@ function fireworks() {
   }
   bunnyCheer();
 }
+let sparksLive = true;
 function updateSparks(dt, time) {
   while (pendingBursts.length && pendingBursts[0].at <= time) { const p = pendingBursts.shift(); burst(p.x, p.y, p.z); }
+  if (!sparksLive) return;
+  let live = 0;
   for (let i = 0; i < FN; i++) {
     if (fLife[i] <= 0) { fAlpha[i] = 0; continue; }
+    live++;
     fLife[i] -= dt;
     const j = i * 3, k = fKind[i];
     if (k === 0) { fVel[j + 1] -= 2.6 * dt; const d = Math.exp(-dt * 1.4); fVel[j] *= d; fVel[j + 1] *= d; fVel[j + 2] *= d; }
@@ -1034,6 +1057,7 @@ function updateSparks(dt, time) {
   }
   fGeo.attributes.position.needsUpdate = true; fGeo.attributes.aAlpha.needsUpdate = true;
   fGeo.attributes.color.needsUpdate = true; fGeo.attributes.aSize.needsUpdate = true;
+  sparksLive = live > 0; sparks.visible = sparksLive;
 }
 
 /* a starry night sky that fills the screen while Santa flies: drawn in screen space behind everything */
@@ -1377,7 +1401,8 @@ function updateExtras(dt, time, intro01) {
 const clock = new THREE.Clock();
 const ease = (x) => x * x * (3 - 2 * x);
 function frame() {
-  const dt = Math.min(clock.getDelta(), 0.05), time = clock.elapsedTime;
+  const rawDt = clock.getDelta(), dt = Math.min(rawDt, 0.05), time = clock.elapsedTime;
+  adaptRes(rawDt, time);
   uni.uTime.value = time;
   mix += Math.sign(target - mix) * Math.min(Math.abs(target - mix), dt / 1.5);
   uni.uMix.value = mix;
@@ -1385,6 +1410,7 @@ function frame() {
   spinBoost *= Math.exp(-dt * 1.1);
   group.rotation.y = spin;
   if (intro.opened) intro.t += dt;
+  if (intro.opened && !intro.santa && intro.t > 0.7) { intro.santa = true; santa(); } // Santa comes out right at the start
   const it = intro.t, intro01 = Math.min(1, Math.max(0, (it - 0.3) / 2.2));
   uni.uIntro.value = intro01;
   if (gift.visible) {
@@ -1471,7 +1497,8 @@ function onWave(dir) {
   spinBoost = dir * 5; bunnyCheer();
 }
 const video = $('#video'), overlay = $('#overlay'), octx = overlay.getContext('2d'), cursor = $('#cursor');
-const status = (s) => { $('#status').textContent = s; };
+let lastStatus = null;
+const status = (s) => { if (s !== lastStatus) { lastStatus = s; $('#status').textContent = s; } };
 const D = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 async function startHands() {
@@ -1496,7 +1523,7 @@ async function startHands() {
       stage = 'wasm';
       const files = await vision.FilesetResolver.forVisionTasks(base + 'mediapipe/wasm');
       stage = 'model';
-      const opts = (delegate) => ({ baseOptions: { modelAssetPath: base + 'hand_landmarker.task', delegate }, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: 0.6, minTrackingConfidence: 0.5 });
+      const opts = (delegate) => ({ baseOptions: { modelAssetPath: base + 'hand_landmarker.task', delegate }, runningMode: 'VIDEO', numHands: 1, minHandDetectionConfidence: 0.6, minTrackingConfidence: 0.5 });
       hand.landmarker = await vision.HandLandmarker.createFromOptions(files, opts('GPU')).catch(() => vision.HandLandmarker.createFromOptions(files, opts('CPU')));
       face.vision = vision; face.files = files; face.base = base;
     } catch (e) {
@@ -1591,7 +1618,8 @@ function trackHands() {
 }
 const BONES = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]];
 function drawPreview(hands) {
-  const w = overlay.width = overlay.clientWidth * PR, h = overlay.height = overlay.clientHeight * PR;
+  const w = Math.round(overlay.clientWidth * PR), h = Math.round(overlay.clientHeight * PR);
+  if (overlay.width !== w || overlay.height !== h) { overlay.width = w; overlay.height = h; } // resizing a canvas every frame is slow
   octx.clearRect(0, 0, w, h);
   octx.strokeStyle = '#f3cf7a'; octx.fillStyle = '#fff'; octx.lineWidth = 1.5 * PR;
   hands.forEach((lm) => {
@@ -1655,7 +1683,7 @@ async function loadFace() {
 // called once per new camera frame while beauty is on
 function beautyFrame() {
   if (!XBeauty.ok) return;
-  if (face.landmarker && (face.n++ % 2 === 0)) {
+  if (face.landmarker && (face.n++ % (rec.mr ? 2 : 4) === 0)) {
     try {
       const r = face.landmarker.detectForVideo(video, performance.now() + 0.5);
       const lm = r.faceLandmarks && r.faceLandmarks[0];

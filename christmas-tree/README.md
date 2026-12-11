@@ -7,6 +7,7 @@ A particle Christmas tree you control with your hands through the webcam. It ope
 - Opening letter addressed to the person who gets the link (`?to=Name&from=Name`, set in the Share sheet); wave or tap to open it, then the gift box opens and the lit tree grows up from the ground
 - Fairy lights wound round the tree that switch on from the bottom up
 - Wave: spins the tree; in galaxy mode or while Santa flies past, it stops a photo and brings it to the front
+- Right after the letter opens, the sky turns to a starry night and Santa flies out on the reindeer sleigh
 - Bunch your fingertips, then open your hand: fireworks and confetti; do it again and the sky turns to a starry night with shooting stars while a particle Santa on a reindeer sleigh flies out of the stars, swoops past the tree trailing stardust, with a photo, a wish card and a present hanging from it, dropping colourful presents (without a camera, tap empty space; keys F and S)
 - Tap or pinch a present on the ground: the bunny, the bear or an original lamb pops out
 - Cards show who the tree is from and to when names are in the link
@@ -25,6 +26,7 @@ A particle Christmas tree you control with your hands through the webcam. It ope
 - Music: a Christmas tune ("Jingle Bells", James Lord Pierpont, 1857, public domain) arranged for celesta, harp, warm strings, bass and sleigh bells with hall reverb, all synthesized live in the browser with Web Audio, so no audio file or recording is used. It starts on your first tap or key press (browsers block sound before that); the Music / Mute button turns it off and remembers the choice.
 - Share button: uses the phone's share sheet where available, otherwise copies the link. The chosen colour travels in the link (for example `#neonPink`). Photos are not shared.
 - Chinese UI by default, English toggle
+- Smooth on phones: tracks one hand, and lowers the drawing resolution by itself when a device can't keep up
 - Works without a camera: tap the letter to open, tap empty space for fireworks and Santa, tap a present to open it, Space or double-click to scatter/gather, click a photo to enlarge, Esc to put it back, drag to rotate
 
 ## Deploy
@@ -64,6 +66,7 @@ The wish cards are drawn in code; there are no bundled photos.
 - 分享按钮：手机上弹出系统分享，电脑上复制链接；链接会带上当前颜色，照片不会被分享
 - 开场有一封信，写着收网页的人的名字（分享时填名字，名字放在链接里）；挥手或点一下打开，亮着灯的圣诞树从地上长出来
 - 挥手转圣诞树；星河模式或圣诞老人飞过时，挥手停住一张照片放大
+- 打开信封后，天空马上变成满天星辰，圣诞老人坐麋鹿雪橇飞出来
 - 五指合拢再张开放礼花；再来一次，天空变成满天星辰的夜空，还有流星，粒子拼成的圣诞老人坐麋鹿雪橇从星空飞出来，拖着星尘从树前掠过，挂着照片、贺卡和礼物，并丢下彩色礼物盒
 - 点或捏礼物盒，会跳出小兔子、小熊或原创小羊
 - 没有摄像头也能玩：点信封打开，点空白处放礼花和圣诞老人，点礼物盒拆礼物，空格或双击散开/聚拢，点照片放大，Esc 放回，拖动旋转
