@@ -1552,9 +1552,9 @@ function classify(lm) {
   const peace = up[0] && up[1] && !up[2] && !up[3] && D(lm[8], lm[12]) / s > 0.3;
   // all fingertips gathered at the thumb, like a closed flower bud
   const bunched = [8, 12, 16, 20].every((k) => D(lm[k], lm[4]) / s < 0.5);
-  // a real pinch keeps the middle finger away from the thumb; a closing bud does not
-  // a grab pinch keeps at least two of middle, ring and pinky open, so a fist or a closing hand never grabs
-  const midFar = D(lm[12], lm[4]) / s > 0.6 && (up[1] + up[2] + up[3]) >= 2;
+  // a grab pinch keeps the middle finger away from the thumb and at least one of middle, ring, pinky up;
+  // a fist (no finger up, middle tip at the thumb) and a closing bud fail both, so they never grab
+  const midFar = D(lm[12], lm[4]) / s > 0.5 && (up[1] + up[2] + up[3]) >= 1;
   return { ext, pinch, peace, bunched, midFar, px: lm[9].x, x: (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 };
 }
 const toNdc = (x, y) => [Math.max(-1, Math.min(1, -(x - 0.5) * 2.4)), Math.max(-1, Math.min(1, -(y - 0.5) * 2.4))];
@@ -1572,13 +1572,13 @@ function trackHands() {
   let anyOpen = false, anyFist = false, anyPeace = false, anyBunch = false, pinchHand = null;
   info.forEach((h) => {
     if (h.bunched && !hand.pinchOn) anyBunch = true;
-    else if (h.pinch < (hand.pinchOn ? 0.5 : 0.32) && (hand.pinchOn || h.midFar)) { if (!pinchHand || h.pinch < pinchHand.pinch) pinchHand = h; }
+    else if (h.pinch < (hand.pinchOn ? 0.55 : 0.38) && (hand.pinchOn || h.midFar)) { if (!pinchHand || h.pinch < pinchHand.pinch) pinchHand = h; }
     else if (h.peace && h.pinch > 0.5) anyPeace = true;
     else if (h.ext >= 4 && h.pinch > 0.55) anyOpen = true;
     else if (h.ext === 0) anyFist = true;
   });
   // wave: an open hand sweeping sideways
-  const wv = info.find((h) => h.ext >= 3 && !h.bunched);
+  const wv = pinchHand || hand.pinchOn ? null : info.find((h) => h.ext >= 3 && !h.bunched);
   hand.trail = wv ? hand.trail.filter((p) => now - p.t < 320).concat({ t: now, x: wv.px }) : [];
   if (hand.trail.length > 3 && now > hand.waveCool) {
     const dx = hand.trail[hand.trail.length - 1].x - hand.trail[0].x;
@@ -1605,15 +1605,17 @@ function trackHands() {
     cursor.style.left = ((nx + 1) / 2 * stage.clientWidth) + 'px';
     cursor.style.top = ((1 - ny) / 2 * stage.clientHeight) + 'px';
   } else cursor.hidden = true;
-  if (pinchHand) { hand.pinchIn++; hand.pinchOut = 0; } else { hand.pinchOut++; hand.pinchIn = 0; }
-  if (!hand.pinchOn && hand.pinchIn >= 5 && now - hand.bunchSeen > 700) { // never right around a bloom
+  // one missed camera frame no longer restarts the count, so a pinch holds on slower phones
+  if (pinchHand) { hand.pinchIn++; hand.pinchOut = 0; } else { hand.pinchOut++; hand.pinchIn = Math.max(0, hand.pinchIn - 1); }
+  if (!hand.pinchOn && pinchHand && hand.pinchIn >= 3 && now - hand.bunchSeen > 400) { // never right around a bloom
     hand.pinchOn = true;
     const [nx, ny] = toNdc(pinchHand.x, pinchHand.y);
     const gb = giftAt(nx, ny, 0.3);
     if (gb) openGiftBox(gb);
-    else { const c = nearestCard(nx, ny, 0.3); if (c && uni.uIntro.value >= 1) grab(c); } // only a card right under the pinch
+    else if (fly.on && holdHanging()) {} // the photo hanging from Santa's sleigh
+    else { const c = nearestCard(nx, ny, 0.6); if (c && uni.uIntro.value >= 1) grab(c); } // the card nearest the pinch
   }
-  if (hand.pinchOn && hand.pinchOut >= 3) { hand.pinchOn = false; release(); }
+  if (hand.pinchOn && hand.pinchOut >= 4) { hand.pinchOn = false; release(); }
   cursor.classList.toggle('pinch', hand.pinchOn);
 }
 const BONES = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]];
