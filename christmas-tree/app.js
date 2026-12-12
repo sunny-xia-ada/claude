@@ -197,6 +197,28 @@ function cnBgTex(aspect, bg) {
   }
   const vg = g.createRadialGradient(W2 / 2, H2 * 0.45, Math.min(W2, H2) * 0.3, W2 / 2, H2 * 0.5, Math.max(W2, H2) * 0.85);
   vg.addColorStop(0, `rgba(${bg[3]},0)`); vg.addColorStop(1, `rgba(${bg[3]},.55)`); g.fillStyle = vg; g.fillRect(0, 0, W2, H2);
+  [[0.5, 0.075, 0.1], [0.6, 0.06, 0.15], [0.7, 0.05, 0.22]].forEach(([base, amp, al], li) => { // faint ink mountains fading into mist
+    const ph = [R() * 6, R() * 6, R() * 6], top = H2 * (base - amp * 1.8);
+    g.beginPath(); g.moveTo(0, H2);
+    for (let x = 0; x <= W2; x += 6) {
+      const u = x / H2, ridge = Math.sin(u * 3.1 + ph[0]) * 0.55 + Math.sin(u * 7.3 + ph[1]) * 0.3 + Math.sin(u * 17 + ph[2]) * 0.12 + Math.abs(Math.sin(u * 2.2 + li)) * 0.6;
+      g.lineTo(x, H2 * base - ridge * amp * H2);
+    }
+    g.lineTo(W2, H2); g.closePath();
+    const mg = g.createLinearGradient(0, top, 0, H2 * (base + 0.14));
+    mg.addColorStop(0, `rgba(28,20,14,${al})`); mg.addColorStop(0.55, `rgba(28,20,14,${al * 0.5})`); mg.addColorStop(1, 'rgba(28,20,14,0)');
+    g.fillStyle = mg; g.fill();
+  });
+  const cloud = (x, y, s, d) => { // auspicious ruyi clouds in faint gold line
+    g.save(); g.translate(x, y); g.scale(d * s, s);
+    g.beginPath(); g.arc(0, 0, 12, Math.PI * 0.9, Math.PI * 2.1); g.arc(20, 2, 10, Math.PI, Math.PI * 2.2); g.arc(36, 10, 8, Math.PI * 1.2, Math.PI * 2.4);
+    g.quadraticCurveTo(20, 22, 0, 14); g.quadraticCurveTo(-18, 12, -12, 2); g.closePath();
+    g.fillStyle = 'rgba(232,196,128,.07)'; g.fill(); g.strokeStyle = 'rgba(232,196,128,.28)'; g.lineWidth = 1.6 / s; g.stroke();
+    g.beginPath(); g.arc(0, 2, 5, Math.PI, Math.PI * 2.6); g.arc(20, 4, 4, Math.PI, Math.PI * 2.6); g.stroke();
+    g.beginPath(); g.moveTo(40, 16); g.bezierCurveTo(70, 30, 110, 18, 150, 24); g.stroke();
+    g.restore();
+  };
+  [[0.1, 0.3, 2.2, 1], [0.86, 0.24, 2.6, -1], [0.78, 0.5, 1.8, -1], [0.2, 0.55, 1.6, 1], [0.6, 0.12, 1.5, 1]].forEach(([x, y, k, d]) => cloud(W2 * x, H2 * y, k * H2 / 1024, d));
   const id = g.getImageData(0, 0, W2, H2), d = id.data;
   for (let i = 0; i < d.length; i += 4) { const n = (R() - 0.5) * 10; d[i] += n; d[i + 1] += n * 0.9; d[i + 2] += n * 0.8; }
   g.putImageData(id, 0, 0);
@@ -255,21 +277,22 @@ function dreamBgTex(aspect, bg = (THEMES[theme] || THEMES.dream).bg) {
   const tx = new THREE.CanvasTexture(c); tx.userData = { aspect, bg }; return tx;
 }
 // Chinese look: a fine pine sprig, thin needles in small bundles fanning out from a twig
-const pineTex = () => {
+const pineTex = () => { // gongbi pine: a fan of dark ink needles over a pale wash, drawn from a twig at the top (red channel: 0 ink, 1 wash)
   const S = 128, c = document.createElement('canvas'); c.width = c.height = S;
-  const g = c.getContext('2d'), R = seeded(83);
+  const g = c.getContext('2d'), R = seeded(83), bx = 64, by = 12;
+  g.save(); g.beginPath(); g.moveTo(bx, by); g.arc(bx, by, 106, Math.PI / 2 - 1.25, Math.PI / 2 + 1.25); g.closePath();
+  const wg = g.createRadialGradient(bx, by, 10, bx, by, 108); wg.addColorStop(0, 'rgba(255,255,255,.7)'); wg.addColorStop(0.75, 'rgba(255,255,255,.45)'); wg.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = wg; g.fill(); g.restore();
   g.lineCap = 'round';
-  g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(64, 4); g.quadraticCurveTo(60, 64, 64, 120); g.stroke();
-  for (let i = 0; i < 78; i++) {
-    const t = 0.04 + Math.pow(R(), 0.8) * 0.92, y0 = 4 + t * 114, x0 = 64 - Math.sin(t * 3.1) * 2.5, side = i % 2 ? 1 : -1;
-    const n = 3 + Math.floor(R() * 3), L = (16 + 22 * Math.sin(Math.PI * (0.15 + 0.75 * t))) * (0.8 + R() * 0.4);
-    for (let j = 0; j < n; j++) {
-      const a = (0.35 + 0.85 * (j / n) + (R() - 0.5) * 0.25) * side, l = L * (0.8 + R() * 0.35);
-      const ex = x0 + Math.sin(a) * l, ey = y0 + Math.cos(a) * l * 0.85;
-      g.strokeStyle = `rgba(255,255,255,${0.55 + R() * 0.45})`; g.lineWidth = 0.7 + R() * 0.7;
-      g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(x0 + (ex - x0) * 0.5 + side * 2, y0 + (ey - y0) * 0.4, ex, ey); g.stroke();
-    }
+  g.strokeStyle = 'rgba(0,0,0,.95)'; g.lineWidth = 3.4; g.beginPath(); g.moveTo(bx - 3, 0); g.lineTo(bx, by + 2); g.stroke(); // twig stub
+  for (let i = 0; i < 30; i++) {
+    const a = Math.PI / 2 + (i / 29 - 0.5) * 2.4 + (R() - 0.5) * 0.05, l = 88 + R() * 18;
+    const ex = bx + Math.cos(a) * l, ey = by + Math.sin(a) * l;
+    g.fillStyle = `rgba(0,0,0,${0.75 + R() * 0.25})`; // each needle a thin tapered ink stroke
+    const nx = -Math.sin(a) * 0.8, ny = Math.cos(a) * 0.8;
+    g.beginPath(); g.moveTo(bx + nx, by + ny); g.lineTo(ex, ey); g.lineTo(bx - nx, by - ny); g.closePath(); g.fill();
   }
+  g.fillStyle = '#000'; g.beginPath(); g.arc(bx, by + 2, 3, 0, 7); g.fill();
   return new THREE.CanvasTexture(c);
 };
 // one fluffy, drooping feather of a branch: a soft rachis with fine barbs angling down
@@ -619,9 +642,9 @@ if (!DREAMY) {
         }
         vec2 q = gl_PointCoord - 0.5; float c = cos(vRot), s = sin(vRot);
         q = mat2(c, -s, s, c) * q + 0.5;
-        float a = texture2D(uFeather, q).a * vA;
+        vec4 ft = texture2D(uFeather, q); float a = ft.a * vA;
         if (a < 0.01) discard;
-        vec3 col = mix(vColor, vec3(1.0, 0.98, 0.97), q.y * q.y * ${CHINESE ? '0.08' : '0.35'} * vTip); // lighter, frosty tips
+        vec3 col = ${CHINESE ? 'mix(vColor * 0.28, vColor * 1.12, ft.r)' : 'mix(vColor, vec3(1.0, 0.98, 0.97), q.y * q.y * 0.35 * vTip)'}; // gongbi ink needles over a wash / lighter, frosty tips
         gl_FragColor = vec4(col, a);
       }`,
   }));
@@ -717,7 +740,36 @@ const starTex = (() => {
   [[52, 70, 5], [204, 96, 4], [190, 200, 3], [70, 190, 3]].forEach(([x, y, r]) => { g.beginPath(); g.moveTo(x, y - r * 3); g.lineTo(x + r * 0.6, y); g.lineTo(x, y + r * 3); g.lineTo(x - r * 0.6, y); g.closePath(); g.fill(); g.beginPath(); g.moveTo(x - r * 3, y); g.lineTo(x, y + r * 0.6); g.lineTo(x + r * 3, y); g.lineTo(x, y - r * 0.6); g.closePath(); g.fill(); });
   return new THREE.CanvasTexture(c);
 })();
-const star = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTex, transparent: true, depthWrite: false })); star.renderOrder = 3;
+// Chinese version: a red palace lantern with gold auspicious clouds on the treetop
+const cnTopTex = () => {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  const halo = g.createRadialGradient(128, 120, 0, 128, 120, 128); halo.addColorStop(0, 'rgba(255,214,150,.5)'); halo.addColorStop(0.4, 'rgba(250,180,110,.16)'); halo.addColorStop(1, 'rgba(250,180,110,0)');
+  g.fillStyle = halo; g.fillRect(0, 0, 256, 256);
+  const GOLD = (y0, y1) => { const l = g.createLinearGradient(0, y0, 0, y1); l.addColorStop(0, '#fff0b8'); l.addColorStop(0.5, '#e0b04c'); l.addColorStop(1, '#9a6a1f'); return l; };
+  const ink = (w = 2) => { g.strokeStyle = 'rgba(70,24,10,.85)'; g.lineWidth = w; g.lineJoin = 'round'; g.stroke(); };
+  const cloud = (x, y, s, d) => { // a ruyi cloud: three curls and a tail
+    g.save(); g.translate(x, y); g.scale(d * s, s);
+    g.beginPath(); g.arc(0, 0, 12, Math.PI * 0.9, Math.PI * 2.1); g.arc(20, 2, 10, Math.PI, Math.PI * 2.2); g.arc(36, 10, 8, Math.PI * 1.2, Math.PI * 2.4);
+    g.quadraticCurveTo(20, 22, 0, 14); g.quadraticCurveTo(-18, 12, -12, 2); g.closePath();
+    g.fillStyle = GOLD(-12, 20); g.fill(); ink(1.6);
+    g.beginPath(); g.arc(0, 2, 5, Math.PI, Math.PI * 2.6); g.arc(20, 4, 4, Math.PI, Math.PI * 2.6); ink(1.4);
+    g.beginPath(); g.moveTo(40, 16); g.quadraticCurveTo(60, 26, 74, 18); g.strokeStyle = '#d9a940'; g.lineWidth = 4; g.lineCap = 'round'; g.stroke();
+    g.restore();
+  };
+  cloud(70, 150, 1.1, -1); cloud(186, 150, 1.1, 1);
+  g.fillStyle = GOLD(46, 62); g.fillRect(104, 46, 48, 16); g.beginPath(); g.rect(104, 46, 48, 16); ink(1.6);
+  g.beginPath(); g.ellipse(128, 112, 52, 50, 0, 0, 7);
+  const rg = g.createRadialGradient(110, 92, 6, 128, 112, 60); rg.addColorStop(0, '#ff7a5e'); rg.addColorStop(0.55, '#c8202a'); rg.addColorStop(1, '#7a0f15');
+  g.fillStyle = rg; g.fill(); ink(2.2);
+  g.strokeStyle = 'rgba(110,14,18,.75)'; g.lineWidth = 2;
+  [0.33, 0.66].forEach((u) => { g.beginPath(); g.ellipse(128, 112, 52 * u, 50, 0, 0, 7); g.stroke(); });
+  g.font = '700 40px "STKaiti","KaiTi","Kaiti SC","Songti SC",serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#f6d47a'; g.fillText('福', 128, 114);
+  g.fillStyle = GOLD(160, 176); g.fillRect(104, 160, 48, 14); g.beginPath(); g.rect(104, 160, 48, 14); ink(1.6);
+  g.fillStyle = GOLD(174, 184); g.beginPath(); g.arc(128, 180, 6, 0, 7); g.fill();
+  for (let j = 0; j < 28; j++) { const u = j / 27 - 0.5; g.strokeStyle = j % 3 ? '#c41e28' : '#8c1218'; g.lineWidth = 2; g.beginPath(); g.moveTo(128 + u * 10, 184); g.quadraticCurveTo(128 + u * 18, 214, 128 + u * 26, 246 - Math.abs(u) * 10); g.stroke(); }
+  return new THREE.CanvasTexture(c);
+};
+const star = new THREE.Sprite(new THREE.SpriteMaterial({ map: CHINESE ? cnTopTex() : starTex, transparent: true, depthWrite: false })); star.renderOrder = 3;
 group.add(star);
 
 /* ---------- hand-drawn watercolour friends: bunny, bear, candy cane, present ---------- */
@@ -1192,45 +1244,50 @@ function updateFriends(dt, time, intro01, mix) {
 /* Chinese version: a pile of red and pink-white presents on the left, gongbi sika deer and a carved sleigh on the right */
 const CN_INK = 'rgba(58,32,20,.85)';
 function cnOutline(g, w = 1.6) { g.strokeStyle = CN_INK; g.lineWidth = w; g.lineJoin = 'round'; g.stroke(); }
-function cnBox(g, x, y, w, h, body, dark, rib, ribDark, pattern, seed) {
-  const R = seeded(seed), lidH = h * 0.2;
+function cnBox(g, x, y, w, h, body, dark, rib, ribDark, pattern, seed) { // a brocade box tied with cord, a little knot and tassels
+  const R = seeded(seed), lidH = h * 0.22, cord = rib, cordD = ribDark;
   g.save();
   const bg = g.createLinearGradient(x, 0, x + w, 0); bg.addColorStop(0, body); bg.addColorStop(1, dark);
   g.beginPath(); g.rect(x, y + lidH * 0.8, w, h - lidH * 0.8); g.fillStyle = bg; g.fill();
   g.save(); g.clip();
-  if (pattern === 'gold') { // gold cloud dots on red
-    g.strokeStyle = 'rgba(236,196,104,.75)'; g.lineWidth = 1.4;
-    for (let yy = y + lidH + 12; yy < y + h; yy += 22) for (let xx = x + 10 + ((yy / 22) % 2) * 11; xx < x + w; xx += 22) { g.beginPath(); g.arc(xx, yy, 5, Math.PI, 0); g.arc(xx + 5, yy, 2.5, Math.PI, 0); g.stroke(); }
-  } else if (pattern === 'blossom') { // tiny plum flowers on pale pink
-    for (let i = 0; i < w * h / 500; i++) { const px = x + R() * w, py = y + lidH + R() * (h - lidH); g.fillStyle = 'rgba(214,120,130,.45)'; for (let k = 0; k < 5; k++) { const a = k * 1.2566; g.beginPath(); g.arc(px + Math.cos(a) * 3, py + Math.sin(a) * 3, 2, 0, 7); g.fill(); } }
+  if (pattern === 'gold') { // gold cloud scrolls woven into red brocade
+    g.strokeStyle = 'rgba(236,196,104,.7)'; g.lineWidth = 1.3;
+    for (let yy = y + lidH + 14; yy < y + h; yy += 24) for (let xx = x + 8 + ((yy / 24) % 2) * 13; xx < x + w; xx += 26) { g.beginPath(); g.arc(xx, yy, 5, Math.PI, Math.PI * 2.4); g.arc(xx + 9, yy, 4, Math.PI, Math.PI * 2.4); g.stroke(); }
+  } else if (pattern === 'blossom') { // plum flowers on pale silk
+    for (let i = 0; i < w * h / 450; i++) { const px = x + R() * w, py = y + lidH + R() * (h - lidH); g.fillStyle = 'rgba(206,104,118,.5)'; for (let k = 0; k < 5; k++) { const an = k * 1.2566; g.beginPath(); g.arc(px + Math.cos(an) * 3, py + Math.sin(an) * 3, 2.1, 0, 7); g.fill(); } g.fillStyle = 'rgba(214,170,70,.8)'; g.beginPath(); g.arc(px, py, 1, 0, 7); g.fill(); }
   }
-  g.fillStyle = 'rgba(40,16,10,.12)'; g.fillRect(x + w * 0.66, y, w * 0.34, h); // shaded side
+  g.fillStyle = 'rgba(40,16,10,.14)'; g.fillRect(x + w * 0.66, y, w * 0.34, h);
   g.restore();
   g.beginPath(); g.rect(x, y + lidH * 0.8, w, h - lidH * 0.8); cnOutline(g);
-  const rb = g.createLinearGradient(x + w * 0.44, 0, x + w * 0.56, 0); rb.addColorStop(0, rib); rb.addColorStop(0.5, '#fffaf0'); rb.addColorStop(1, ribDark);
-  g.fillStyle = rb; g.fillRect(x + w * 0.44, y, w * 0.12, h); g.beginPath(); g.rect(x + w * 0.44, y + lidH, w * 0.12, h - lidH); cnOutline(g, 1);
   const lg = g.createLinearGradient(x, 0, x + w, 0); lg.addColorStop(0, body); lg.addColorStop(1, dark);
-  g.beginPath(); g.rect(x - w * 0.04, y, w * 1.08, lidH); g.fillStyle = lg; g.fill(); cnOutline(g);
-  g.fillStyle = rb; g.fillRect(x + w * 0.44, y, w * 0.12, lidH);
-  const bw = Math.min(w, 150) * 0.3; // bow on top, two loops and two tails
+  g.beginPath(); g.rect(x - w * 0.03, y, w * 1.06, lidH); g.fillStyle = lg; g.fill(); cnOutline(g);
+  // a gold key-fret (hui wen) band round the lid
+  const bandY = y + lidH * 0.32, bh = lidH * 0.36;
+  g.fillStyle = 'rgba(214,166,72,.9)'; g.fillRect(x - w * 0.03, bandY, w * 1.06, bh);
+  g.strokeStyle = 'rgba(110,52,20,.85)'; g.lineWidth = 1.1; const u = bh * 0.8;
+  for (let xx = x; xx < x + w; xx += u * 1.3) { const t = bandY + bh * 0.1; g.beginPath(); g.moveTo(xx, t + u); g.lineTo(xx, t); g.lineTo(xx + u, t); g.lineTo(xx + u, t + u * 0.75); g.lineTo(xx + u * 0.3, t + u * 0.75); g.lineTo(xx + u * 0.3, t + u * 0.35); g.lineTo(xx + u * 0.65, t + u * 0.35); g.stroke(); }
+  // cords crossing the box
+  const cs = (x0, y0, x1, y1) => { g.strokeStyle = cordD; g.lineWidth = 4.2; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.strokeStyle = cord; g.lineWidth = 2.2; g.setLineDash([3, 2]); g.stroke(); g.setLineDash([]); };
+  cs(x + w / 2, y, x + w / 2, y + h); cs(x - w * 0.03, y + lidH * 0.6, x + w * 1.03, y + lidH * 0.6);
+  // a small Chinese knot where the cords cross, tassels hanging down the front
+  const kx = x + w / 2, ky = y + lidH * 0.6, ks = Math.min(14, w * 0.09);
+  g.save(); g.translate(kx, ky); g.rotate(Math.PI / 4); g.fillStyle = cord; g.fillRect(-ks, -ks, ks * 2, ks * 2); g.strokeStyle = cordD; g.lineWidth = 1.2; g.strokeRect(-ks, -ks, ks * 2, ks * 2);
+  g.beginPath(); g.moveTo(0, -ks); g.lineTo(0, ks); g.moveTo(-ks, 0); g.lineTo(ks, 0); g.stroke(); g.restore();
   [-1, 1].forEach((d) => {
-    g.beginPath(); g.moveTo(x + w / 2, y); g.bezierCurveTo(x + w / 2 + d * bw * 0.4, y - bw * 0.9, x + w / 2 + d * bw * 1.4, y - bw * 0.7, x + w / 2 + d * bw * 1.05, y - bw * 0.1); g.closePath();
-    const lb = g.createLinearGradient(x + w / 2, y - bw, x + w / 2 + d * bw, y); lb.addColorStop(0, '#fffaf0'); lb.addColorStop(0.6, rib); lb.addColorStop(1, ribDark);
-    g.fillStyle = lb; g.fill(); cnOutline(g, 1.2);
-    g.beginPath(); g.moveTo(x + w / 2, y + 2); g.quadraticCurveTo(x + w / 2 + d * bw * 0.4, y + bw * 0.5, x + w / 2 + d * bw * 0.75, y + bw * 0.9); g.lineTo(x + w / 2 + d * bw * 0.5, y + bw * 0.75); g.lineTo(x + w / 2 + d * bw * 0.4, y + bw * 0.95); g.quadraticCurveTo(x + w / 2 + d * bw * 0.1, y + bw * 0.4, x + w / 2, y + 2);
-    g.fillStyle = rib; g.fill(); cnOutline(g, 1);
+    const tx = kx + d * ks * 0.9, ty = ky + ks * 1.2, L = Math.min(h * 0.45, 60);
+    g.fillStyle = 'rgba(224,176,76,1)'; g.beginPath(); g.arc(tx, ty, 2.8, 0, 7); g.fill();
+    for (let j = 0; j < 9; j++) { const q = j / 8 - 0.5; g.strokeStyle = j % 3 ? cord : cordD; g.lineWidth = 1.2; g.beginPath(); g.moveTo(tx + q * 3, ty + 2); g.quadraticCurveTo(tx + q * 6 + d * 2, ty + L * 0.5, tx + q * 9 + d * 4, ty + L); g.stroke(); }
   });
-  g.beginPath(); g.ellipse(x + w / 2, y - 2, bw * 0.22, bw * 0.18, 0, 0, 7); g.fillStyle = rib; g.fill(); cnOutline(g, 1.2);
   g.restore();
 }
 function drawGiftPile() {
   const c = document.createElement('canvas'); c.width = 520; c.height = 420; const g = c.getContext('2d');
   const sh = g.createRadialGradient(260, 404, 10, 260, 404, 250); sh.addColorStop(0, 'rgba(30,16,8,.45)'); sh.addColorStop(1, 'rgba(30,16,8,0)');
   g.save(); g.translate(0, 404); g.scale(1, 0.12); g.translate(0, -404); g.fillStyle = sh; g.fillRect(0, 0, 520, 820); g.restore();
-  cnBox(g, 176, 132, 196, 268, '#c8262d', '#7e1218', '#e9c260', '#a87a26', 'gold', 1);
-  cnBox(g, 74, 214, 104, 86, '#f6e4e0', '#d8b8b2', '#f4ead6', '#cdb48e', 'blossom', 2);
-  cnBox(g, 30, 290, 210, 112, '#f3dcd7', '#cfaea8', '#f6eddc', '#cbb08a', 'blossom', 3);
-  cnBox(g, 300, 296, 176, 106, '#b31f27', '#6e0f15', '#f4ead6', '#cdb48e', 'gold', 4);
+  cnBox(g, 176, 132, 196, 268, '#c8262d', '#7e1218', '#f0cc6a', '#9a6a1f', 'gold', 1);
+  cnBox(g, 74, 214, 104, 86, '#f6e4e0', '#d8b8b2', '#c8202a', '#7a0f15', 'blossom', 2);
+  cnBox(g, 30, 290, 210, 112, '#f3dcd7', '#cfaea8', '#c8202a', '#7a0f15', 'blossom', 3);
+  cnBox(g, 300, 296, 176, 106, '#2f5d55', '#173430', '#f0cc6a', '#9a6a1f', 'gold', 4);
   return new THREE.CanvasTexture(c);
 }
 function cnDeer(g, ox, oy, s, pose, antlers, seed) {
@@ -1333,7 +1390,17 @@ const bowTex = (() => { // a sheer gold-and-pink painted bow
   grain(g, 256, 160, 234);
   return new THREE.CanvasTexture(c);
 })();
-const bow = new THREE.Sprite(new THREE.SpriteMaterial({ map: bowTex, transparent: true }));
+const cnKnotTex = () => { // Chinese version: a red knot on the lid instead of a bow
+  const c = document.createElement('canvas'); c.width = 256; c.height = 160; const g = c.getContext('2d');
+  const RED = (x0, y0, x1, y1) => { const l = g.createLinearGradient(x0, y0, x1, y1); l.addColorStop(0, '#f2584f'); l.addColorStop(0.5, '#c8202a'); l.addColorStop(1, '#7e1016'); return l; };
+  g.save(); g.translate(128, 84); g.rotate(Math.PI / 4);
+  [[-30, -30], [30, -30], [-30, 30], [30, 30]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 15, 0, 7); g.fillStyle = RED(x - 15, y - 15, x + 15, y + 15); g.fill(); g.strokeStyle = 'rgba(70,10,12,.8)'; g.lineWidth = 2; g.stroke(); });
+  g.fillStyle = RED(-32, -32, 32, 32); g.fillRect(-32, -32, 64, 64); g.strokeStyle = 'rgba(70,10,12,.8)'; g.lineWidth = 2; g.strokeRect(-32, -32, 64, 64);
+  g.strokeStyle = 'rgba(255,160,140,.6)'; g.lineWidth = 3.5; for (let k = -22; k <= 22; k += 11) { g.beginPath(); g.moveTo(k, -32); g.lineTo(k, 32); g.moveTo(-32, k); g.lineTo(32, k); g.stroke(); }
+  g.restore();
+  return new THREE.CanvasTexture(c);
+};
+const bow = new THREE.Sprite(new THREE.SpriteMaterial({ map: CHINESE ? cnKnotTex() : bowTex, transparent: true }));
 bow.scale.set(1.9, 1.2, 1); bow.position.y = 0.75;
 giftLid.add(lidMesh, bow); giftLid.position.y = 1.37;
 const giftGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: CHINESE ? 0xffc98a : 0xf6b9c9, transparent: true, opacity: 0.4, depthWrite: false }));
@@ -1996,6 +2063,7 @@ hangWish.scale.setScalar(0.6); hangWish.position.set(0.6, -2.18, 0.05);
 const giftColors = CHINESE ? [['#c4232b', '#e8bf58'], ['#f4dcd6', '#f6ecda'], ['#a51d24', '#f6ecda'], ['#f0cfcb', '#e8bf58'], ['#8e1f24', '#e8bf58'], ['#f7e6dc', '#c4232b']] : [['#ef7f9f', '#f5c04a'], ['#7fb37a', '#ef7f9f'], ['#f2b84b', '#d8354a'], ['#7cb8e8', '#fff1c9'], ['#b48be0', '#f5c04a'], ['#ff9a6a', '#7fb37a']];
 const giftTex = giftColors.map(([body, rib], k) => {
   const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d');
+  if (CHINESE) { const red = k % 2 === 0; cnBox(g, 46, 96, 164, 148, body, red ? '#6e0f15' : '#cfaea8', red ? '#f0cc6a' : '#c8202a', red ? '#9a6a1f' : '#7a0f15', red ? 'gold' : 'blossom', 700 + k); return new THREE.CanvasTexture(c); }
   wash(g, 128, 236, 96, 12, '#d9a7b4', { seed: 600 + k, alpha: 0.3, light: 0, edge: 0 });
   wcBox(g, 48, 82, 160, 148, body, rib, 610 + k * 3);
   grain(g, 256, 256, 620 + k);
@@ -2202,7 +2270,7 @@ function frame() {
   updateBase(intro01, mix);
   const em = ease(Math.min(1, mix));
   star.position.set(0, (BASE + H + 0.35) * (1 - em), 0);
-  star.scale.setScalar((1.7 + em * 1.6 + Math.sin(time * 2) * 0.08) * ease(Math.min(1, Math.max(0, intro01 * 1.6 - 0.6))));
+  star.scale.setScalar((CHINESE ? 1.35 : 1) * (1.7 + em * 1.6 + Math.sin(time * 2) * 0.08) * ease(Math.min(1, Math.max(0, intro01 * 1.6 - 0.6))));
   group.updateMatrixWorld();
   front.set(0, 0.1, camera.position.z - 7.5);
   cards.forEach((c, i) => {
@@ -2428,7 +2496,8 @@ function drawTitle(g, cx, top, fs) {
   const tg = g.createLinearGradient(0, top + fs * 0.2, 0, top + fs * 1.3);
   tg.addColorStop(0.1, '#e6bf62'); tg.addColorStop(0.5, '#c7962f'); tg.addColorStop(0.95, '#9a6a1f');
   g.shadowColor = 'rgba(255,250,240,.9)'; g.shadowBlur = fs * 0.12; g.fillStyle = tg;
-  g.fillText('Merry Christmas', cx, top + fs * 0.3); g.shadowBlur = 0;
+  if (CHINESE) g.font = `${fs * 0.9}px "Ma Shan Zheng","STKaiti","KaiTi",serif`;
+  g.fillText(CHINESE ? '圣诞快乐' : 'Merry Christmas', cx, top + fs * 0.3); g.shadowBlur = 0;
 }
 // tree panel: crop the 3D canvas around the tree so it fills the panel at any screen shape
 function drawTreePanel(g, x, y, w, h) {

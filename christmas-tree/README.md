@@ -6,7 +6,7 @@ A particle Christmas tree you control with your hands through the webcam. It ope
 
 - `index.html`: the hand-painted watercolour tree
 - `dreamy.html`: a dreamy pastel tree with feathery drooping tiers, snowy tips, warm gold lights, crystal drops, bows, stars, snowflakes and pearls, sheer rainbow ribbons swirling round it, a visible trunk on a glittery snow mound and a hazy bokeh background. Five palettes: peach & blue, lavender, frosty lilac, classic green with red bows, and pastel rainbow. Santa's sleigh turns pearly and rose-pink under a rose-violet night sky. Everything else (gestures, letter, cards, presents, recording) works the same.
-- `chinese.html`: a Chinese gongbi-style tree on old brown silk: fine dark pine needles, warm white fairy lights, red Chinese knots with tassels, red lanterns and drops, gold bells, 福 balls, pearls and old coins. Plum-blossom branches with little birds reach in from the top corners, a red seal sits in the corner, red and pink-white presents pile up on the left and spotted sika deer stand by a carved golden-wood sleigh on the right. Four palettes: ink pine, jade green, snowy pine and peach blossom. Santa rides a carved wooden sleigh pulled by sika deer, and the opening envelope is a red one. Everything else works the same.
+- `chinese.html`: a Chinese gongbi-style tree on old brown silk, with a brush-calligraphy 圣诞快乐 title, faint ink mountains and ruyi clouds behind, and red seal-style buttons. The pine is drawn as fans of ink-outlined needles, a red palace lantern with gold ruyi clouds sits on top instead of a star, and the presents are brocade boxes tied with red cord and tassels. It also has warm white fairy lights, red Chinese knots with tassels, red lanterns and drops, gold bells, 福 balls, pearls and old coins. Plum-blossom branches with little birds reach in from the top corners, a red seal sits in the corner, red and pink-white presents pile up on the left and spotted sika deer stand by a carved golden-wood sleigh on the right. Four palettes: ink pine, jade green, snowy pine and peach blossom. Santa rides a carved wooden sleigh pulled by sika deer, and the opening envelope is a red one. Everything else works the same.
 
 ## Features
 
@@ -80,3 +80,7 @@ The wish cards are drawn in code; there are no bundled photos.
 部署：把整个文件夹拖到 Netlify 即可。摄像头需要 HTTPS。所有依赖都在文件夹里，国内访问不依赖外部 CDN。
 
 </details>
+
+## Font credit
+
+`fonts/ma-shan-zheng-title.woff2` is a four-character subset (圣诞快乐) of Ma Shan Zheng by Ma Shan Zheng, from Google Fonts, under the SIL Open Font License 1.1.
