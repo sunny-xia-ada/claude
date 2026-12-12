@@ -2,10 +2,11 @@
 
 A particle Christmas tree you control with your hands through the webcam. It opens on a gift box: open your hand (or tap) and the box opens to reveal the tree and a sky full of stars. Open your palm and the tree bursts into a galaxy of light with photo cards floating in it; make a fist and it rebuilds; pinch thumb and index finger to grab a photo and enlarge it, then let go to put it back.
 
-## Two looks
+## Three looks
 
 - `index.html`: the hand-painted watercolour tree
 - `dreamy.html`: a dreamy pastel tree with feathery drooping tiers, snowy tips, warm gold lights, crystal drops, bows, stars, snowflakes and pearls, sheer rainbow ribbons swirling round it, a visible trunk on a glittery snow mound and a hazy bokeh background. Five palettes: peach & blue, lavender, frosty lilac, classic green with red bows, and pastel rainbow. Santa's sleigh turns pearly and rose-pink under a rose-violet night sky. Everything else (gestures, letter, cards, presents, recording) works the same.
+- `chinese.html`: a Chinese gongbi-style tree on old brown silk: fine dark pine needles, warm white fairy lights, red Chinese knots with tassels, red lanterns and drops, gold bells, 福 balls, pearls and old coins. Plum-blossom branches with little birds reach in from the top corners, a red seal sits in the corner, red and pink-white presents pile up on the left and spotted sika deer stand by a carved golden-wood sleigh on the right. Four palettes: ink pine, jade green, snowy pine and peach blossom. Santa rides a carved wooden sleigh pulled by sika deer, and the opening envelope is a red one. Everything else works the same.
 
 ## Features
 
