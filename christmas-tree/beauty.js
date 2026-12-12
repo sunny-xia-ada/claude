@@ -45,14 +45,14 @@ void main(){
   // 2) edge-preserving smoothing (bilateral): similar colours blend, edges (eyes, brows, lips, hair) stay
   vec2 px = step / res;
   vec3 sum = c0; float wsum = 1.0;
-  for (int j = 1; j <= 3; j++) {
+  for (int j = 1; j <= 4; j++) {
     float fj = float(j);
-    float ws = exp(-fj * fj * 0.16);
+    float ws = exp(-fj * fj * 0.09);
     for (int i = 0; i < 12; i++) {
       float a = float(i) * 0.5235988 + fj * 0.26;
       vec3 s = tex(q + vec2(cos(a), sin(a)) * px * fj);
       vec3 df = s - c0;
-      float w = ws * exp(-dot(df, df) * 55.0);
+      float w = ws * exp(-dot(df, df) * 26.0);
       sum += s * w; wsum += w;
     }
   }
@@ -71,15 +71,35 @@ void main(){
     skin *= mix(.55, 1., inFace);
   }
 
-  float amt = smoothAmt * (.12 + .83 * skin);
+  // blemish fill: small darker spots on skin take on the colour of the skin around them
+  vec3 wide = vec3(0.); float lo = 9., hi = -9.;
+  for (int i = 0; i < 12; i++) {
+    float a = float(i) * 0.5235988;
+    vec3 s = tex(q + vec2(cos(a), sin(a)) * px * 5.0);
+    float l = dot(s, vec3(.299, .587, .114)); lo = min(lo, l); hi = max(hi, l);
+    wide += s;
+  }
+  wide /= 12.;
+  float dl = dot(wide - blur, vec3(.299, .587, .114));
+  // only a small dark dot inside even skin: an edge (eyes, lips, jaw line) has uneven surroundings and is left alone
+  float spot = smoothstep(.008, .035, dl) * (1. - smoothstep(.09, .14, dl)) * (1. - smoothstep(.08, .14, hi - lo));
+  blur = mix(blur, wide, spot * skin * smoothAmt * .85);
+
+  float amt = clamp(smoothAmt * (.18 + .9 * skin), 0., .96);
   vec3 col = mix(c0, blur, amt);
-  col += (c0 - blur) * .14 * skin * smoothAmt; // keep a little real texture, not plastic
+  col += (c0 - blur) * .05 * skin * smoothAmt; // keep a hint of real texture, not plastic
 
   // 3) whitening: a lifting curve, strongest on skin, plus a touch of rosy tone
-  float b = 1. + 3.2 * whiteAmt;
+  float b = 1. + 4.5 * whiteAmt;
   vec3 lifted = log(col * (b - 1.) + 1.) / log(b);
-  col = mix(col, lifted, mix(.35, 1., skin));
-  col = mix(col, col * vec3(1.02, .985, .99) + vec3(.012, .004, .012), skin * whiteAmt);
+  col = mix(col, lifted, mix(.5, 1., skin));
+  // rosy, milky skin: less yellow, a soft pink glow
+  float lum = dot(col, vec3(.299, .587, .114));
+  col = mix(col, mix(vec3(lum), col, .9), skin * .5); // calm the yellow cast
+  col = mix(col, col * vec3(1.03, .975, .995) + vec3(.035, .012, .03), skin * whiteAmt);
+  // soft focus glow over the whole picture, like a beauty camera
+  vec3 glow = 1. - (1. - col) * (1. - blur * .22 * whiteAmt);
+  col = mix(col, glow, .6);
 
   gl_FragColor = vec4(clamp(col, 0., 1.), 1.);
 }`;
@@ -109,7 +129,7 @@ void main(){
   const cenA = new Float32Array(N * 2), dstA = new Float32Array(N * 2);
   const sm = { have: false, c: new Float32Array(N * 2), d: new Float32Array(N * 2), g: [0, 0, 0, 1, 1], fc: [0, 0, 1, 1], r2: 1 };
   let fade = 0;
-  api.strength = { smooth: 0.85, white: 0.5, slim: 1 };
+  api.strength = { smooth: 1, white: 0.75, slim: 1 };
   const ema = (o, v, k) => o + (v - o) * k;
   api.render = function (video, lm) {
     const w = video.videoWidth, h = video.videoHeight;
@@ -121,7 +141,7 @@ void main(){
     gl.uniform2f(U.res, w, h);
     gl.uniform1f(U.smoothAmt, S.smooth);
     gl.uniform1f(U.whiteAmt, S.white);
-    gl.uniform1f(U.step, Math.max(1.5, h / 480 * 2.2));
+    gl.uniform1f(U.step, Math.max(2, h / 480 * 2.6));
     if (lm && lm.length > 400) {
       const P = (i) => [lm[i].x * w, (1 - lm[i].y) * h]; // GL space: y up
       const L = P(234), R = P(454), top = P(10), chin = P(152), nose = P(1);
