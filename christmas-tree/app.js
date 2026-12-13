@@ -2388,7 +2388,7 @@ function stopHands() {
 }
 function classify(lm) {
   const s = D(lm[0], lm[9]) || 1e-3;
-  const up = [[8, 6], [12, 10], [16, 14], [20, 18]].map(([tip, pip]) => D(lm[0], lm[tip]) > D(lm[0], lm[pip]) * 1.12);
+  const up = [[8, 6], [12, 10], [16, 14], [20, 18]].map(([tip, pip]) => D(lm[0], lm[tip]) > D(lm[0], lm[pip]) * 1.08);
   const ext = up.filter(Boolean).length;
   const pinch = D(lm[4], lm[8]) / s;
   // peace sign: index + middle up and spread apart, ring + pinky folded
@@ -2410,7 +2410,6 @@ function trackHands() {
   hand.lastLm = hands;
   if (beautyOn()) beautyFrame();
   drawPreview(hands);
-  status(`${t('tracking')} · ${t('hands')(hands.length)}`);
   const info = hands.map(classify);
   const now = performance.now();
   let anyOpen = false, anyFist = false, anyPeace = false, anyBunch = false, pinchHand = null;
@@ -2418,9 +2417,11 @@ function trackHands() {
     if (h.bunched && !hand.pinchOn) anyBunch = true;
     else if (h.pinch < (hand.pinchOn ? 0.6 : 0.42) && (hand.pinchOn || h.midFar)) { if (!pinchHand || h.pinch < pinchHand.pinch) pinchHand = h; }
     else if (h.peace && h.pinch > 0.5) anyPeace = true;
-    else if (h.ext >= 4 && h.pinch > 0.55) anyOpen = true;
+    // open hand: four fingers out, or three with the thumb spread wide (a tilted phone often hides one finger)
+    else if ((h.ext >= 4 && h.pinch > 0.45) || (h.ext === 3 && h.pinch > 0.7)) anyOpen = true;
     else if (h.ext === 0) anyFist = true;
   });
+  status(`${t('tracking')} · ${t('hands')(hands.length)}${anyOpen ? ' · ✋' : anyFist ? ' · ✊' : anyPeace ? ' · ✌️' : pinchHand ? ' · 🤏' : ''}`);
   // wave: an open hand sweeping sideways
   const wv = pinchHand || hand.pinchOn ? null : info.find((h) => h.ext >= 3 && !h.bunched);
   hand.trail = wv ? hand.trail.filter((p) => now - p.t < 320).concat({ t: now, x: wv.px }) : [];
@@ -2428,14 +2429,14 @@ function trackHands() {
     const dx = hand.trail[hand.trail.length - 1].x - hand.trail[0].x;
     if (Math.abs(dx) > 0.2) { hand.waveCool = now + 900; hand.trail = []; onWave(dx < 0 ? 1 : -1); }
   }
-  const moving = hand.trail.length > 1 && Math.abs(hand.trail[hand.trail.length - 1].x - hand.trail[0].x) > 0.06;
+  const moving = hand.trail.length > 1 && Math.abs(hand.trail[hand.trail.length - 1].x - hand.trail[0].x) > 0.12; // a hand held up always drifts a little
   // bloom: fingertips bunched together, then opened -> fireworks, next time Santa
   if (anyBunch) { hand.bunch++; hand.bunchSeen = now; if (hand.bunch >= 3) hand.bunchT = now; } else hand.bunch = 0;
   if (anyOpen && hand.bunchT && now - hand.bunchT < 900) { hand.bunchT = 0; hand.bloomHold = true; celebrate(); }
   if (!anyOpen) hand.bloomHold = false;
   hand.open = anyOpen && !moving && !hand.bloomHold && now > hand.waveCool - 500 ? hand.open + 1 : 0;
   hand.fist = anyFist ? hand.fist + 1 : 0;
-  if (hand.open === 7) setScatter(true);
+  if (hand.open === 5) setScatter(true);
   if (hand.fist === 6) { release(); setScatter(false); }
   // peace sign: next tree colour, once per gesture
   hand.peace = anyPeace ? hand.peace + 1 : 0;
