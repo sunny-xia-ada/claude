@@ -32,7 +32,7 @@ button:focus-visible,label:focus-within{outline:2px solid var(--rose);outline-of
 #cam.on{background:rgba(229,143,171,.2);border-color:var(--rose)}
 .sheet{position:fixed;top:calc(max(12px,env(safe-area-inset-top)) + 46px);right:max(12px,env(safe-area-inset-right));z-index:6;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);max-width:min(380px,calc(100vw - 24px))}
 .sheet[hidden]{display:none}
-.rng{display:flex;align-items:center;gap:10px;font-size:13px;margin:0 0 10px;min-width:240px}.rng input{flex:1;accent-color:#d9789a}.rng b{width:2.2em;text-align:right;font-weight:500}.off .rng{opacity:.45}
+.rng{display:flex;align-items:center;gap:10px;font-size:13px;margin:0 0 10px;min-width:240px}.rng input{flex:1;accent-color:#d9789a}.rng b{width:2.2em;text-align:right;font-weight:500}.off .rng{opacity:.45}#beautyBox[hidden]{display:none}#beautyBox .rng{padding-left:26px}
 .sheet h3{margin:0 0 8px;font-size:12px;font-weight:500;color:var(--muted)}
 .sw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 6px}
 .sw button{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:2px;min-height:0;font-size:11px;color:var(--muted);backdrop-filter:none}
@@ -122,7 +122,6 @@ button:focus-visible,label:focus-within{outline:2px solid var(--rose);outline-of
   <button id="colorBtn" type="button" aria-expanded="false" data-i18n="color">换颜色</button>
   <button id="photoBtn" type="button" aria-expanded="false" data-i18n="photos">我的照片</button>
   <button id="recBtn" type="button" aria-expanded="false" data-i18n="rec">录视频</button>
-  <button id="beautyBtn" type="button" aria-expanded="false" data-i18n="beautyBtn">美颜</button>
   <button id="musicBtn" type="button" aria-pressed="false" data-i18n="music">开音乐</button>
   <button id="share" type="button" data-i18n="share">分享</button>
   <button id="lang" type="button">EN</button>
@@ -146,6 +145,11 @@ button:focus-visible,label:focus-within{outline:2px solid var(--rose);outline-of
     <h3 data-i18n="recTitle">录一段互动小视频，最长 60 秒</h3>
     <label class="chk"><input type="radio" name="recMode" value="split" checked> <span data-i18n="recSplit">分镜：自拍 + 圣诞树</span></label>
     <label class="chk"><input type="radio" name="recMode" value="tree"> <span data-i18n="recTree">只录圣诞树</span></label>
+    <div id="beautyBox">
+      <label class="chk"><input id="beauty" type="checkbox" checked> <span data-i18n="beautyOn">自拍美颜</span></label>
+      <label class="rng"><span data-i18n="bSmooth">磨皮</span><input id="bSmooth" type="range" min="0" max="100" value="80"><b id="bSmoothV">80</b></label>
+      <label class="rng"><span data-i18n="bWhite">美白</span><input id="bWhite" type="range" min="0" max="100" value="75"><b id="bWhiteV">75</b></label>
+    </div>
     <p class="note" data-i18n="recSplitNote">分镜会打开前置摄像头，拍下你的手势。手机竖屏是上下分镜，电脑横屏是左右分镜。背景音乐开着的话会一起录进去。</p>
     <div class="row"><button id="recGo" type="button" data-i18n="recGo">开始录制</button></div>
   </div>
@@ -156,14 +160,6 @@ button:focus-visible,label:focus-within{outline:2px solid var(--rose);outline-of
     <div class="row"><button id="recShare" type="button" data-i18n="recShare" hidden>保存到相册</button><a id="recSave" class="btn" href="#" data-i18n="recSave">保存视频</a></div>
     <div class="row"><button id="recAgain" type="button" data-i18n="recAgain">重新录制</button><button id="recCancel" type="button" data-i18n="recCancel">不要了</button></div>
   </div>
-</section>
-
-<section class="sheet" id="beautySheet" hidden>
-  <h3 data-i18n="beautyTitle">自拍美颜</h3>
-  <label class="chk"><input id="beauty" type="checkbox" checked> <span data-i18n="beautyOn">开启美颜</span></label>
-  <label class="rng"><span data-i18n="bSmooth">磨皮</span><input id="bSmooth" type="range" min="0" max="100" value="80"><b id="bSmoothV">80</b></label>
-  <label class="rng"><span data-i18n="bWhite">美白</span><input id="bWhite" type="range" min="0" max="100" value="75"><b id="bWhiteV">75</b></label>
-  <p class="note" data-i18n="beautyNote">开启手势后，自拍小窗里马上能看到效果；录分镜视频也用这个设置。</p>
 </section>
 
 <section class="sheet" id="shareSheet" hidden>
@@ -211,8 +207,8 @@ button:focus-visible,label:focus-within{outline:2px solid var(--rose);outline-of
 
 <script>window.XTREE_STYLE = 'dreamy';</script>
 <script src="vendor/three.min.js"></script>
-<script src="beauty.js?v=20261213b"></script>
-<script src="music.js?v=20261213b"></script>
-<script src="app.js?v=20261213b"></script>
+<script src="beauty.js?v=20261213c"></script>
+<script src="music.js?v=20261213c"></script>
+<script src="app.js?v=20261213c"></script>
 </body>
 </html>
