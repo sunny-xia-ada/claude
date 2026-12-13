@@ -2394,7 +2394,9 @@ function classify(lm) {
   // peace sign: index + middle up and spread apart, ring + pinky folded
   const peace = up[0] && up[1] && !up[2] && !up[3] && D(lm[8], lm[12]) / s > 0.3;
   // all fingertips gathered at the thumb, like a closed flower bud
-  const bunched = [8, 12, 16, 20].every((k) => D(lm[k], lm[4]) / s < 0.5);
+  // a fist also has every tip near the thumb, but its fingers are curled back to the palm:
+  // in a bud the middle finger still reaches out past its knuckle
+  const bunched = [8, 12, 16, 20].every((k) => D(lm[k], lm[4]) / s < 0.5) && D(lm[0], lm[12]) > D(lm[0], lm[9]) * 1.15;
   // a grab pinch: thumb meets the index tip out in front of the hand, any way the other fingers rest.
   // in a fist the index tip curls back into the palm (no further from the wrist than its knuckle),
   // and in a closing bud the middle tip is at the thumb too, so neither counts
@@ -2405,6 +2407,7 @@ const toNdc = (x, y) => [Math.max(-1, Math.min(1, -(x - 0.5) * 2.4)), Math.max(-
 function trackHands() {
   if (video.readyState < 2 || video.currentTime === hand.lastT) return;
   hand.lastT = video.currentTime;
+  const tNow = performance.now(); if (hand.lastRun) { const gap = Math.min(1500, tNow - hand.lastRun); hand.dt = (hand.dt || 33) * 0.8 + gap * 0.2; hand.gapMax = Math.max(gap, (hand.gapMax || 0) * 0.97); } hand.lastRun = tNow;
   const res = hand.landmarker.detectForVideo(video, performance.now());
   const hands = res.landmarks || [];
   hand.lastLm = hands;
@@ -2432,12 +2435,24 @@ function trackHands() {
   const moving = hand.trail.length > 1 && Math.abs(hand.trail[hand.trail.length - 1].x - hand.trail[0].x) > 0.12; // a hand held up always drifts a little
   // bloom: fingertips bunched together, then opened -> fireworks, next time Santa
   if (anyBunch) { hand.bunch++; hand.bunchSeen = now; if (hand.bunch >= 3) hand.bunchT = now; } else hand.bunch = 0;
-  if (anyOpen && hand.bunchT && now - hand.bunchT < 900) { hand.bunchT = 0; hand.bloomHold = true; celebrate(); }
-  if (!anyOpen) hand.bloomHold = false;
-  hand.open = anyOpen && !moving && !hand.bloomHold && now > hand.waveCool - 500 ? hand.open + 1 : 0;
-  hand.fist = anyFist ? hand.fist + 1 : 0;
-  if (hand.open === 5) setScatter(true);
-  if (hand.fist === 6) { release(); setScatter(false); }
+  if (anyOpen && hand.bunchT && now - hand.bunchT < 900) { hand.bunchT = 0; hand.bloomUntil = now + 1200; celebrate(); }
+  hand.bloomHold = now < (hand.bloomUntil || 0); // a bloom opens the hand too: wait a moment, then a still-open hand scatters as usual
+  // held for a moment, timed rather than counted in frames: a real hand's reading flickers now and then,
+  // and one stray frame no longer starts the count over
+  // slower phones get more room between readings, and so do the hiccups when the face model runs for the beauty filter
+  const tol = Math.max(450, (hand.dt || 33) * 2.5, (hand.gapMax || 0) * 1.5);
+  const hold = (k, on) => {
+    const g = hand[k] || (hand[k] = { t0: 0, last: -1e9, n: 0, m: 0, done: false });
+    if (on) { if (now - g.last > tol) { g.t0 = now; g.n = 0; g.m = 0; g.done = false; } g.last = now; g.n++; }
+    else if (now - g.last > tol) g.done = false;
+    else g.m++; // a stray other reading inside the streak
+    // mostly this gesture (at least two readings in three), for about a quarter second
+    return on && !g.done && g.n >= 2 && g.n >= 2 * g.m && now - g.t0 >= 250 ? g : null;
+  };
+  const og = hold('openH', anyOpen && !hand.bloomHold);
+  if (og && !moving && now > hand.waveCool - 500) { og.done = true; setScatter(true); }
+  const fg = hold('fistH', anyFist);
+  if (fg) { fg.done = true; release(); setScatter(false); }
   // peace sign: next tree colour, once per gesture
   hand.peace = anyPeace ? hand.peace + 1 : 0;
   if (hand.peace >= 6 && !hand.peaceUsed) { hand.peaceUsed = true; nextTheme(); }
