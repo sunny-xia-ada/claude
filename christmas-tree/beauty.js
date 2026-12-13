@@ -90,7 +90,7 @@ void main(){
   col += (c0 - blur) * .05 * skin * smoothAmt; // keep a hint of real texture, not plastic
 
   // 3) whitening: a lifting curve, strongest on skin, plus a touch of rosy tone
-  float b = 1. + 4.5 * whiteAmt;
+  float b = 1.01 + 4.5 * whiteAmt; // never exactly 1: log(1) would divide by zero at 0
   vec3 lifted = log(col * (b - 1.) + 1.) / log(b);
   col = mix(col, lifted, mix(.5, 1., skin));
   // rosy, milky skin: less yellow, a soft pink glow

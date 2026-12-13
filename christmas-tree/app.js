@@ -25,7 +25,7 @@ const T = {
     music: '开音乐', musicOn: '关音乐', recCamWait: '正在打开摄像头，准备分镜…', recTitle: '录一段互动小视频，最长 60 秒',
     recDone: '录好了', recAgain: '重新录制', recCancel: '不要了', recDiscarded: '这段视频已删掉', recSave: '保存视频', recShare: '保存到相册', recFile: '下载文件', recAlbumHint: '点「保存到相册」，在弹出的菜单里选「存储视频」，视频就进相册了。', recNo: '这个浏览器不支持录视频',
     recWebm: '这个浏览器只能录成 WebM 格式，手机相册和小红书可能不认。用新版电脑 Chrome 或 iPhone Safari 能录成 MP4。',
-    recMp4: 'MP4 格式，可以直接发小红书、朋友圈。', recFrame: '预览页里不能下载，部署到自己的网址后就能保存。',
+    recMp4: 'MP4 格式，可以直接发小红书、朋友圈。', beautyBtn: '美颜', beautyTitle: '自拍美颜', beautyOn: '开启美颜', bSmooth: '磨皮', bWhite: '美白', beautyNote: '开启手势后，自拍小窗里马上能看到效果；录分镜视频也用这个设置。', recWhereIOS: '已下载：视频在「文件」App 的「下载」文件夹里，不在相册。想进相册请点「保存到相册」。', recWhereAndroid: '已下载：视频在「文件管理」的「Download / 下载」文件夹里，相册里可能要等一会儿才出现。', recWhereDesk: '已下载：视频在电脑的「下载」文件夹里。', recInApp: '微信、QQ 等 App 里打开的网页不能保存视频。请点右上角「…」，选「在浏览器打开」，再录一次。', recFrame: '预览页里不能下载，部署到自己的网址后就能保存。',
     copied: '链接已复制，发给朋友吧', photosAdded: (n) => `已添加 ${n} 张照片`, photosTemp: '浏览器存储满了，这些照片只在本次打开时有效',
     photosCleared: '已换回祝福卡片', shareText: '给你看一棵会变成星河的圣诞树',
     gWave: '挥手', gWaveD: '转圣诞树 / 停住照片', gBloom: '五指合拢再张开', gBloomD: '礼花 / 圣诞老人',
@@ -49,7 +49,7 @@ const T = {
     music: 'Music', musicOn: 'Mute', recCamWait: 'Starting the camera for split view…', recTitle: 'Record a short interactive video, up to 60 seconds',
     recDone: 'Your video is ready', recAgain: 'Record again', recCancel: 'Discard', recDiscarded: 'That video was deleted', recSave: 'Save video', recShare: 'Save to Photos', recFile: 'Download file', recAlbumHint: 'Tap Save to Photos, then choose Save Video in the menu to put it in your photo album.', recNo: 'This browser cannot record video',
     recWebm: 'This browser records WebM only, which phone galleries and some apps may not accept. Recent desktop Chrome or iPhone Safari record MP4.',
-    recMp4: 'MP4, ready to post.', recFrame: 'Downloads are blocked in this preview. They work on your own deployed link.',
+    recMp4: 'MP4, ready to post.', beautyBtn: 'Beauty', beautyTitle: 'Selfie beauty', beautyOn: 'Beauty on', bSmooth: 'Smooth', bWhite: 'Brighten', beautyNote: 'Turn on gestures to see it live in the selfie window. Split-screen recordings use the same settings.', recWhereIOS: 'Downloaded: the video is in the Files app, in Downloads, not in Photos. Tap Save to Photos to put it in your album.', recWhereAndroid: 'Downloaded: the video is in your Files app, in the Download folder. It may take a moment to show up in your gallery.', recWhereDesk: 'Downloaded: the video is in your Downloads folder.', recInApp: 'Pages opened inside WeChat, QQ and similar apps cannot save videos. Tap the ... menu at the top right, choose Open in browser, and record again.', recFrame: 'Downloads are blocked in this preview. They work on your own deployed link.',
     copied: 'Link copied. Send it to a friend!', photosAdded: (n) => `Added ${n} photo${n > 1 ? 's' : ''}`, photosTemp: 'Browser storage is full, so these photos last only until you close the page',
     photosCleared: 'Back to the wish cards', shareText: 'A Christmas tree that turns into a galaxy',
     gWave: 'Wave', gWaveD: 'spin the tree / stop a photo', gBloom: 'Bunch fingertips, then open', gBloomD: 'fireworks / Santa',
@@ -2560,6 +2560,8 @@ function beautify(g, sx, sy, sw, sh, w, h) {
 }
 const beautyGL = () => beautyOn() && XBeauty.ok && XBeauty.ready && hand.active;
 function syncBeauty() {
+  $('#beautySheet').classList.toggle('off', !beautyOn());
+  $('#bSmooth').disabled = $('#bWhite').disabled = !beautyOn();
   $('#preview').classList.toggle('beauty', beautyOn() && !XBeauty.ok);
   $('#preview').classList.toggle('beauty-gl', beautyOn() && XBeauty.ok);
   if (beautyOn()) loadFace();
@@ -2648,10 +2650,19 @@ function finishRec() {
   $('#recShare').hidden = !album;
   $('#recSave').textContent = t(album ? 'recFile' : 'recSave');
   $('#recSave').classList.toggle('quiet', album);
-  $('#recNote').textContent = (album ? t('recAlbumHint') + ' ' : '') + (mp4 ? t('recMp4') : t('recWebm')) + (window.self !== window.top ? ' ' + t('recFrame') : '');
+  $('#recNote').textContent = (IN_APP ? t('recInApp') + ' ' : '') + (album ? t('recAlbumHint') + ' ' : '') + (mp4 ? t('recMp4') : t('recWebm')) + (window.self !== window.top ? ' ' + t('recFrame') : '');
   $('#recSetup').hidden = true; $('#recResult').hidden = false;
   closeSheets('#recSheet'); $('#recSheet').hidden = false;
 }
+// in-app browsers (WeChat, QQ, Weibo, DingTalk...) silently drop downloads and file sharing
+const IN_APP = /MicroMessenger|QQ\/|MQQBrowser.*QBWebView|Weibo|DingTalk|Lark|FBAN|FBAV|Instagram|Line\//i.test(navigator.userAgent);
+// after a download, say where the file went: phones hide it outside the photo album
+$('#recSave').addEventListener('click', () => {
+  if (IN_APP) { toast(t('recInApp'), 7000); return; }
+  if (window.self !== window.top) return;
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  setTimeout(() => toast(t(ios ? 'recWhereIOS' : /Android/i.test(ua) ? 'recWhereAndroid' : 'recWhereDesk'), 7000), 600);
+});
 function saveToAlbum() {
   if (rec.file) navigator.share({ files: [rec.file] }).catch(() => {});
 }
@@ -2662,6 +2673,20 @@ $('#recBtn').addEventListener('click', (e) => {
 $('#recGo').addEventListener('click', startRec);
 $('#beauty').checked = store.get('xtree.beauty') !== 'off';
 $('#beauty').addEventListener('change', () => { store.set('xtree.beauty', beautyOn() ? 'on' : 'off'); syncBeauty(); });
+// how much smoothing and brightening, 0-100, kept on this device
+XBeauty.strength = XBeauty.strength || { smooth: 1, white: 0.75, slim: 1 };
+function setBeautyLevel(key, v, save) {
+  v = Math.max(0, Math.min(100, Math.round(+v)));
+  if (!isFinite(v)) return;
+  $('#' + key).value = v; $('#' + key + 'V').textContent = v;
+  if (key === 'bSmooth') XBeauty.strength.smooth = v / 100 * 1.25; else XBeauty.strength.white = v / 100;
+  if (save) store.set('xtree.' + key, String(v));
+}
+['bSmooth', 'bWhite'].forEach((k) => {
+  const saved = store.get('xtree.' + k);
+  setBeautyLevel(k, saved != null && saved !== '' ? saved : $('#' + k).value, false);
+  $('#' + k).addEventListener('input', (e) => setBeautyLevel(k, e.target.value, true));
+});
 syncBeauty();
 $('#recShare').addEventListener('click', saveToAlbum);
 // not every take is a keeper: throw it away, or throw it away and record again
@@ -2676,10 +2701,10 @@ $('#recCancel').addEventListener('click', () => { discardRec(); toast(t('recDisc
 
 /* ---------- UI ---------- */
 let toastTimer;
-function toast(msg) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 3800); }
-const sheets = { colorBtn: '#colorSheet', photoBtn: '#photoSheet', recBtn: '#recSheet' };
+function toast(msg, ms) { const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), ms || 3800); }
+const sheets = { colorBtn: '#colorSheet', photoBtn: '#photoSheet', recBtn: '#recSheet', beautyBtn: '#beautySheet' };
 function closeSheets(except) {
-  ['#colorSheet', '#photoSheet', '#shareSheet', '#recSheet'].forEach((s) => { if (s !== except) $(s).hidden = true; });
+  ['#colorSheet', '#photoSheet', '#shareSheet', '#recSheet', '#beautySheet'].forEach((s) => { if (s !== except) $(s).hidden = true; });
   Object.keys(sheets).forEach((b) => $('#' + b).setAttribute('aria-expanded', String(sheets[b] === except && !$(sheets[b]).hidden)));
 }
 Object.entries(sheets).forEach(([btn, sel]) => $('#' + btn).addEventListener('click', () => { $(sel).hidden = !$(sel).hidden; closeSheets(sel); }));
