@@ -2094,6 +2094,7 @@ const SANTA_CN = { '#b67a45': '#a8703c', '#cf9158': '#c58a4e', '#f0d2a8': '#f7ed
 const SMAP = CHINESE ? SANTA_CN : DREAMY ? SANTA_DREAM : null;
 const sc = (h) => (SMAP && SMAP[h]) || h;
 const sleighPts = (() => {
+  if (silk && silk.flightArt) return []; // The album paints its own sleigh, including the approach.
   const W = 640, Hh = 260, c = document.createElement('canvas'); c.width = W; c.height = Hh; const g = c.getContext('2d');
   g.lineCap = 'round'; g.lineJoin = 'round';
   const oval = (x, y, rx, ry, col, rot = 0) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, TAU); g.fill(); };
@@ -2198,8 +2199,20 @@ function refreshHangCards() {
     m.material.map = cardTexture(draw); m.material.needsUpdate = true;
   });
 }
-function santa() {
+async function santa() {
   if (fly.on) return fireworks();
+  const art = silk && silk.flightArt;
+  if (art && (!art.complete || !art.naturalWidth)) {
+    if (fly.waiting) return;
+    fly.waiting = true;
+    try {
+      if (art.complete) art.src = art.src;
+      await art.decode();
+    } catch {
+      toast(lang === 'zh' ? '雪橇暂时未能载入，请再试一次。' : 'The sleigh could not load. Tap to try again.');
+      return;
+    } finally { fly.waiting = false; }
+  }
   refreshHangCards();
   const hw = visHalfW(4);
   fly.on = true; fly.t = 0; fly.dropped = 0;
@@ -2208,6 +2221,7 @@ function santa() {
   sleigh.visible = true; bunnyCheer();
 }
 function sleighAt(u) { // u: 0..1, out of the sky far behind on the right, swooping past the front of the tree, up and away on the left
+  if (silk && silk.flightAt) return silk.flightAt(u);
   const hw = visHalfW(4), v = 1 - u;
   const P = [[hw * 1.05, 6.2, -7], [hw * 0.15, -3.4, 11], [-(hw + 6.5 * fly.sc), 5.2, 3]];
   return [0, 1, 2].map((k) => v * v * P[0][k] + 2 * v * u * P[1][k] + u * u * P[2][k]);
@@ -2224,7 +2238,8 @@ function updateSleigh(dt, time) {
   sleigh.scale.setScalar(fly.sc);
   const [x2, y2] = sleighAt(Math.min(1, ue + 0.02));
   const pitch = Math.atan2(y2 - y, x - x2 + 1e-4); // nose up while climbing, down while swooping
-  sleigh.rotation.z = Math.max(-0.42, Math.min(0.42, pitch * 0.7)) + Math.sin(time * 3) * 0.03;
+  const tilt = silk && silk.flightArt ? Math.max(-.21, Math.min(.21, pitch * .32)) : Math.max(-.42, Math.min(.42, pitch * .7));
+  sleigh.rotation.z = tilt + Math.sin(time * 3) * 0.03;
   for (let i = 0; i < SN2; i++) {
     const j = i * 3;
     const lag = ease(Math.min(1, Math.max(0, as * 1.4 - sR[i] * 0.4)));
@@ -2240,7 +2255,10 @@ function updateSleigh(dt, time) {
   // a trail of gold dust behind the sleigh
   if (fly.t > 0.6 && u < 0.97) {
     sleigh.updateMatrixWorld();
-    [[3.6, -0.95, 5], [0.6, -0.95, 3], [-2.6, -0.65, 2], [-1.2, -0.6, 2]].forEach(([lx, ly, n]) => {
+    const trail = silk && silk.flightArt
+      ? [[3.5, -.76, 2], [.6, -.95, 1], [-1.65, .81, 1], [-.23, -1.04, 1]]
+      : [[3.6, -0.95, 5], [0.6, -0.95, 3], [-2.6, -0.65, 2], [-1.2, -0.6, 2]];
+    trail.forEach(([lx, ly, n]) => {
       tmpW.set(lx, ly, 0); sleigh.localToWorld(tmpW);
       for (let k = 0; k < n; k++) {
         const r = Math.random(), c = r < 0.45 ? STDUST[0] : r < 0.75 ? STDUST[1] : r < 0.9 ? STDUST[2] : STDUST[3];
@@ -2422,7 +2440,7 @@ function frame() {
   if (silk) {
     silk.render({scene, camera, spin, mix, time, gal, theme, cards, photoCount: userImgs.length,
       opening: silk.reduce || !intro.opened ? 1 : Math.min(1, .32 + it * .58),
-      sleigh, fly, sP, sC, sSz, hangPhoto, hangGift, hangWish, held, gifts, sparks,
+      sleigh, fly, hangPhoto, hangGift, hangWish, held, gifts, sparks,
       night: nightUni.uNight.value, mtPos, mtA});
   } else renderer.render(scene, camera);
   if (rec.mr) drawComposite();

@@ -20,6 +20,10 @@
   // Keep just the gold vehicle from the original sprite on this layer.
   // The open spaces beneath its seat allow moving legs to show through.
   const carriage=load('stag-sleigh.webp');
+  // The airborne team has its own fine-line painting. Let the tree load first.
+  const flightArt=new Image();
+  flightArt.fetchPriority='low';
+  flightArt.src='sleigh-gongbi.webp';
   const outline=new Path2D(
     'M414 984 C420 928 478 911 517 959 L535 974 Q599 932 693 921 C772 881 742 719 844 704 '+
     'C921 695 948 706 1003 644 Q1090 548 1182 588 L1244 592 L1244 1236 L455 1236 L451 1062 '+
@@ -436,8 +440,44 @@
         if(i<photoCount||large||spread>0)drawMesh(c.m,camera,c.roll*(1-c.g),alpha*(i<photoCount||large?1:spread));
       });
     }
+    function flightAt(u) {
+      // Keep the whole team in view at the nearest point, even on a tall phone.
+      // Map this arc back to world space so the cards, falling gifts and trail follow it.
+      const v=1-u, z=-7*v*v+22*u*v+3*u*u, scale=unit*distance/(distance-z);
+      const landscape=smooth((w/h-.58)/1.05), start=.66+.19*landscape;
+      const x=start+(1-2*start)*u-(1.45-start)*u**5, y=.187+(.91-.19*landscape)*u*v;
+      return [(x*w-cx)/scale,(cy-y*h)/scale,z];
+    }
+    function paintFlight(d,t) {
+      const alpha=smooth((t-.08)/.94), phase=media.matches?0:t*5.3;
+      const top=-1.44-.084*sin(phase), low=.16-.097*sin(phase-1.46);
+      g.save();
+      g.scale(d,d);
+      g.imageSmoothingQuality='high';
+      g.globalAlpha=alpha;
+      // The two collars are the pivots. Each red silk trace follows its own bell.
+      function trace(x,y,bend) {
+        g.beginPath();g.moveTo(x,y);
+        g.bezierCurveTo(x*.67,y+bend,x*.26,-.39+bend,.26,-.06);
+        g.lineWidth=max(.028,1.25/d);g.strokeStyle='#992e1e';g.stroke();
+        g.lineWidth=max(.011,.52/d);g.strokeStyle='#ffe3a0';g.stroke();
+      }
+      function deer(sx,sy,sw,sh,bx,by,x,y,width,angle) {
+        g.save();g.translate(x,y);g.rotate(angle);g.scale(width/sw,width/sw);
+        g.drawImage(flightArt,sx,sy,sw,sh,-bx,-by,sw,sh);
+        g.restore();
+      }
+      const lead=-3.56+.043*cos(phase), near=-2.26+.054*cos(phase-1.46);
+      deer(638,0,418,352,100,215,lead,top,2.63,.043*cos(phase));
+      trace(lead,top,.11+.045*sin(phase));
+      deer(650,352,406,282,89,125,near,low,2.63,.051*cos(phase-1.46));
+      trace(near,low,.58+.06*sin(phase-1.46));
+      // Align the runners to the three original hanging points.
+      g.drawImage(flightArt,0,32,638,660,0,-2.89,3.78,3.78*660/638);
+      g.restore();
+    }
     function effects(s) {
-      const {camera,sleigh,fly,sP,sC,sSz,hangPhoto,hangGift,hangWish,held,gifts,sparks,mtPos,mtA}=s;
+      const {camera,sleigh,fly,hangPhoto,hangGift,hangWish,held,gifts,sparks,mtPos,mtA}=s;
       if(s.night>0) {
         g.fillStyle='#fff7cd';
         for(let i=0;i<mtA.length;i++)if(mtA[i]>.01){
@@ -456,16 +496,14 @@
         const d=unit*distance/(distance-sleigh.position.z)*sleigh.scale.x;
         proj.copy(sleigh.position).project(camera);
         g.save();g.translate((proj.x+1)*w*.5,(1-proj.y)*h*.5);
-        g.rotate(-sleigh.rotation.z);g.globalAlpha=.94;
-        for(let i=0;i<sSz.length;i++){
-          const j=i*3;
-          g.fillStyle='rgb('+floor(sC[j]*255)+','+floor(sC[j+1]*255)+','+floor(sC[j+2]*255)+')';
-          g.fillRect(d*sP[j],-d*sP[j+1],d*sSz[i]*.69,d*sSz[i]*.69);
-        }
+        g.rotate(-sleigh.rotation.z);
+        g.lineWidth=max(.65,d*.014);
         g.strokeStyle='#ecd190';g.globalAlpha=hangPhoto.material.opacity;
         for(const m of [hangPhoto,hangWish,hangGift])if(m.visible){
-          g.beginPath();g.moveTo(m.position.x*d,d);g.lineTo(m.position.x*d,-m.position.y*d);g.stroke();
+          const x=m.position.x*d, end=-m.position.y+(m === hangGift ? .38 : 0);
+          g.beginPath();g.moveTo(x,.85*d);g.lineTo(x,end*d);g.stroke();
         }
+        if(flightArt.naturalWidth)paintFlight(d,fly.t);
         g.restore();
         for(const m of [hangPhoto,hangWish,hangGift])drawMesh(m,camera,m.rotation.z+sleigh.rotation.z);
       }
@@ -484,11 +522,13 @@
       if(k<.5)charms(s,false);
       foreground(k,smooth(s.opening*2),s);
       if(k>=.5)charms(s,false);
-      inscription(k);
+      // Let the inscription recede as the team passes through its column.
+      const pass=s.fly.on?smooth(s.fly.t/.6)*(1-smooth((s.fly.t-5.35)/.9)):0;
+      if(pass<1 && k<1)inscription(max(k,pass));
       effects(s);
       charms(s,true);
     }
-    return {domElement:cv, setPixelRatio(v){dpr=v;}, setSize,compose,render,reduce:media.matches};
+    return {domElement:cv, setPixelRatio(v){dpr=v;}, setSize,compose,render,flightAt,flightArt,reduce:media.matches};
   }
   window.Gongbi={init, takeWake(){const fn=wakeRequest;wakeRequest=null;return fn;}};
 })();
