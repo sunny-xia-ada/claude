@@ -80,7 +80,8 @@ const THEMES = {
 };
 // the dreamy pastel version (dreamy.html) swaps in its own feathery palettes
 // the Chinese gongbi version (chinese.html) reuses the layered-tree build with its own pine, silk and red knots
-const CHINESE = window.XTREE_STYLE === 'chinese';
+const CN2 = window.XTREE_STYLE === 'chinese2'; // chinese2.html: the same gongbi idea, painted closer to the reference (warm silk, silvery pine, pink and white presents)
+const CHINESE = window.XTREE_STYLE === 'chinese' || CN2;
 const DREAMY = window.XTREE_STYLE === 'dreamy' || CHINESE;
 if (DREAMY && !CHINESE) {
   Object.keys(THEMES).forEach((k) => delete THEMES[k]);
@@ -105,7 +106,16 @@ if (CHINESE) {
   Object.assign(T.zh.colors, { pine: '墨绿松', jade: '青绿', snow: '雪松', peach: '桃花粉' });
   Object.assign(T.en.colors, { pine: 'Ink pine', jade: 'Jade green', snow: 'Snowy pine', peach: 'Peach blossom' });
 }
-const THEME_KEY = CHINESE ? 'xtree.ctheme' : DREAMY ? 'xtree.dtheme' : 'xtree.theme';
+if (CN2) {
+  Object.assign(THEMES, { // silvery sage pine on warm, mottled silk
+    pine: { dark: '#3a4640', needle: '#74857b', tip: '#d6ddd3', frost: 0.14, sw: '#8d9c92', halo: 0xffe4b4, bg: ['#8e6e54', '#94745a', '#7b5d45', '72,46,30'] },
+    jade: { dark: '#28423e', needle: '#5c867e', tip: '#c3dbd1', frost: 0.08, sw: '#5f8a82', halo: 0xffe6b8, bg: ['#8e6e54', '#94745a', '#7b5d45', '72,46,30'] },
+    snow: { dark: '#48524d', needle: '#9aa7a0', tip: '#f1f3ee', frost: 0.5, sw: '#c6cec8', halo: 0xfff0d6, bg: ['#8a6c55', '#917360', '#775b47', '66,44,30'] },
+    peach: { dark: '#86505a', needle: '#d0919a', tip: '#f9e0dc', frost: 0.1, sw: '#e0a2a8', halo: 0xffdcc0, bg: ['#8e6e54', '#94745a', '#7b5d45', '72,46,30'] },
+  });
+  T.zh.colors.pine = '银松'; T.en.colors.pine = 'Silver pine';
+}
+const THEME_KEY = CN2 ? 'xtree.c2theme' : CHINESE ? 'xtree.ctheme' : DREAMY ? 'xtree.dtheme' : 'xtree.theme';
 const fromHash = () => { const h = decodeURIComponent(location.hash.slice(1)); return THEMES[h] ? h : null; };
 let theme = fromHash() || (THEMES[store.get(THEME_KEY)] ? store.get(THEME_KEY) : (CHINESE ? 'pine' : DREAMY ? 'dream' : 'green'));
 
@@ -191,6 +201,16 @@ function cnBgTex(aspect, bg) {
   lin.addColorStop(0, bg[0]); lin.addColorStop(0.55, bg[1]); lin.addColorStop(1, bg[2]);
   g.fillStyle = lin; g.fillRect(0, 0, W2, H2);
   const blob = (x, y, rx, ry, col, a) => { g.save(); g.translate(x, y); g.scale(1, ry / rx); const b = g.createRadialGradient(0, 0, 0, 0, 0, rx); b.addColorStop(0, `rgba(${col},${a})`); b.addColorStop(1, `rgba(${col},0)`); g.fillStyle = b; g.fillRect(-rx, -rx, rx * 2, rx * 2); g.restore(); };
+  if (CN2) { // plain old silk: big soft stains, no mountains or clouds
+  blob(W2 / 2, H2 * 0.42, Math.max(W2, H2) * 0.5, H2 * 0.45, '178,140,106', 0.22);
+  for (let i = 0; i < 220; i++) {
+    const x = R() * W2, y = R() * H2, r = 30 + Math.pow(R(), 1.6) * 260, dark = R() < 0.6;
+    blob(x, y, r, r * (0.35 + R() * 0.9), dark ? bg[3] : '182,146,112', (dark ? 0.06 : 0.05) + R() * 0.09);
+  }
+  for (let i = 0; i < 60; i++) { const x = R() * W2, y = R() * H2, r = 6 + R() * 26; blob(x, y, r, r * (0.5 + R() * 0.8), R() < 0.6 ? bg[3] : '190,156,120', 0.08 + R() * 0.12); }
+  const vg2 = g.createRadialGradient(W2 / 2, H2 * 0.45, Math.min(W2, H2) * 0.35, W2 / 2, H2 * 0.5, Math.max(W2, H2) * 0.9);
+  vg2.addColorStop(0, `rgba(${bg[3]},0)`); vg2.addColorStop(1, `rgba(${bg[3]},.35)`); g.fillStyle = vg2; g.fillRect(0, 0, W2, H2);
+  } else {
   blob(W2 / 2, H2 * 0.45, Math.max(W2, H2) * 0.55, H2 * 0.5, '170,128,84', 0.28); // the lit middle of the scroll
   for (let i = 0; i < 160; i++) { // water stains and age
     const x = R() * W2, y = R() * H2, r = 20 + Math.pow(R(), 2) * 220, dark = R() < 0.55;
@@ -220,14 +240,16 @@ function cnBgTex(aspect, bg) {
     g.restore();
   };
   [[0.1, 0.3, 2.2, 1], [0.86, 0.24, 2.6, -1], [0.78, 0.5, 1.8, -1], [0.2, 0.55, 1.6, 1], [0.6, 0.12, 1.5, 1]].forEach(([x, y, k, d]) => cloud(W2 * x, H2 * y, k * H2 / 1024, d));
+  }
   const id = g.getImageData(0, 0, W2, H2), d = id.data;
   for (let i = 0; i < d.length; i += 4) { const n = (R() - 0.5) * 10; d[i] += n; d[i + 1] += n * 0.9; d[i + 2] += n * 0.8; }
   g.putImageData(id, 0, 0);
-  for (let y = 0; y < H2; y += 2) { g.fillStyle = y % 4 ? 'rgba(255,230,190,.025)' : 'rgba(40,24,12,.035)'; g.fillRect(0, y, W2, 1); } // silk weave
-  for (let x = 0; x < W2; x += 3) { g.fillStyle = x % 6 ? 'rgba(255,230,190,.018)' : 'rgba(40,24,12,.025)'; g.fillRect(x, 0, 1, H2); }
+  const wv = CN2 ? 0.45 : 1;
+  for (let y = 0; y < H2; y += 2) { g.fillStyle = y % 4 ? `rgba(255,230,190,${0.025 * wv})` : `rgba(40,24,12,${0.035 * wv})`; g.fillRect(0, y, W2, 1); } // silk weave
+  for (let x = 0; x < W2; x += 3) { g.fillStyle = x % 6 ? `rgba(255,230,190,${0.018 * wv})` : `rgba(40,24,12,${0.025 * wv})`; g.fillRect(x, 0, 1, H2); }
   g.lineCap = 'round';
-  for (let i = 0; i < 7; i++) { // soft folds in the silk
-    const x = R() * W2; g.strokeStyle = `rgba(210,170,120,${0.04 + R() * 0.05})`; g.lineWidth = 2 + R() * 4;
+  for (let i = 0; i < (CN2 ? 26 : 7); i++) { // soft folds in the silk
+    const x = R() * W2; g.strokeStyle = CN2 ? (R() < 0.5 ? `rgba(210,174,136,${0.015 + R() * 0.03})` : `rgba(${bg[3]},${0.015 + R() * 0.03})`) : `rgba(210,170,120,${0.04 + R() * 0.05})`; g.lineWidth = CN2 ? 6 + R() * 24 : 2 + R() * 4;
     g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + (R() - 0.5) * 80, H2 * 0.3, x + (R() - 0.5) * 80, H2 * 0.7, x + (R() - 0.5) * 60, H2); g.stroke();
   }
   for (let i = 0; i < 260; i++) { // fibres and specks
@@ -239,7 +261,7 @@ function cnBgTex(aspect, bg) {
   const S = Math.round(H2 * 0.05), sx = W2 - S * 1.5, sy = H2 - S * 1.45, sealC = document.createElement('canvas'); sealC.width = sealC.height = S * 2;
   const g0 = g; { const g = sealC.getContext('2d');
   g.translate(S, S); g.rotate(-0.02);
-  g.fillStyle = 'rgba(178,34,36,.85)'; g.fillRect(-S / 2, -S / 2, S, S);
+  g.fillStyle = CN2 ? 'rgba(160,44,40,.55)' : 'rgba(178,34,36,.85)'; g.fillRect(-S / 2, -S / 2, S, S);
   g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000';
   g.font = `700 ${S * 0.38}px "STKaiti","KaiTi","Kaiti SC","Songti SC","SimSun",serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
   [['圣', 0.22, -0.22], ['诞', 0.22, 0.22], ['快', -0.22, -0.22], ['乐', -0.22, 0.22]].forEach(([ch, x, y]) => g.fillText(ch, x * S, y * S));
@@ -296,8 +318,24 @@ const pineTex = () => { // gongbi pine: a fan of dark ink needles over a pale wa
   g.fillStyle = '#000'; g.beginPath(); g.arc(bx, by + 2, 3, 0, 7); g.fill();
   return new THREE.CanvasTexture(c);
 };
+const pineTex2 = () => { // chinese2: a gongbi pine tuft, fine light needles radiating over a soft dark wash, all inside a circle (red channel: 0 shade, 1 lit needle)
+  const S = 128, c = document.createElement('canvas'); c.width = c.height = S;
+  const g = c.getContext('2d'), R = seeded(83), cx = 64, cy = 60;
+  const wg = g.createRadialGradient(cx, cy + 4, 4, cx, cy + 4, 50); wg.addColorStop(0, 'rgba(0,0,0,.55)'); wg.addColorStop(0.6, 'rgba(0,0,0,.28)'); wg.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = wg; g.beginPath(); g.arc(cx, cy + 4, 50, 0, 7); g.fill();
+  g.lineCap = 'round';
+  for (let i = 0; i < 64; i++) { // needles: longer and drooping on the lower side
+    const a = (i / 64) * Math.PI * 2 + (R() - 0.5) * 0.12, down = Math.max(0, Math.sin(a));
+    const l = (26 + R() * 14) * (0.75 + 0.45 * down), ex = cx + Math.cos(a) * l, ey = cy + Math.sin(a) * l + down * 4;
+    g.strokeStyle = `rgba(${Math.round(150 + R() * 105)},0,0,${0.7 + R() * 0.3})`; g.lineWidth = 1.1 + R() * 0.6;
+    g.beginPath(); g.moveTo(cx + Math.cos(a) * 3, cy + Math.sin(a) * 3); g.quadraticCurveTo(cx + Math.cos(a) * l * 0.55, cy + Math.sin(a) * l * 0.55 + down * 1.5, ex, ey); g.stroke();
+  }
+  for (let i = 0; i < 40; i++) { const a = R() * Math.PI * 2, l = 14 + R() * 16; g.strokeStyle = `rgba(255,0,0,${0.6 + R() * 0.4})`; g.lineWidth = 0.9; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * l, cy + Math.sin(a) * l); g.stroke(); }
+  g.fillStyle = 'rgba(30,0,0,.9)'; g.beginPath(); g.arc(cx, cy, 2.6, 0, 7); g.fill();
+  return new THREE.CanvasTexture(c);
+};
 // one fluffy, drooping feather of a branch: a soft rachis with fine barbs angling down
-const featherTex = CHINESE ? pineTex() : (() => {
+const featherTex = CN2 ? pineTex2() : CHINESE ? pineTex() : (() => {
   const S = 128, c = document.createElement('canvas'); c.width = c.height = S;
   const g = c.getContext('2d'), R = seeded(41);
   const core = g.createLinearGradient(0, 0, 0, S);
@@ -463,9 +501,10 @@ const tilt = new THREE.Matrix4().makeRotationX(1.05);
 const tmpV = new THREE.Vector3(), tmpA = [0, 0, 0];
 // dreamy tree: seven drooping, feathery tiers above a visible trunk
 const D_BOT = BASE + 1.7, D_H = BASE + H - D_BOT, TIERS = 7;
+const F_END = CN2 ? 0.83 : 0.888; // where the feathers end and the lights begin (chinese2 has more lights)
 const envR = (h) => (1 - h) * RMAX * 1.02 + 0.08; // h runs 0..1 from the lowest skirt to the tip
 const dInfo = new Float32Array(N * 4), oType = new Float32Array(N); // height, tier, how far out, angle; ornament type
-const ORN_W = CHINESE ? [0.27, 0.17, 0.12, 0.1, 0.07, 0.1, 0.12, 0.05] : [0.3, 0.13, 0.1, 0.08, 0.08, 0.14, 0.11, 0.06];
+const ORN_W = CN2 ? [0.3, 0, 0.4, 0, 0, 0, 0.3, 0] : CHINESE ? [0.27, 0.17, 0.12, 0.1, 0.07, 0.1, 0.12, 0.05] : [0.3, 0.13, 0.1, 0.08, 0.08, 0.14, 0.11, 0.06];
 const skirt = (h, f, q, a) => { // a point on a tier's skirt: wide and drooping at its lower edge
   const R = envR(h) * (0.38 + 0.72 * Math.pow(1 - f, 1.6)) * q * (0.93 + Math.random() * 0.14);
   const y = D_BOT + h * D_H - 0.65 * Math.pow(1 - f, 2) * q * q * (0.4 + envR(h) / RMAX * 0.6) + (Math.random() - 0.5) * 0.1;
@@ -474,7 +513,7 @@ const skirt = (h, f, q, a) => { // a point on a tier's skirt: wide and drooping 
 for (let i = 0; i < N; i++) {
   const r = Math.random();
   let k = 0;
-  if (DREAMY) { const u = i / N; k = u < 0.888 ? 0 : u < 0.988 ? 1 : 3; } // grouped by kind so each layer draws only its own; ribbons are real strips here
+  if (DREAMY) { const u = i / N; k = u < F_END ? 0 : u < 0.988 ? 1 : 3; } // grouped by kind so each layer draws only its own; ribbons are real strips here
   else if (r < 0.11) k = 2; else if (r < 0.22) k = 1; else if (r < 0.25) k = 3;
   kind[i] = k; rnd[i] = Math.random(); tone[i * 2] = Math.random(); tone[i * 2 + 1] = Math.random();
   let x, y, z;
@@ -516,7 +555,8 @@ for (let i = 0; i < N; i++) {
   galaxyPoint(tmpA, i);
   tmpV.set(tmpA[0], tmpA[1], tmpA[2]).applyMatrix4(tilt);
   gal.set([tmpV.x, tmpV.y + 0.7, tmpV.z], i * 3);
-  if (CHINESE) size[i] = k === 3 ? (oType[i] === 6 ? 0.24 : 0.44) + Math.random() * 0.16 : k === 1 ? 0.06 + Math.random() * 0.1 : 0.1 + Math.random() * 0.08;
+  if (CN2) size[i] = k === 3 ? (Math.random() < 0.8 ? 0 : oType[i] === 0 ? 0.62 + Math.random() * 0.12 : oType[i] === 6 ? 0.16 : 0.3 + Math.random() * 0.08) : k === 1 ? (Math.random() < 0.12 ? 0.26 + Math.random() * 0.12 : 0.08 + Math.random() * 0.13) : 0.11 + Math.random() * 0.08; // only a few red knots and drops
+  else if (CHINESE) size[i] = k === 3 ? (oType[i] === 6 ? 0.24 : 0.44) + Math.random() * 0.16 : k === 1 ? 0.06 + Math.random() * 0.1 : 0.1 + Math.random() * 0.08;
   else if (DREAMY) size[i] = k === 3 ? (oType[i] === 6 ? 0.2 : 0.34) + Math.random() * 0.14 : k === 1 ? 0.05 + Math.random() * 0.09 : k === 2 ? 0.16 + Math.random() * 0.06 : 0.1 + Math.random() * 0.08;
   else size[i] = k === 3 ? 0.3 + Math.random() * 0.16 : k === 1 ? 0.12 + Math.random() * 0.1 : k === 2 ? 0.1 + Math.random() * 0.06 : 0.08 + Math.random() * 0.09;
 }
@@ -630,7 +670,7 @@ if (!DREAMY) {
   glitter = new THREE.Points(geo, glitMat); glitter.renderOrder = 2;
   group.add(glitter);
 } else {
-  tree = new THREE.Points(sub(0, Math.round(N * 0.888)), new THREE.ShaderMaterial({ // feathers
+  tree = new THREE.Points(sub(0, Math.round(N * F_END)), new THREE.ShaderMaterial({ // feathers
     uniforms: uni, transparent: true, depthWrite: false, vertexColors: true, vertexShader: DREAM_VS,
     fragmentShader: `
       uniform sampler2D uFeather, uGlit; varying vec3 vColor; varying float vA, vRot, vKind, vTip;
@@ -643,14 +683,15 @@ if (!DREAMY) {
         }
         vec2 q = gl_PointCoord - 0.5; float c = cos(vRot), s = sin(vRot);
         q = mat2(c, -s, s, c) * q + 0.5;
+        ${CN2 ? 'if (q.x < 0.0 || q.x > 1.0 || q.y < 0.0 || q.y > 1.0) discard;' : ''}
         vec4 ft = texture2D(uFeather, q); float a = ft.a * vA;
         if (a < 0.01) discard;
-        vec3 col = ${CHINESE ? 'mix(vColor * 0.28, vColor * 1.12, ft.r)' : 'mix(vColor, vec3(1.0, 0.98, 0.97), q.y * q.y * 0.35 * vTip)'}; // gongbi ink needles over a wash / lighter, frosty tips
+        vec3 col = ${CN2 ? 'mix(vColor * 0.42, vColor * 1.2, ft.r)' : CHINESE ? 'mix(vColor * 0.28, vColor * 1.12, ft.r)' : 'mix(vColor, vec3(1.0, 0.98, 0.97), q.y * q.y * 0.35 * vTip)'}; // gongbi ink needles over a wash / lighter, frosty tips
         gl_FragColor = vec4(col, a);
       }`,
   }));
   group.add(tree);
-  glitter = new THREE.Points(sub(Math.round(N * 0.888), Math.round(N * 0.988)), new THREE.ShaderMaterial({ // sparkling glitter
+  glitter = new THREE.Points(sub(Math.round(N * F_END), Math.round(N * 0.988)), new THREE.ShaderMaterial({ // sparkling glitter
     uniforms: uni, transparent: true, depthWrite: false, vertexColors: true, blending: THREE.AdditiveBlending, vertexShader: DREAM_VS,
     fragmentShader: `
       uniform sampler2D uGlit; varying vec3 vColor; varying float vTw, vKind, vA;
@@ -659,8 +700,10 @@ if (!DREAMY) {
         vec2 q = abs(gl_PointCoord - 0.5) * 2.0;
         float core = smoothstep(0.35, 0.0, length(q));
         float cross = max(0.0, 1.0 - q.x * 9.0) * (1.0 - q.y) + max(0.0, 1.0 - q.y * 9.0) * (1.0 - q.x);
-        float a = max(core * 0.8, cross * vTw);
-        gl_FragColor = vec4(vColor * (0.5 + 0.6 * vTw), a * vA * (0.35 + 0.65 * vTw));
+        ${CN2 ? `float halo = pow(max(0.0, 1.0 - length(q)), 2.2) * 0.55; // warm fairy lights: a bright core in a soft glow, twinkling
+        float a = max(max(core, halo), cross * vTw * 0.9);
+        gl_FragColor = vec4(mix(vColor, vec3(1.0, 0.99, 0.94), core * 0.7) * (0.75 + 0.6 * vTw), a * vA * (0.55 + 0.45 * vTw));` : `float a = max(core * 0.8, cross * vTw);
+        gl_FragColor = vec4(vColor * (0.5 + 0.6 * vTw), a * vA * (0.35 + 0.65 * vTw));`}
       }`,
   }));
   glitter.renderOrder = 2; group.add(glitter);
@@ -770,7 +813,22 @@ const cnTopTex = () => {
   for (let j = 0; j < 28; j++) { const u = j / 27 - 0.5; g.strokeStyle = j % 3 ? '#c41e28' : '#8c1218'; g.lineWidth = 2; g.beginPath(); g.moveTo(128 + u * 10, 184); g.quadraticCurveTo(128 + u * 18, 214, 128 + u * 26, 246 - Math.abs(u) * 10); g.stroke(); }
   return new THREE.CanvasTexture(c);
 };
-const star = new THREE.Sprite(new THREE.SpriteMaterial({ map: CHINESE ? cnTopTex() : starTex, transparent: true, depthWrite: false })); star.renderOrder = 3;
+// chinese2: a burst of warm light on the treetop, as in the painting
+const cnTopTex2 = () => {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), R = seeded(19);
+  const halo = g.createRadialGradient(128, 128, 0, 128, 128, 128); halo.addColorStop(0, 'rgba(255,246,214,.95)'); halo.addColorStop(0.12, 'rgba(255,228,160,.6)'); halo.addColorStop(0.4, 'rgba(255,214,140,.16)'); halo.addColorStop(1, 'rgba(255,214,140,0)');
+  g.fillStyle = halo; g.fillRect(0, 0, 256, 256);
+  g.lineCap = 'round';
+  for (let i = 0; i < 46; i++) {
+    const a = (i / 46) * Math.PI * 2 + (R() - 0.5) * 0.08, l = (i % 2 ? 40 : 70) + R() * 46;
+    const lg = g.createLinearGradient(128, 128, 128 + Math.cos(a) * l, 128 + Math.sin(a) * l); lg.addColorStop(0, 'rgba(255,250,230,.95)'); lg.addColorStop(1, 'rgba(255,220,150,0)');
+    g.strokeStyle = lg; g.lineWidth = i % 4 ? 1.4 : 2.6; g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + Math.cos(a) * l, 128 + Math.sin(a) * l); g.stroke();
+  }
+  for (let i = 0; i < 26; i++) { const a = R() * 6.3, r = 20 + R() * 70; g.fillStyle = `rgba(255,${236 + R() * 19},${190 + R() * 50},${0.6 + R() * 0.4})`; g.beginPath(); g.arc(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, 1 + R() * 2.2, 0, 7); g.fill(); }
+  g.fillStyle = '#fffaf0'; g.beginPath(); g.arc(128, 128, 9, 0, 7); g.fill();
+  return new THREE.CanvasTexture(c);
+};
+const star = new THREE.Sprite(new THREE.SpriteMaterial({ map: CN2 ? cnTopTex2() : CHINESE ? cnTopTex() : starTex, transparent: true, depthWrite: false })); star.renderOrder = 3;
 group.add(star);
 
 /* ---------- hand-drawn watercolour friends: bunny, bear, candy cane, present ---------- */
@@ -1222,7 +1280,7 @@ function updateFriends(dt, time, intro01, mix) {
   if (CHINESE) { // presents on the left, deer and sleigh on the right; they only give a little hop
     cane.visible = present.visible = false;
     bunny.material.map = cnPileTex; bear.material.map = cnDeerTex;
-    const narrow = camera.aspect < 1, pw = (narrow ? 3.5 : 3.1) * big * show, dw = (narrow ? 5.8 : 4.6) * big * show;
+    const narrow = camera.aspect < 1, pw = (narrow ? (CN2 ? 4.1 : 3.5) : (CN2 ? 3.6 : 3.1)) * big * show, dw = (narrow ? (CN2 ? 6.6 : 5.8) : (CN2 ? 5.4 : 4.6)) * big * show;
     bunny.position.set(narrow ? -halfW + pw * 0.46 : lx + 0.3 * big, BASE + 0.1 + hopY * 0.12, 2.2); bunny.scale.set(pw, pw * 420 / 520, 1); bunny.material.rotation = 0;
     bear.position.set(narrow ? halfW - dw * 0.42 : rx - 1.45 * big, BASE + 0.05 + hopY * 0.1, 2.2); bear.scale.set(dw, dw * 520 / 720, 1); bear.material.rotation = 0;
     return;
@@ -1291,11 +1349,57 @@ function drawGiftPile() {
   cnBox(g, 300, 296, 176, 106, '#2f5d55', '#173430', '#f0cc6a', '#9a6a1f', 'gold', 4);
   return new THREE.CanvasTexture(c);
 }
+function cnGift(g, x, y, w, h, body, dark, rib, ribDark, pattern, seed) { // a box seen a little from above, tied with satin ribbon and a bow
+  const R = seeded(seed), top = h * 0.2, sk = w * 0.12;
+  g.save(); g.lineJoin = 'round';
+  // top face
+  g.beginPath(); g.moveTo(x, y + top); g.lineTo(x + sk, y); g.lineTo(x + w + sk, y); g.lineTo(x + w, y + top); g.closePath();
+  g.fillStyle = body; g.fill(); g.fillStyle = 'rgba(255,255,255,.22)'; g.fill(); cnOutline(g, 1.2);
+  // front and side
+  g.beginPath(); g.rect(x, y + top, w, h - top); const fg = g.createLinearGradient(x, 0, x + w, 0); fg.addColorStop(0, body); fg.addColorStop(1, dark); g.fillStyle = fg; g.fill();
+  g.save(); g.clip();
+  if (pattern === 'gold') { g.strokeStyle = 'rgba(236,196,104,.55)'; g.lineWidth = 1.1; for (let i = 0; i < w * h / 260; i++) { const px = x + R() * w, py = y + top + R() * (h - top); g.beginPath(); g.arc(px, py, 3 + R() * 3, R() * 6, R() * 6 + 3.6); g.stroke(); } }
+  else if (pattern === 'lace') { g.strokeStyle = 'rgba(190,150,150,.35)'; g.lineWidth = 0.8; for (let i = 0; i < w * h / 300; i++) { const px = x + R() * w, py = y + top + R() * (h - top), r = 3 + R() * 4; g.beginPath(); for (let k = 0; k < 5; k++) { const an = k * 1.2566; g.moveTo(px, py); g.lineTo(px + Math.cos(an) * r, py + Math.sin(an) * r); } g.stroke(); } }
+  g.fillStyle = 'rgba(60,30,20,.1)'; g.fillRect(x + w * 0.7, y, w * 0.3, h);
+  g.restore();
+  g.beginPath(); g.rect(x, y + top, w, h - top); cnOutline(g, 1.2);
+  g.beginPath(); g.moveTo(x + w, y + top); g.lineTo(x + w + sk, y); g.lineTo(x + w + sk, y + h - top * 0.9); g.lineTo(x + w, y + h); g.closePath(); g.fillStyle = dark; g.fill(); cnOutline(g, 1.2);
+  // ribbon
+  const band = (pts, wd) => { g.beginPath(); pts.forEach(([px, py], i) => (i ? g.lineTo(px, py) : g.moveTo(px, py))); g.strokeStyle = ribDark; g.lineWidth = wd + 2; g.stroke(); g.strokeStyle = rib; g.lineWidth = wd; g.stroke(); };
+  const rw = Math.max(5, w * 0.08);
+  band([[x + w * 0.5, y + h], [x + w * 0.5, y + top], [x + w * 0.5 + sk, y]], rw);
+  band([[x, y + top + (h - top) * 0.45], [x + w, y + top + (h - top) * 0.45], [x + w + sk, y + (h - top) * 0.45 * 0.9]], rw);
+  band([[x + sk * 0.5, y + top * 0.5], [x + w + sk * 0.5, y + top * 0.5]], rw * 0.8);
+  // bow: two loops and two tails
+  const bx = x + w * 0.5 + sk * 0.5, by = y + top * 0.45, L = Math.min(40, w * 0.28);
+  [-1, 1].forEach((d) => {
+    g.beginPath(); g.moveTo(bx, by); g.bezierCurveTo(bx + d * L * 0.6, by - L * 0.9, bx + d * L * 1.3, by - L * 0.4, bx + d * L * 0.9, by + L * 0.12); g.closePath();
+    const lg = g.createLinearGradient(bx, by - L, bx + d * L, by); lg.addColorStop(0, rib); lg.addColorStop(1, ribDark); g.fillStyle = lg; g.fill(); cnOutline(g, 1);
+    g.beginPath(); g.moveTo(bx, by); g.quadraticCurveTo(bx + d * L * 0.4, by + L * 0.6, bx + d * L * 0.6, by + L * 1.05); g.lineTo(bx + d * L * 0.36, by + L * 0.95); g.closePath(); g.fillStyle = rib; g.fill(); cnOutline(g, 0.9);
+  });
+  g.beginPath(); g.ellipse(bx, by, L * 0.2, L * 0.16, 0, 0, 7); g.fillStyle = ribDark; g.fill(); cnOutline(g, 1);
+  g.restore();
+}
+function drawGiftPile2() {
+  const c = document.createElement('canvas'); c.width = 520; c.height = 420; const g = c.getContext('2d');
+  const sh = g.createRadialGradient(260, 404, 10, 260, 404, 250); sh.addColorStop(0, 'rgba(30,16,8,.4)'); sh.addColorStop(1, 'rgba(30,16,8,0)');
+  g.save(); g.translate(0, 404); g.scale(1, 0.12); g.translate(0, -404); g.fillStyle = sh; g.fillRect(0, 0, 520, 820); g.restore();
+  const PINK = ['#f4d9d6', '#d9b4b0'], WHITE = ['#f7f0ea', '#d8ccc2'], RED = ['#c8262d', '#80161b'], CREAM = ['#f6ead2', '#c9b48a'];
+  cnGift(g, 18, 150, 140, 120, ...RED, '#f4e6c8', '#bfa676', 'gold', 1);
+  cnGift(g, 200, 120, 150, 150, ...PINK, ...CREAM, 'lace', 2);
+  cnGift(g, 150, 190, 110, 96, ...WHITE, '#d9b6b2', '#a98480', 'lace', 3);
+  cnGift(g, 352, 180, 120, 110, ...WHITE, ...CREAM, 'lace', 4);
+  cnGift(g, 4, 268, 128, 132, ...WHITE, ...CREAM, 'lace', 5);
+  cnGift(g, 128, 260, 130, 140, ...RED, '#f4e6c8', '#bfa676', 'gold', 6);
+  cnGift(g, 262, 272, 136, 128, ...PINK, ...CREAM, 'lace', 7);
+  cnGift(g, 396, 290, 106, 110, ...RED, '#f4e6c8', '#bfa676', 'gold', 8);
+  return new THREE.CanvasTexture(c);
+}
 function cnDeer(g, ox, oy, s, pose, antlers, seed) {
   const R = seeded(seed);
   g.save(); g.translate(ox, oy); g.scale(s, s); g.lineCap = 'round';
-  const fur = g.createLinearGradient(0, -200, 0, -90); fur.addColorStop(0, '#9c6334'); fur.addColorStop(1, '#cf9a62');
-  const leg = (pts, w) => { g.strokeStyle = CN_INK; g.lineWidth = w + 2.4; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); g.strokeStyle = '#b07c4a'; g.lineWidth = w; g.stroke(); const [hx, hy] = pts[pts.length - 1]; g.fillStyle = '#2d1d14'; g.beginPath(); g.ellipse(hx - 1, hy - 2, w * 0.6, 4, 0, 0, 7); g.fill(); };
+  const fur = g.createLinearGradient(0, -200, 0, -90); fur.addColorStop(0, CN2 ? '#c29a74' : '#9c6334'); fur.addColorStop(1, CN2 ? '#e6cfb2' : '#cf9a62');
+  const leg = (pts, w) => { g.strokeStyle = CN_INK; g.lineWidth = w + 2.4; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); g.strokeStyle = CN2 ? '#d4b594' : '#b07c4a'; g.lineWidth = w; g.stroke(); const [hx, hy] = pts[pts.length - 1]; g.fillStyle = '#2d1d14'; g.beginPath(); g.ellipse(hx - 1, hy - 2, w * 0.6, 4, 0, 0, 7); g.fill(); };
   const lie = pose === 'lie', by = lie ? 95 : 0; // the lying deer sits lower
   if (!lie) { leg([[52, -112], [60, -62], [50, -4]], 9); leg([[-58, -110], [-62, -58], [-58, -4]], 8); }
   // body
@@ -1307,11 +1411,12 @@ function cnDeer(g, ox, oy, s, pose, antlers, seed) {
   g.strokeStyle = 'rgba(90,52,26,.35)'; g.lineWidth = 0.7;
   for (let i = 0; i < 160; i++) { const x = -90 + R() * 190, y = -188 + by + R() * 80; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 5, y + 2 + R() * 2); g.stroke(); } // fine hair strokes
   g.fillStyle = '#fbf2e2';
-  for (let i = 0; i < 26; i++) { const t = i / 26, row = i % 2; const x = -60 + t * 150, y = -176 + by + row * 18 + Math.sin(t * 3) * 4 + (R() - 0.5) * 6; g.beginPath(); g.ellipse(x, y, 4.2, 3.2, 0, 0, 7); g.fill(); } // white sika spots
+  if (CN2) for (let i = 0; i < 60; i++) { const t = (i % 30) / 30, row = Math.floor(i / 30); const x = -66 + t * 160 + (R() - 0.5) * 6, y = -180 + by + row * 16 + Math.sin(t * 3) * 4 + (R() - 0.5) * 8; g.beginPath(); g.ellipse(x, y, 2.6, 2, 0, 0, 7); g.fill(); } // fine white sika spots
+  else for (let i = 0; i < 26; i++) { const t = i / 26, row = i % 2; const x = -60 + t * 150, y = -176 + by + row * 18 + Math.sin(t * 3) * 4 + (R() - 0.5) * 6; g.beginPath(); g.ellipse(x, y, 4.2, 3.2, 0, 0, 7); g.fill(); } // white sika spots
   g.restore();
   cnOutline(g);
   if (lie) { // folded legs tucked in front
-    g.beginPath(); g.moveTo(-70, -12); g.quadraticCurveTo(-20, -4, 10, -12); g.quadraticCurveTo(-20, -18, -70, -22); g.closePath(); g.fillStyle = '#b98551'; g.fill(); cnOutline(g, 1.3);
+    g.beginPath(); g.moveTo(-70, -12); g.quadraticCurveTo(-20, -4, 10, -12); g.quadraticCurveTo(-20, -18, -70, -22); g.closePath(); g.fillStyle = CN2 ? '#d9bd9c' : '#b98551'; g.fill(); cnOutline(g, 1.3);
     g.fillStyle = '#2d1d14'; g.beginPath(); g.ellipse(-72, -16, 6, 5, 0, 0, 7); g.fill();
   } else { leg([[78, -114], [96, -60], [84, -4]], 9); leg([[-40, -108], [-40, -56], [-36, -4]], 8); }
   g.beginPath(); g.ellipse(102, -162 + by, 9, 14, 0.5, 0, 7); g.fillStyle = '#fbf3e6'; g.fill(); cnOutline(g, 1.2); // tail
@@ -1319,14 +1424,14 @@ function cnDeer(g, ox, oy, s, pose, antlers, seed) {
   const hy = lie ? by - 18 : 0;
   g.beginPath(); g.moveTo(-66, -182 + by); g.bezierCurveTo(-80, -220 + hy, -96, -250 + hy, -112, -262 + hy); g.lineTo(-140, -246 + hy); g.bezierCurveTo(-120, -210 + hy, -106, -170 + by, -98, -140 + by); g.closePath();
   g.fillStyle = fur; g.fill(); cnOutline(g);
-  g.beginPath(); g.moveTo(-134, -236 + hy); g.bezierCurveTo(-118, -200 + hy, -108, -170 + by, -100, -146 + by); g.lineTo(-92, -150 + by); g.bezierCurveTo(-104, -190 + hy, -114, -220 + hy, -122, -240 + hy); g.closePath(); g.fillStyle = '#f6ecdc'; g.fill(); // white throat
+  g.beginPath(); g.moveTo(-134, -236 + hy); g.bezierCurveTo(-118, -200 + hy, -108, -170 + by, -100, -146 + by); g.lineTo(-92, -150 + by); if (CN2) g.bezierCurveTo(-90, -190 + hy, -96, -224 + hy, -110, -246 + hy); else g.bezierCurveTo(-104, -190 + hy, -114, -220 + hy, -122, -240 + hy); g.closePath(); g.fillStyle = CN2 ? '#faf4ea' : '#f6ecdc'; g.fill(); // white throat
   g.beginPath(); g.moveTo(-104, -270 + hy); g.bezierCurveTo(-118, -286 + hy, -146, -282 + hy, -156, -264 + hy); g.bezierCurveTo(-166, -256 + hy, -182, -252 + hy, -184, -244 + hy); g.bezierCurveTo(-180, -236 + hy, -160, -236 + hy, -142, -240 + hy); g.bezierCurveTo(-124, -242 + hy, -108, -250 + hy, -104, -270 + hy); g.closePath();
-  const hg = g.createLinearGradient(-180, 0, -104, 0); hg.addColorStop(0, '#d7a46c'); hg.addColorStop(1, '#a56c3a'); g.fillStyle = hg; g.fill(); cnOutline(g);
-  [[-112, -280, -0.9], [-104, -276, -0.5]].forEach(([x, y, r]) => { g.save(); g.translate(x, y + hy); g.rotate(r); g.beginPath(); g.ellipse(0, -12, 7, 15, 0, 0, 7); g.fillStyle = '#b98149'; g.fill(); cnOutline(g, 1.2); g.beginPath(); g.ellipse(0, -11, 3.5, 10, 0, 0, 7); g.fillStyle = '#f2ddc6'; g.fill(); g.restore(); });
+  const hg = g.createLinearGradient(-180, 0, -104, 0); hg.addColorStop(0, CN2 ? '#efdcc4' : '#d7a46c'); hg.addColorStop(1, CN2 ? '#cfab86' : '#a56c3a'); g.fillStyle = hg; g.fill(); cnOutline(g);
+  [[-112, -280, -0.9], [-104, -276, -0.5]].forEach(([x, y, r]) => { g.save(); g.translate(x, y + hy); g.rotate(r); g.beginPath(); g.ellipse(0, -12, 7, 15, 0, 0, 7); g.fillStyle = CN2 ? '#d6b48e' : '#b98149'; g.fill(); cnOutline(g, 1.2); g.beginPath(); g.ellipse(0, -11, 3.5, 10, 0, 0, 7); g.fillStyle = CN2 ? '#f6e2d6' : '#f2ddc6'; g.fill(); g.restore(); });
   g.fillStyle = '#20140e'; g.beginPath(); g.ellipse(-140, -262 + hy, 4, 3.4, -0.2, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(-141, -263 + hy, 1, 0, 7); g.fill();
   g.fillStyle = '#20140e'; g.beginPath(); g.ellipse(-181, -246 + hy, 4, 3.4, 0, 0, 7); g.fill();
   if (antlers) { // branching antlers, painted in fine strokes
-    g.strokeStyle = '#4a3222'; g.lineCap = 'round';
+    g.strokeStyle = CN2 ? '#a07a52' : '#4a3222'; g.lineCap = 'round';
     [[-118, -284, 1], [-128, -282, 0.85]].forEach(([x, y, k]) => {
       const br = (x0, y0, a, l, w, d) => {
         if (d > 3 || l < 8) return;
@@ -1341,13 +1446,13 @@ function cnDeer(g, ox, oy, s, pose, antlers, seed) {
 function cnSleigh(g, ox, oy, s) { // a small carved golden-wood sleigh, front curl on the left
   g.save(); g.translate(ox, oy); g.scale(s, s); g.lineCap = 'round';
   g.beginPath(); g.moveTo(-120, -10); g.lineTo(110, -10); g.quadraticCurveTo(140, -14, 136, -40); g.moveTo(-120, -10); g.quadraticCurveTo(-150, -14, -146, -44); g.quadraticCurveTo(-140, -62, -124, -52);
-  g.strokeStyle = CN_INK; g.lineWidth = 9; g.stroke(); g.strokeStyle = '#c9963f'; g.lineWidth = 6; g.stroke();
+  g.strokeStyle = CN_INK; g.lineWidth = 9; g.stroke(); g.strokeStyle = CN2 ? '#c09464' : '#c9963f'; g.lineWidth = 6; g.stroke();
   [-80, 0, 80].forEach((x) => { g.beginPath(); g.moveTo(x, -10); g.lineTo(x, -36); g.strokeStyle = '#9a6a2e'; g.lineWidth = 6; g.stroke(); });
   g.beginPath(); g.moveTo(-110, -36); g.lineTo(100, -36); g.quadraticCurveTo(130, -60, 124, -130); g.quadraticCurveTo(100, -140, 80, -118); g.lineTo(70, -84); g.lineTo(-60, -84); g.quadraticCurveTo(-90, -110, -118, -96); g.quadraticCurveTo(-140, -70, -110, -36); g.closePath();
-  const wg = g.createLinearGradient(0, -130, 0, -36); wg.addColorStop(0, '#f0cf80'); wg.addColorStop(0.5, '#d2a352'); wg.addColorStop(1, '#94642a'); g.fillStyle = wg; g.fill(); cnOutline(g);
+  const wg = g.createLinearGradient(0, -130, 0, -36); wg.addColorStop(0, CN2 ? '#e2c08e' : '#f0cf80'); wg.addColorStop(0.5, CN2 ? '#c09464' : '#d2a352'); wg.addColorStop(1, CN2 ? '#86603a' : '#94642a'); g.fillStyle = wg; g.fill(); cnOutline(g);
   g.strokeStyle = 'rgba(110,70,24,.85)'; g.lineWidth = 2.2;
   [[-86, -62, 14], [-40, -60, 12], [4, -60, 12], [48, -60, 12], [96, -84, 14]].forEach(([x, y, r]) => { g.beginPath(); for (let a = 0; a < 9; a += 0.15) { const rr = r * (1 - a / 10); g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.85); } g.stroke(); }); // carved clouds
-  g.beginPath(); g.moveTo(-58, -84); g.quadraticCurveTo(0, -100, 68, -86); g.lineTo(70, -84); g.closePath(); g.fillStyle = '#a51d24'; g.fill(); cnOutline(g, 1.2); // red cushion
+  g.beginPath(); g.moveTo(-58, -84); g.quadraticCurveTo(0, -100, 68, -86); g.lineTo(70, -84); g.closePath(); g.fillStyle = CN2 ? '#9c7048' : '#a51d24'; g.fill(); cnOutline(g, 1.2); // red cushion (carved seat on chinese2)
   g.restore();
 }
 function drawDeerGroup() {
@@ -1360,19 +1465,19 @@ function drawDeerGroup() {
   cnDeer(g, 400, 512, 0.62, 'lie', false, 13);
   return new THREE.CanvasTexture(c);
 }
-const cnPileTex = CHINESE && !silk ? drawGiftPile() : null, cnDeerTex = CHINESE && !silk ? drawDeerGroup() : null;
+const cnPileTex = CHINESE && !silk ? (CN2 ? drawGiftPile2() : drawGiftPile()) : null, cnDeerTex = CHINESE && !silk ? drawDeerGroup() : null;
 /* opening gift box */
 scene.add(new THREE.AmbientLight(0xffffff, 0.55));
 const sun = new THREE.DirectionalLight(0xfff1d0, 0.95); sun.position.set(3, 5, 7); scene.add(sun);
 const wrapTex = (lid) => { // pink watercolour paper with a gold ribbon
   const c = document.createElement('canvas'); c.width = c.height = 256;
   const g = c.getContext('2d');
-  g.fillStyle = CHINESE ? '#b8232a' : '#f7dbe2'; g.fillRect(0, 0, 256, 256);
+  g.fillStyle = CN2 ? '#f1d6d2' : CHINESE ? '#b8232a' : '#f7dbe2'; g.fillRect(0, 0, 256, 256);
   const r = seeded(lid ? 201 : 202);
-  for (let i = 0; i < 26; i++) wash(g, r() * 256, r() * 256, 30 + r() * 50, 18 + r() * 30, CHINESE ? (i % 3 ? '#a01c22' : '#cf3a36') : i % 3 ? '#eea6bb' : '#f4c1cf', { rot: r() * 3, seed: 210 + i, alpha: 0.22, light: 0, edge: 0.5 });
-  g.fillStyle = CHINESE ? 'rgba(236,190,90,.75)' : 'rgba(255,250,244,.7)';
+  for (let i = 0; i < 26; i++) wash(g, r() * 256, r() * 256, 30 + r() * 50, 18 + r() * 30, CN2 ? (i % 3 ? '#e8bfbb' : '#f8e8e4') : CHINESE ? (i % 3 ? '#a01c22' : '#cf3a36') : i % 3 ? '#eea6bb' : '#f4c1cf', { rot: r() * 3, seed: 210 + i, alpha: 0.22, light: 0, edge: 0.5 });
+  g.fillStyle = CN2 ? 'rgba(255,248,240,.7)' : CHINESE ? 'rgba(236,190,90,.75)' : 'rgba(255,250,244,.7)';
   for (let i = 0; i < 18; i++) { const x = r() * 256, y = r() * 256; g.beginPath(); g.arc(x, y, 3 + r() * 3, 0, 7); g.fill(); }
-  const rib = (x, y, w, h) => { g.save(); g.globalAlpha = 0.9; const l = g.createLinearGradient(x, y, x + w, y + h); l.addColorStop(0, '#f2d07c'); l.addColorStop(0.5, '#dcae4a'); l.addColorStop(1, '#e8c26a'); g.fillStyle = l; g.fillRect(x, y, w, h); g.restore(); };
+  const rib = (x, y, w, h) => { g.save(); g.globalAlpha = 0.9; const l = g.createLinearGradient(x, y, x + w, y + h); l.addColorStop(0, CN2 ? '#fbf1de' : '#f2d07c'); l.addColorStop(0.5, CN2 ? '#e9d6b2' : '#dcae4a'); l.addColorStop(1, CN2 ? '#f6e8cc' : '#e8c26a'); g.fillStyle = l; g.fillRect(x, y, w, h); g.restore(); };
   rib(110, 0, 36, 256); if (lid) rib(0, 110, 256, 36);
   g.strokeStyle = 'rgba(160,112,40,.5)'; g.lineWidth = 2; g.beginPath(); g.moveTo(110, 0); g.lineTo(110, 256); g.moveTo(146, 0); g.lineTo(146, 256); g.stroke();
   grain(g, 256, 256, lid ? 221 : 222);
@@ -1696,7 +1801,7 @@ function plumBranch(k) {
   const flower = (x, y, r, rot) => {
     for (let p = 0; p < 5; p++) {
       const a = rot + p * 1.2566, px = x + Math.cos(a) * r * 0.62, py = y + Math.sin(a) * r * 0.62;
-      const pg = g.createRadialGradient(x, y, r * 0.1, px, py, r * 0.6); pg.addColorStop(0, '#e98fa3'); pg.addColorStop(0.5, '#f8dbe0'); pg.addColorStop(1, '#fff8f6');
+      const pg = g.createRadialGradient(x, y, r * 0.1, px, py, r * 0.6); if (CN2) { pg.addColorStop(0, '#e48ea0'); pg.addColorStop(0.45, '#f6c6cf'); pg.addColorStop(1, '#fde9ec'); } else { pg.addColorStop(0, '#e98fa3'); pg.addColorStop(0.5, '#f8dbe0'); pg.addColorStop(1, '#fff8f6'); }
       g.fillStyle = pg; g.beginPath(); g.arc(px, py, r * 0.5, 0, 7); g.fill();
       g.strokeStyle = 'rgba(190,110,120,.55)'; g.lineWidth = 0.7; g.stroke();
     }
@@ -1708,8 +1813,8 @@ function plumBranch(k) {
   [main, b1, b2, b3, b4].forEach((pts, bi) => pts.forEach(([x, y], i) => {
     if (i < 2 && bi === 0) return;
     const u = R();
-    if (u < 0.55) flower(x + (R() - 0.5) * 14, y + (R() - 0.5) * 12, 8 + R() * 4, R() * 6);
-    else if (u < 0.85) bud(x + (R() - 0.5) * 10, y + (R() - 0.5) * 8, 2.6 + R() * 1.6);
+    if (u < (CN2 ? 0.7 : 0.55)) { flower(x + (R() - 0.5) * 14, y + (R() - 0.5) * 12, 8 + R() * 4, R() * 6); if (CN2 && R() < 0.5) flower(x + (R() - 0.5) * 26, y + (R() - 0.5) * 22, 6 + R() * 3, R() * 6); }
+    else if (u < (CN2 ? 0.92 : 0.85)) bud(x + (R() - 0.5) * 10, y + (R() - 0.5) * 8, 2.6 + R() * 1.6);
   }));
   // a small grey-and-white bird perched on the main branch, looking inward
   const [bx, by] = main[7];
@@ -1772,7 +1877,7 @@ function drawDeco(time) {
   const w = innerWidth, h = CHINESE ? 260 + cnDrop : 170, pr = Math.min(2, devicePixelRatio || 1);
   if (deco.width !== Math.round(w * pr) || deco.height !== Math.round(h * pr)) { deco.width = Math.round(w * pr); deco.height = Math.round(h * pr); deco.style.height = h + 'px'; }
   dctx.setTransform(pr, 0, 0, pr, 0, 0); dctx.clearRect(0, 0, w, h);
-  if (uni.uIntro.value > 0.05) { dctx.globalAlpha = Math.min(1, uni.uIntro.value * 1.5); drawHang(dctx, 0, 0, w, w < 600 ? 0.6 : 1, time, w >= 600, cnDrop); /* wide screens: toolbar sits top right */ dctx.globalAlpha = 1; }
+  if (uni.uIntro.value > 0.05) { dctx.globalAlpha = Math.min(1, uni.uIntro.value * 1.5); drawHang(dctx, 0, 0, w, w < 600 ? (CN2 ? 0.72 : 0.6) : 1, time, w >= 600, cnDrop); /* wide screens: toolbar sits top right */ dctx.globalAlpha = 1; }
 }
 /* ---------- friend's additions: lights, fireworks, Santa's sleigh, gift boxes ---------- */
 const TAU = Math.PI * 2;
@@ -1955,7 +2060,7 @@ const meteorDots = new THREE.Points(mtGeo, dotMat(`
 meteorDots.frustumCulled = false; meteorDots.renderOrder = -8; scene.add(meteorDots);
 let nextMeteor = 0;
 function updateNight(dt, time) {
-  const want = fly.on || (held.on && held.fromSleigh) ? 1 : 0;
+  const want = !CN2 && (fly.on || (held.on && held.fromSleigh)) ? 1 : 0; // chinese2: the silk stays as it is
   const n = nightUni.uNight;
   n.value = want ? Math.min(1, n.value + dt * 1.1) : Math.max(0, n.value - dt * 0.55);
   nightSky.visible = stars.visible = meteorDots.visible = n.value > 0.001;
@@ -2071,9 +2176,10 @@ const hangPhoto = new THREE.Mesh(cardGeo, new THREE.MeshBasicMaterial({ side: TH
 const hangWish = new THREE.Mesh(cardGeo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, transparent: true }));
 hangPhoto.scale.setScalar(0.75); hangPhoto.position.set(2.1, -2.5, 0.05);
 hangWish.scale.setScalar(0.6); hangWish.position.set(0.6, -2.18, 0.05);
-const giftColors = CHINESE ? [['#c4232b', '#e8bf58'], ['#f4dcd6', '#f6ecda'], ['#a51d24', '#f6ecda'], ['#f0cfcb', '#e8bf58'], ['#8e1f24', '#e8bf58'], ['#f7e6dc', '#c4232b']] : [['#ef7f9f', '#f5c04a'], ['#7fb37a', '#ef7f9f'], ['#f2b84b', '#d8354a'], ['#7cb8e8', '#fff1c9'], ['#b48be0', '#f5c04a'], ['#ff9a6a', '#7fb37a']];
+const giftColors = CN2 ? [['#f4dcd6', '#f6ecda'], ['#f7efe8', '#ead6b4'], ['#c4232b', '#f6ecda'], ['#f0cfcb', '#f6ecda'], ['#f7e6dc', '#e2c79a'], ['#efd2d0', '#fbf3e6']] : CHINESE ? [['#c4232b', '#e8bf58'], ['#f4dcd6', '#f6ecda'], ['#a51d24', '#f6ecda'], ['#f0cfcb', '#e8bf58'], ['#8e1f24', '#e8bf58'], ['#f7e6dc', '#c4232b']] : [['#ef7f9f', '#f5c04a'], ['#7fb37a', '#ef7f9f'], ['#f2b84b', '#d8354a'], ['#7cb8e8', '#fff1c9'], ['#b48be0', '#f5c04a'], ['#ff9a6a', '#7fb37a']];
 const giftTex = giftColors.map(([body, rib], k) => {
   const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d');
+  if (CN2) { const red = body === '#c4232b'; cnGift(g, 40, 100, 158, 140, body, red ? '#80161b' : '#d2b2ad', rib, red ? '#bfa676' : '#c2a77c', red ? 'gold' : 'lace', 700 + k); return new THREE.CanvasTexture(c); }
   if (CHINESE) { const red = k % 2 === 0; cnBox(g, 46, 96, 164, 148, body, red ? '#6e0f15' : '#cfaea8', red ? '#f0cc6a' : '#c8202a', red ? '#9a6a1f' : '#7a0f15', red ? 'gold' : 'blossom', 700 + k); return new THREE.CanvasTexture(c); }
   wash(g, 128, 236, 96, 12, '#d9a7b4', { seed: 600 + k, alpha: 0.3, light: 0, edge: 0 });
   wcBox(g, 48, 82, 160, 148, body, rib, 610 + k * 3);
