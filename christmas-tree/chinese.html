@@ -61,9 +61,17 @@ html,body{margin:0;height:100%;background:#85654f;color:var(--ink);font:15px/1.5
 .names input{font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#fffaf3;color:var(--ink)}
 </style>
 <link rel="stylesheet" href="gongbi.css?v=1214a">
+<style>
+#scores{grid-column:1/-1;border-top:1px solid var(--line);margin-top:7px;padding-top:9px;display:grid;gap:5px}
+#scores h3{font-size:13px;text-align:center;letter-spacing:.18em;color:#835634;margin:0 0 2px}
+#scores [data-score]{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:7px 11px;text-align:left;font-family:var(--song);line-height:1.35}
+#scores small{font-size:12px;text-align:right;opacity:.86}
+#scores button.on{background:#8e2b20;color:#fff0cd;box-shadow:inset 0 0 0 2px #8e2b20,inset 0 0 0 3px #d9a777}
+#scores button:hover{color:var(--panel)}
+</style>
 </head>
 <body>
-<div id="stage" role="img" aria-label="绢本雪松，枝头一对梅鸟，树下有鹿与礼物。轻点三只鹿中的任意一只，让它起身散步。拖动旋转，双击散开，轻触红色挂饰读祝福。"></div>
+<div id="stage" role="img" aria-label="绢本雪松，枝头一对梅鸟，树下有鹿与礼物。轻点前景的小鹿让它起身散步，点后面两只鹿让它们抬头。拖动旋转，双击散开，轻触红色挂饰读祝福。"></div>
 
 <h1 class="sr">圣诞快乐</h1>
 <div class="status" id="status" aria-live="polite"></div>
@@ -85,6 +93,12 @@ html,body{margin:0;height:100%;background:#85654f;color:var(--ink);font:15px/1.5
   <button id="hideUI" type="button" data-i18n="view">只看画</button>
   <button id="hintBtn" type="button" data-i18n="help">玩法</button>
   <button id="lang" type="button">EN</button>
+  <section id="scores" aria-labelledby="scoreLabel">
+    <h3 id="scoreLabel" data-i18n="scoreLabel">配乐</h3>
+    <button type="button" data-score="snow" aria-pressed="true"><span data-i18n="snowSong">松间听雪 · 平安夜</span><small data-i18n="snowVoice">古琴与箫</small></button>
+    <button type="button" data-score="candle" aria-pressed="false"><span data-i18n="candleSong">灯影 · 圣诞树</span><small data-i18n="candleVoice">钢琴与弦乐</small></button>
+    <button type="button" data-score="bells" aria-pressed="false"><span data-i18n="bellSong">铃儿响叮当</span><small data-i18n="bellVoice">八音盒</small></button>
+  </section>
 </section>
 <button id="stopTape" type="button" hidden data-i18n="recStop">停止</button>
 <section class="sheet" id="colorSheet" hidden>
@@ -163,8 +177,9 @@ html,body{margin:0;height:100%;background:#85654f;color:var(--ink);font:15px/1.5
 <script src="vendor/three.min.js"></script>
 <script src="beauty.js?v=20261213d"></script>
 <script src="music.js?v=20261213d"></script>
-<script src="fawn.js?v=1214c"></script>
-<script src="gongbi.js?v=1214c"></script>
+<script src="winter-music.js?v=1214d"></script>
+<script src="fawn.js?v=1214d"></script>
+<script src="gongbi.js?v=1214d"></script>
 <script src="app.js?v=20261215b"></script>
 </body>
 </html>

@@ -498,15 +498,17 @@
 window.Gongbi.controls=function({T,closeSheets,openGift,intro,release,fireworks,santa}) {
   const byId=id=>document.getElementById(id);
   Object.assign(T.zh,{
+    scoreLabel:'配乐',snowSong:'松间听雪 · 平安夜',snowVoice:'古琴与箫',candleSong:'灯影 · 圣诞树',candleVoice:'钢琴与弦乐',bellSong:'铃儿响叮当',bellVoice:'八音盒',
     read:'贺笺',color:'换色',more:'更多',fire:'放礼花',sleigh:'唤雪橇',view:'只看画',help:'玩法',
     letter:'梅梢落了两只小鸟，松枝上藏着二十个心愿。愿你今夜有灯可赏，来年有好事可盼。',letterGo:'点亮松枝',
-    fallback:'轻点任意一只鹿让它散步。走动时再点一下，它会转头看你。轻触挂饰看祝福，点一下收起。拖动松树旋转，双击空白处散开或聚拢。轻点空白处放礼花、唤雪橇，点雪橇落下的礼盒拆礼物。'
+    fallback:'轻点前面的小鹿，它会起身散步。后面两只鹿在原地歇息，点它们会抬头望你。轻触挂饰看祝福，点一下收起。拖动松树旋转，双击空白处散开或聚拢。轻点空白处放礼花、唤雪橇，点雪橇落下的礼盒拆礼物。'
   });
   Object.assign(T.en,{
+    scoreLabel:'Music',snowSong:'Silent Night',snowVoice:'Guqin & xiao',candleSong:'O Christmas Tree',candleVoice:'Piano & strings',bellSong:'Jingle Bells',bellVoice:'Music box',
     read:'Letter',scatter:'Scatter',gather:'Gather',color:'Tint',more:'More',fire:'Fireworks',sleigh:'Sleigh',
     music:'Music',musicOn:'Mute',view:'Hide controls',help:'How to play',
     letter:'Two birds rest on the plum blossoms. Twenty wishes hang in the pine. May there be light in your window tonight and joy in the year ahead.',letterGo:'Light the pine',
-    fallback:'Tap any of the three deer to start its walk. Tap again as it walks and it will look at you. Tap an ornament to read a wish. Tap again to close. Drag to rotate or double-tap the background to scatter and gather. Tap an empty spot for fireworks or a sleigh, then open the gifts it drops.'
+    fallback:'Tap the fawn to start its walk. The two adults rest in place. Tap either one to catch its eye. Tap an ornament to read a wish. Tap again to close. Drag to rotate or double-tap the background to scatter and gather. Tap an empty spot for fireworks or a sleigh, then open the gifts it drops.'
   });
   const letter=byId('letter'),more=byId('more'),hint=byId('hint'),btn=byId('moreBtn');
   const tools=document.querySelector('.tools');
@@ -542,7 +544,7 @@ window.Gongbi.controls=function({T,closeSheets,openGift,intro,release,fireworks,
   });
   btn.addEventListener('click',()=>{closeSheets();menus(more.hidden)});
   for(const b of [tools,more])b.addEventListener('click',e=>{
-    if(!e.target.closest('button') || e.target===btn)return;
+    if(!e.target.closest('button') || e.target===btn || e.target.closest('[data-score]'))return;
     if(e.target!==byId('hintBtn'))menus();
     if([byId('toggle'),byId('musicBtn')].includes(e.target))closeSheets();
   });

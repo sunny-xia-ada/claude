@@ -25,19 +25,8 @@
   // the arc of each swing connects consecutive ground contacts.
   const period=19.8;
   function route(t,span,kind) {
-    if(kind!=='fawn'){
-      // The doe follows the little one. The stag walks at an angle to the
-      // viewer and begins his turn early to clear the right-hand margin.
-      const buck=kind==='stag';
-      const out=ramp(t,2.31,buck?5.65:6.1), turn=ramp(t,buck?6.32:7.15,buck?9.36:10.17);
-      const home=ramp(t,buck?8.99:10.02,buck?13.08:14.18);
-      const back=ramp(t,buck?10.82:12.4,buck?14.32:15.8);
-      const yaw0=buck?.56:.27;
-      const heading=yaw0+(PI-yaw0-.12)*(turn-back);
-      const x=-span*(out-home)-(buck?.12:.17)*sin(PI*turn)+.042*sin(PI*back);
-      const z=(buck?.62:.27)*(out-home)+.09*sin(turn*PI);
-      return {x,z,a:heading-(buck?.19:.12)*sin(PI*out)};
-    }
+    // The two adults remain rooted on either side of the sleigh.
+    if(kind!=='fawn')return {x:0,z:0,a:kind==='stag'?.56:.27};
     const start=ramp(t,2.3,5.95),home=ramp(t,10.3,13.96);
     const turn=ramp(t,7.38,10.34),back=ramp(t,13.9,16.83);
     const yawAngle=PI*(turn-back)+.09+.1*sin(PI*start)-.2*sin(PI*home);
@@ -47,39 +36,43 @@
   }
   function pose(t,span,look,kind,age) {
     const young=kind==='fawn', buck=kind==='stag';
-    const walk=(ramp(t,2.18,2.89)-ramp(t,buck?5.19:5.49,buck?5.85:6.17))
-      +(ramp(t,buck?6.25:7.09,buck?6.95:7.96)-ramp(t,buck?13.88:young?16.01:15.3,buck?14.49:young?16.98:16.04));
-    const stepTime=young?1.08:buck?1.31:1.18;
-    const phase=(t-2.34)/stepTime+(buck?.37:young?0:.61), u=phase*tau;
-    const emerge=min(t,period-t);
+    const walk=young?(ramp(t,2.18,2.89)-ramp(t,5.49,6.17)
+      +ramp(t,7.09,7.96)-ramp(t,16.01,16.98)):0;
+    const stepTime=1.08,phase=(t-2.34)/stepTime,u=phase*tau;
+    // Adults settle down on different beats, and fold their legs in place.
+    const emerge=young?min(t,period-t):max(0,abs(t-(buck?21.2:11.8))-(buck?1.3:1.5));
     const hind=ramp(emerge,.44,1.7), fore=ramp(emerge,.95,2.07);
     const stand=(hind+fore)*.5, lean=hind-fore;
     const path=route(t,span,kind);
-    const pitch=lean*.47+.016*walk*cos(u*2);
-    const y=.254+.617*stand+.012*cos(2*u-.65)*walk+.006*cos(age*2.45);
-    const ox=-.068*lean, oz=.021*sin(u)*walk;
     const dip=(a,b,c,d)=>ramp(t,a,b)-ramp(t,c,d);
     const sniff=young?dip(5.45,6.33,6.61,7.45)
-      :buck?.49*dip(4.6,5.85,6.21,7.45)+.69*dip(14.63,15.51,16,17.1)
-      :.88*dip(2.12,2.61,2.73,3.8)+.69*dip(5.56,6.42,6.85,7.76);
+      :buck?.47*dip(4.7,6.63,7.37,8.88)+.88*dip(13.6,15.72,16.45,18.44)
+      :.99*dip(1.28,3.61,4.22,5.76)+.52*dip(7.2,8.26,8.81,9.93)+.73*dip(18.74,20.42,21.17,22.57);
+    const pitch=lean*.47+.016*walk*cos(u*2)+(young?0:.039*sniff);
+    const y=.254+.617*stand+.012*cos(2*u-.65)*walk+.006*cos(age*2.45);
+    const ox=-.068*lean-(young?0:.026*sniff), oz=young?.021*sin(u)*walk:.011*sin(age*1.21);
     const glance=young?(1-ramp(emerge,.08,1.37))*1.29+.59*dip(1.99,2.45,2.45,3.48)
       +.41*dip(4.1,4.7,4.7,5.35)-.68*dip(11,12,12,13.26)
-      :buck?.95*(1-ramp(t,2.2,3.55)+ramp(t,14.1,15.88))-.37*dip(8,8.78,9.15,10.44)
-      :.26+.45*dip(3.54,4.59,4.97,5.74)-.72*dip(8.82,10.71,11.32,12.8)+.75*ramp(t,15,18.6)+.75*(1-ramp(t,.49,1.94));
+      :buck?.95-1.07*dip(1.8,4.5,7.3,10.82)+.34*dip(10.9,11.92,12.25,13.55)
+        -.86*dip(13.66,15.5,17.84,19.92)-.73*dip(23.1,25.53,26.78,29.48)
+      :.23+.86*dip(4.66,6.3,7.28,8.49)+.84*dip(9.45,11.36,12.72,15.63)
+        -.33*dip(16.1,17.66,18.77,19.95)+.95*dip(21.54,23.21,24.35,26.25);
     const headAngle=mix(glance+.071*sin(1.77*age),1.55-path.a,look);
     const body=v=>add([ox,y,oz],tilt(v,pitch));
     const foot=(front,side)=>{
+      const anchorX=(front?-.445:.461)+side*(front?.047:-.055);
+      if(!young)return {p:[anchorX,.088,.139*side],lift:0};
       const off=side===1?0:.5;
       const c=phase+off+(front?.26:0), q=c-floor(c);
       const when=t+(.32-q)*stepTime;
       const anchor=tt=>{
         const pt=route(tt,span,kind);
-        const [x,,z]=yaw([(front?-.445:.461)+side*(front?.047:-.055),0,.139*side],pt.a);
+        const [x,,z]=yaw([anchorX,0,.139*side],pt.a);
         return yaw([pt.x+x-path.x,.088,pt.z+z-path.z],-path.a);
       };
       const f=clamp((q-.64)/.36), lift=sin(PI*f);
       const p=blend(anchor(when),anchor(when+stepTime),S(f));
-      p[1]+=(young?.115:buck?.087:.101)*walk*lift;
+      p[1]+=.115*walk*lift;
       return {p,lift:lift*walk};
     };
     const lengthen=ramp(emerge,.34,1.3);
@@ -379,12 +372,11 @@
     }
   }
 
-  // Each deer has its own gait clock, armature and depth buffer. They
-  // follow separate lanes, with different speeds over the same 25 seconds.
+  // Only the fawn travels. Distinct cycles keep the adults' rests staggered.
   const cast=[
-    {kind:'stag',speed:1.095,delay:4.87,age:2.11,width:.198,height:.161,home:.339,depth:.686,travel:.172},
-    {kind:'doe',speed:.872,delay:3.07,age:5.13,width:.18,height:.148,home:.148,depth:.489,travel:.201},
-    {kind:'fawn',speed:1,delay:1.8,age:0,width:.165,height:.137,home:.055,depth:0,travel:.308}
+    {kind:'stag',cycle:31,age:2.11,width:.198,height:.161,home:.339,depth:.686},
+    {kind:'doe',cycle:31,age:5.13,width:.18,height:.148,home:.148,depth:.489},
+    {kind:'fawn',age:0,width:.165,height:.137,home:.055,depth:0}
   ];
   // Draw the models off the UI thread where supported. At most one
   // pending frame per animal, so slower devices skip stale poses.
@@ -429,22 +421,25 @@
     };
   }
   function deer(config,submit) {
-    const {kind,speed,delay,home,depth,travel}=config, young=kind==='fawn';
-    let atlas, frame, started=false, clock=young?0:2.1, wait=delay, flash=0;
+    const {kind,cycle,home,depth}=config, young=kind==='fawn';
+    let atlas, frame, started=false, clock=0, wait=1.8, flash=0;
     let x=0,y=0,hit=null,layer=null,p,age=config.age;
     function draw(g,stage,dt,reduce,alpha) {
       const {w,h,dpr}=stage, range=min(w,1.14*h);
       if(dt>0){
-        wait-=dt;flash=max(0,flash-dt);
-        if(!reduce && wait<=0 && !started)started=true;
-        if(!reduce || started)age+=dt;
-        if(started)clock+=dt*speed;
-        if(clock>=period){clock=0;started=false;wait=25-period/speed;}
+        flash=max(0,flash-dt);
+        if(young){
+          wait-=dt;
+          if(!reduce && wait<=0)started=true;
+          if(started)clock+=dt;
+          if(clock>=period){clock=0;started=false;wait=5.2;}
+        }else if(!reduce)clock=(clock+dt)%cycle;
+        if(!reduce || started || flash>0)age+=dt;
       }
       const size=min(w*config.width,h*config.height);
-      const span=min(young?2.5:1.75,range*travel/size);
-      const fps=started?(young?30:24):10;
-      const key=floor(age*fps)+':'+w+':'+h+':'+started;
+      const span=young?min(2.5,range*.308/size):0;
+      const fps=young?(started?30:10):18;
+      const key=floor(age*fps)+':'+w+':'+h+':'+started+':'+(flash>0);
       if(key!==frame){
         const resolution=min(496,max(268,Math.round(size*dpr*3.04)));
         const glance=.92*sin(PI*clamp(flash/1.4))**2;
@@ -499,7 +494,7 @@
       return abs(px-x)<k*(.33+.24*side) && py>y-k*stand && py<y+.07*k ? 0 : -1;
     }
     function wake(){
-      if(!started){started=true;wait=0;}
+      if(young && !started){started=true;wait=0;}
       else flash=1.4;
     }
     return {draw,wake,score};
