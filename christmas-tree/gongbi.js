@@ -17,9 +17,23 @@
     return im;
   }
   const fauna = load('plum-deer.webp'), evergreen = load('pine-knot.webp');
-  const family = load('stag-sleigh.webp');
-  // The resting animal has its own articulated mesh. Only the two
-  // standing adults are part of the background illustration.
+  // Keep just the gold vehicle from the original sprite on this layer.
+  // The open spaces beneath its seat allow moving legs to show through.
+  const carriage=load('stag-sleigh.webp');
+  const outline=new Path2D(
+    'M414 984 C420 928 478 911 517 959 L535 974 Q599 932 693 921 C772 881 742 719 844 704 '+
+    'C921 695 948 706 1003 644 Q1090 548 1182 588 L1244 592 L1244 1236 L455 1236 L451 1062 '+
+    'L510 1005 L480 980 Q467 985 479 1005 Q450 1033 414 1012 Z '+
+    'M632 1044 L562 1019 Q479 1064 534 1146 Q564 1181 624 1171 Z '+
+    'M665 1093 Q701 1057 740 1084 Q765 1090 762 1154 L663 1166 Z '+
+    'M812 1091 L823 1072 L889 1060 Q924 1065 914 1130 L809 1147 Z '+
+    'M952 1063 L976 1040 L1044 1037 L1062 1027 Q1106 1047 1100 1102 L951 1122 Z');
+  function paintSleigh(g,x,base,size,opacity){
+    if(!carriage.naturalWidth)return;
+    g.save();g.globalAlpha=opacity;
+    g.translate(x-size*.65,base-size*.976);g.scale(size/1254,size/1254);
+    g.clip(outline,'evenodd');g.drawImage(carriage,0,0,1254,1254);g.restore();
+  }
   let wakeRequest=null;
   function piece(im, x, y, w, h, scale = 1) {
     const p = surface(w*scale,h*scale);
@@ -139,9 +153,9 @@
   }
   function init() {
     const g=surface(1,1), cv=g.canvas, world=grow();
-    let w=1,h=1,dpr=1, paper, plum, deer, presents, pine, knot, drop, palette;
+    let w=1,h=1,dpr=1, paper, plum, presents, pine, knot, drop, palette;
     let cx,cy,unit,distance,compression;
-    const proj=new THREE.Vector3(), fawn=window.SilkFawn.install();
+    const proj=new THREE.Vector3(), herd=window.SilkFawn.install();
     let floorY=0,pan=0,panTarget=0,elevation=0,elevationTarget=0;
     let down=null, canWake=false;
     const giftZones=[];
@@ -162,7 +176,7 @@
       if(down && canWake && Math.hypot(e.clientX-down[0],e.clientY-down[1])<6){
         const nx=e.clientX/w*2-1,ny=1-e.clientY/h*2;
         if(!giftZones.some(([x,y])=>Math.hypot(nx-x,(ny-y)*.8)<.16))
-          wakeRequest=()=>fawn.wake(e.clientX,e.clientY);
+          wakeRequest=()=>herd.wake(e.clientX,e.clientY);
       }
       settle();
     },true);
@@ -199,7 +213,6 @@
         plum=[piece(fauna,0,0,604,625),piece(fauna,666,0,588,633)];
         presents=piece(fauna,0,737,638,483);
       }
-      if(!deer && family.naturalWidth)deer=family;
       if(palette!==theme && evergreen.naturalWidth) {
         // Prelight six values of the same brushwork. Each twig moves
         // from the cool shadow side of the crown into the warm key light.
@@ -340,20 +353,19 @@
       }
     }
     function foreground(k,show,state) {
-      const size=min(.392*h,w*.5), span=min(w,1.14*h);
-      const dx=w*.5+span*.248+pan*size*.032, gx=w*.5-span*.234+pan*span*.016;
+      const size=min(.35*h,w*.433), span=min(w,1.14*h);
+      const dx=w*.5+span*.349+pan*size*.032, gx=w*.5-span*.234+pan*span*.016;
       const width=min(.6*w,.382*h);
       const ground=floorY-h*(.035-elevation*.008);
       const alpha=(1-k*.76)*show;
-      for(const [x,y,r] of [[gx,ground-.026*h,width*.59],[dx,ground,size*.55]]) {
+      for(const [x,y,r] of [[gx,ground-.026*h,width*.59],[dx,ground,size*.39]]) {
         g.save(); g.translate(x,y);g.scale(r,r*.14);
         const fill=g.createRadialGradient(0,0,0,0,0,1);
         fill.addColorStop(0,'#35180895');fill.addColorStop(1,'#36170500');
         g.globalAlpha=alpha*.67;g.fillStyle=fill;g.fillRect(-1,-1,2,2);g.restore();
       }
       if(presents)stamp(presents,gx,ground-width*.378-.018*h,width,width*.757,alpha);
-      if(deer)stamp(deer,dx,ground-size*.49,size,size,alpha);
-      // Only taps on landed gift boxes should take priority over the fawn.
+      // Only taps on landed gift boxes should take priority over the deer.
       giftZones.length=0;
       for(const box of state.gifts)if(box.landed && !box.open) {
         proj.set(box.tx,box.ty+.55*box.sc,box.tz).project(state.camera);
@@ -362,14 +374,15 @@
       const active=k<.05 && !state.cards.some(c=>c.g>.01) && !state.held.m
         && document.getElementById('letter').hidden;
       canWake=active && !state.fly.on;
-      fawn.draw(g,{w,h,dpr,time:state.time,ground:floorY},active,media.matches,alpha);
+      herd.draw(g,{w,h,dpr,time:state.time,ground:floorY,pan,elevation},active,media.matches,alpha,
+        ()=>paintSleigh(g,dx,ground,size,alpha));
     }
     function inscription(k) {
       // Leave a margin for plum blossoms above and the stag's antlers below.
       const ratio=w/h, small=ratio<1.23;
       const size=min(w*.094,h*(small ? .05 : .064));
       const x=w*.5+min(.28*w,.32*h);
-      const y=small?min(.273*h,max(.248*h,.347*w)):.153*h;
+      const y=small?min(.273*h,max(.248*h,.347*w))-h*.028*smooth((ratio-.72)/.18):.153*h;
       g.save();g.globalAlpha=1-k;g.fillStyle='#ffe8b0';g.textAlign='center';g.textBaseline='middle';
       g.shadowColor='rgba(42,22,11,.43)';g.shadowBlur=2;g.shadowOffsetY=1;
       g.font=size+'px "Ma Shan Zheng","STKaiti","KaiTi",serif';
@@ -487,13 +500,13 @@ window.Gongbi.controls=function({T,closeSheets,openGift,intro,release,fireworks,
   Object.assign(T.zh,{
     read:'贺笺',color:'换色',more:'更多',fire:'放礼花',sleigh:'唤雪橇',view:'只看画',help:'玩法',
     letter:'梅梢落了两只小鸟，松枝上藏着二十个心愿。愿你今夜有灯可赏，来年有好事可盼。',letterGo:'点亮松枝',
-    fallback:'轻点小鹿让它起身散步，走动时再点一下，它会回头看你。轻触挂饰看祝福，点一下收起。拖动松树旋转，双击空白处散开或聚拢。轻点空白处放礼花、唤雪橇，点雪橇落下的礼盒拆礼物。'
+    fallback:'轻点任意一只鹿让它散步。走动时再点一下，它会转头看你。轻触挂饰看祝福，点一下收起。拖动松树旋转，双击空白处散开或聚拢。轻点空白处放礼花、唤雪橇，点雪橇落下的礼盒拆礼物。'
   });
   Object.assign(T.en,{
     read:'Letter',scatter:'Scatter',gather:'Gather',color:'Tint',more:'More',fire:'Fireworks',sleigh:'Sleigh',
     music:'Music',musicOn:'Mute',view:'Hide controls',help:'How to play',
     letter:'Two birds rest on the plum blossoms. Twenty wishes hang in the pine. May there be light in your window tonight and joy in the year ahead.',letterGo:'Light the pine',
-    fallback:'Tap the resting deer to wake it. Tap again as it walks and it will look at you. Tap an ornament to read a wish. Tap again to close. Drag to rotate or double-tap the background to scatter and gather. Tap an empty spot for fireworks or a sleigh, then open the gifts it drops.'
+    fallback:'Tap any of the three deer to start its walk. Tap again as it walks and it will look at you. Tap an ornament to read a wish. Tap again to close. Drag to rotate or double-tap the background to scatter and gather. Tap an empty spot for fireworks or a sleigh, then open the gifts it drops.'
   });
   const letter=byId('letter'),more=byId('more'),hint=byId('hint'),btn=byId('moreBtn');
   const tools=document.querySelector('.tools');
