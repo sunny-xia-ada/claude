@@ -113,8 +113,9 @@ let theme = fromHash() || (THEMES[store.get(THEME_KEY)] ? store.get(THEME_KEY) :
 const stage = $('#stage');
 const DPR = window.devicePixelRatio || 1, PHONE = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 700;
 // soft particles need no anti-aliasing on sharp screens, and it costs a lot on phones
-const renderer = new THREE.WebGLRenderer({ antialias: DPR < 1.5 && !PHONE, alpha: true, powerPreference: 'high-performance' });
-const PR_MAX = Math.min(DPR, PHONE ? 1.5 : 2);
+const silk = CHINESE && window.Gongbi ? window.Gongbi.init() : null;
+const renderer = silk || new THREE.WebGLRenderer({ antialias: DPR < 1.5 && !PHONE, alpha: true, powerPreference: 'high-performance' });
+const PR_MAX = silk ? Math.min(DPR, 2.5) : Math.min(DPR, PHONE ? 1.5 : 2);
 let PR = PR_MAX;
 renderer.setPixelRatio(PR);
 stage.appendChild(renderer.domElement);
@@ -135,7 +136,7 @@ const glowTex = (() => {
 
 /* watercolour look: paper background, blotchy pigment for the tree, gold glitter */
 const seeded = (s) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
-const paperTex = (() => {
+const paperTex = silk ? null : (() => {
   const S = 1024, c = document.createElement('canvas'); c.width = c.height = S;
   const g = c.getContext('2d'), R = seeded(11);
   g.fillStyle = '#f6eee2'; g.fillRect(0, 0, S, S);
@@ -441,7 +442,7 @@ const ornTex = CHINESE ? cnOrnTex() : (() => {
   });
   const tx = new THREE.CanvasTexture(c); tx.generateMipmaps = false; tx.minFilter = THREE.LinearFilter; return tx;
 })();
-scene.background = DREAMY ? dreamBgTex(innerWidth / Math.max(1, innerHeight)) : paperTex;
+scene.background = silk ? null : DREAMY ? dreamBgTex(innerWidth / Math.max(1, innerHeight)) : paperTex;
 
 const H = 10, BASE = -5, RMAX = 4.2;
 const coneR = (y) => Math.max(0.05, (1 - (y - BASE) / H) * RMAX);
@@ -1359,7 +1360,7 @@ function drawDeerGroup() {
   cnDeer(g, 400, 512, 0.62, 'lie', false, 13);
   return new THREE.CanvasTexture(c);
 }
-const cnPileTex = CHINESE ? drawGiftPile() : null, cnDeerTex = CHINESE ? drawDeerGroup() : null;
+const cnPileTex = CHINESE && !silk ? drawGiftPile() : null, cnDeerTex = CHINESE && !silk ? drawDeerGroup() : null;
 /* opening gift box */
 scene.add(new THREE.AmbientLight(0xffffff, 0.55));
 const sun = new THREE.DirectionalLight(0xfff1d0, 0.95); sun.position.set(3, 5, 7); scene.add(sun);
@@ -1531,17 +1532,24 @@ function wrapText(g, text, maxW) {
   return lines;
 }
 const drawWish = (i) => (g, w) => {
-  const [c1, c2, ink] = CARD_BG[i % CARD_BG.length];
+  const [c1, c2, ink] = silk ? ['#fff8e8','#efddbc','#703421'] : CARD_BG[i % CARD_BG.length];
   sky(g, w, c1, c2);
   const rr = seeded(300 + i); // soft watercolour blooms on the card
   for (let k = 0; k < 7; k++) wash(g, rr() * w, rr() * w, w * (0.12 + rr() * 0.2), w * (0.08 + rr() * 0.14), k % 2 ? c2 : '#fffaf2', { rot: rr() * 3, seed: 310 + i * 9 + k, alpha: 0.35, light: 0, edge: 0.6 });
   g.fillStyle = ink; g.globalAlpha = 0.18;
   for (let k = 0; k < 14; k++) { const x = ((k * 71 + i * 37) % 100) / 100 * w, y = ((k * 43 + i * 19) % 100) / 100 * w; star5(g, x, y, w * (0.012 + (k % 3) * 0.008)); }
   g.globalAlpha = 1;
+  if (silk) {
+    g.strokeStyle='#ba955e';g.lineWidth=1;g.strokeRect(6,6,w-12,w-12);
+    g.fillStyle='#ab3b29';g.fillRect(w*.76,w*.81,32,32);
+    g.font='20px serif';g.textAlign='center';g.textBaseline='middle';
+    g.fillStyle='#ffeed4';g.fillText('福',w*.76+16,w*.81+16);
+  }
   const text = WISHES[lang][i % WISHES[lang].length];
   let fs = lang === 'zh' ? w * 0.13 : w * 0.11, lines;
   for (;;) {
     g.font = lang === 'zh' ? `600 ${fs}px "Kaiti SC","STKaiti","KaiTi","Songti SC","SimSun",serif` : `600 ${fs}px Georgia,"Times New Roman",serif`;
+    if (silk) g.font = fs+'px "Songti SC","Noto Serif CJK SC",serif';
     lines = wrapText(g, text, w * 0.8);
     if (lines.length * fs * 1.3 <= w * 0.72 || fs < w * 0.07) break;
     fs *= 0.9;
@@ -1565,7 +1573,7 @@ function cardTexture(draw) {
   if (cap) { // who it is from and to, on the card's bottom margin
     let fs = 22; const font = () => (lang === 'zh' ? `600 ${fs}px "Kaiti SC","STKaiti","KaiTi",serif` : `italic ${fs}px Georgia,serif`);
     g.font = font(); while (g.measureText(cap).width > 280 && fs > 12) { fs--; g.font = font(); }
-    g.fillStyle = '#b0577a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(cap, 160, 343);
+    g.fillStyle = silk ? '#922e1c' : '#b0577a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(cap, 160, 343);
   }
   g.strokeStyle = 'rgba(0,0,0,.08)'; g.lineWidth = 2; g.strokeRect(1, 1, 318, 382);
   const tx = new THREE.CanvasTexture(c); tx.anisotropy = 4; return tx;
@@ -1579,8 +1587,9 @@ const CN = 20, cards = [], cardGeo = new THREE.PlaneGeometry(1.2, 1.44);
 for (let i = 0; i < CN; i++) {
   const m = new THREE.Mesh(cardGeo, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
   m.renderOrder = 1;
-  const y = BASE + 1.0 + (i / (CN - 1)) * (H - 3.2), a = i * 2.39996;
-  const R = coneR(y) * 0.95;
+  const y = silk ? 2.04 - i * .283 : BASE + 1.0 + (i / (CN - 1)) * (H - 3.2);
+  const a = silk ? Math.PI / 2 + i * 2.39996 : i * 2.39996;
+  const R = coneR(y) * (silk ? .91 : .95);
   const treeP = new THREE.Vector3(Math.cos(a) * R, y, Math.sin(a) * R);
   galaxyPoint(tmpA, i + 1);
   const gp = new THREE.Vector3(tmpA[0], tmpA[1] * 0.6, tmpA[2]).multiplyScalar(0.62).applyMatrix4(tilt);
@@ -1605,7 +1614,7 @@ async function restorePhotos() {
 }
 
 /* ---------- state ---------- */
-let target = 0, mix = 0, grabbed = null, spin = 0, spinVel = 0.12, spinBoost = 0, dragging = false;
+let target = 0, mix = 0, grabbed = null, spin = 0, spinVel = silk ? (silk.reduce ? 0 : .026) : 0.12, spinBoost = 0, dragging = false;
 const front = new THREE.Vector3();
 function setScatter(on) {
   if (!intro.opened) { if (on) openGift(); return; }
@@ -1626,6 +1635,7 @@ function release() { grabbed = null; if (held.on) held.on = false; }
 function nearestCard(nx, ny, maxD) {
   let best = null, bd = maxD;
   cards.forEach((c) => {
+    if (silk && !c.m.visible) return;
     tmpV.copy(c.world).project(camera);
     if (tmpV.z > 1) return;
     const d = Math.hypot(tmpV.x - nx, (tmpV.y - ny) * 0.8);
@@ -1642,7 +1652,8 @@ function adaptRes(rawDt, time) {
   if (time < perf.next) return;
   const avg = perf.acc / perf.n; perf.acc = 0; perf.n = 0; perf.next = time + 1.2;
   let v = PR;
-  if (avg > 1 / 45 && PR > 1) v = Math.max(1, PR - 0.25);           // under ~45 fps: fewer pixels
+  if (silk && PR <= Math.min(1.6, PR_MAX)) return;
+  if (avg > (silk ? 1 / 27 : 1 / 45) && PR > 1) v = Math.max(1, PR - 0.25);           // under ~45 fps: fewer pixels
   else if (avg < 1 / 58 && PR < PR_MAX && ++perf.low >= 3) { v = Math.min(PR_MAX, PR + 0.25); perf.low = 0; } // steady 60: sharpen again
   if (v !== PR) { PR = v; renderer.setPixelRatio(PR); uni.uPix.value = PR; resize(); }
 }
@@ -2244,7 +2255,7 @@ function updateExtras(dt, time, intro01) {
 const clock = new THREE.Clock();
 const ease = (x) => x * x * (3 - 2 * x);
 function frame() {
-  const rawDt = clock.getDelta(), dt = Math.min(rawDt, 0.05), time = clock.elapsedTime;
+  const rawDt = clock.getDelta(), dt = Math.min(rawDt, silk ? 0.085 : 0.05), time = clock.elapsedTime;
   adaptRes(rawDt, time);
   uni.uTime.value = time;
   mix += Math.sign(target - mix) * Math.min(Math.abs(target - mix), dt / 1.5);
@@ -2253,7 +2264,7 @@ function frame() {
   spinBoost *= Math.exp(-dt * 1.1);
   group.rotation.y = spin;
   if (intro.opened) intro.t += dt;
-  if (intro.opened && !intro.santa && intro.t > 0.7) { intro.santa = true; santa(); } // Santa comes out right at the start
+  if (!silk && intro.opened && !intro.santa && intro.t > 0.7) { intro.santa = true; santa(); } // Santa comes out right at the start
   const it = intro.t, intro01 = Math.min(1, Math.max(0, (it - 0.3) / 2.2));
   uni.uIntro.value = intro01;
   if (gift.visible) {
@@ -2267,29 +2278,47 @@ function frame() {
     giftBody.scale.setScalar(1 - (1 - fade) * 0.4);
     if (it > 1.4) gift.visible = false;
   }
-  updateBase(intro01, mix);
+  if (silk) silk.compose(camera, group, mix);
+  else updateBase(intro01, mix);
   const em = ease(Math.min(1, mix));
   star.position.set(0, (BASE + H + 0.35) * (1 - em), 0);
   star.scale.setScalar((CHINESE ? 1.35 : 1) * (1.7 + em * 1.6 + Math.sin(time * 2) * 0.08) * ease(Math.min(1, Math.max(0, intro01 * 1.6 - 0.6))));
   group.updateMatrixWorld();
-  front.set(0, 0.1, camera.position.z - 7.5);
+  const frontD = silk ? Math.max(7.5, 5.4 / camera.aspect) : 7.5;
+  front.set(0, 0.1, camera.position.z - frontD);
+  if (silk) {
+    front.set(0, 0, 0).unproject(camera).sub(camera.position).normalize();
+    front.multiplyScalar(frontD / -front.z).add(camera.position);
+  }
   cards.forEach((c, i) => {
     c.g += ((c === grabbed ? 1 : 0) - c.g) * Math.min(1, dt * 6);
     const ce = ease(Math.min(1, Math.max(0, mix * 1.3 - (i / CN) * 0.3)));
+    if (silk) {
+      // A shallow spiral keeps the cards within reach on portrait screens.
+      const a = i * 2.39996 + time * (silk.reduce ? 0 : .026), rad = .13 + .76 * Math.sqrt(i / CN);
+      const ux = Math.min(9, visHalfW(0) * .93);
+      c.galP.set(ux * rad * Math.cos(a), 6.4 * rad * Math.sin(a), Math.sin(i * 3.2) * 1.2);
+      c.galP.applyAxisAngle(tmpV.set(0,1,0), -spin);
+    }
     c.local.lerpVectors(c.treeP, c.galP, ce);
     c.local.y += Math.sin(time * 0.8 + i) * 0.06 * ce;
     c.world.copy(c.local).applyMatrix4(group.matrixWorld);
     c.m.position.lerpVectors(c.world, front, c.g);
     c.m.quaternion.copy(camera.quaternion);
     c.m.rotateZ(c.roll * (1 - c.g));
-    const s = ((0.5 + ce * 0.45) * (1 - c.g) + 2.45 * c.g) * ease(Math.min(1, Math.max(0, intro01 * 1.8 - 0.8 + (i / CN) * 0.2)));
+    const s = ((0.5 + ce * (silk && camera.aspect < .67 ? .19 : .45)) * (1 - c.g) + 2.45 * c.g) * ease(Math.min(1, Math.max(0, intro01 * 1.8 - 0.8 + (i / CN) * 0.2)));
     c.m.scale.setScalar(s);
   });
-  updateFriends(dt, time, intro01, mix);
+  if (!silk) updateFriends(dt, time, intro01, mix);
   updateExtras(dt, time, intro01);
-  drawDeco(time);
+  if (!silk) drawDeco(time);
   if (hand.active) trackHands();
-  renderer.render(scene, camera);
+  if (silk) {
+    silk.render({scene, camera, spin, mix, time, gal, theme, cards, photoCount: userImgs.length,
+      opening: silk.reduce || !intro.opened ? 1 : Math.min(1, .32 + it * .58),
+      sleigh, fly, sP, sC, sSz, hangPhoto, hangGift, hangWish, held, gifts, sparks,
+      night: nightUni.uNight.value, mtPos, mtA});
+  } else renderer.render(scene, camera);
   if (rec.mr) drawComposite();
   requestAnimationFrame(frame);
 }
@@ -2303,9 +2332,11 @@ stage.addEventListener('pointermove', (e) => {
   const dx = e.clientX - down.x;
   if (Math.abs(dx) > 6) { down.moved = true; dragging = true; spin = down.spin + dx * 0.008; }
 });
+if (silk) stage.addEventListener('pointercancel', () => { down = null; dragging = false; });
 stage.addEventListener('pointerup', (e) => {
   if (!down) return;
   const moved = down.moved; down = null; dragging = false;
+  if (silk && window.Gongbi.dismiss()) return;
   if (moved) return;
   if (!intro.opened) { openGift(); return; }
   if (grabbed || held.on) { release(); return; }
@@ -2314,7 +2345,7 @@ stage.addEventListener('pointerup', (e) => {
   const gb = giftAt(ndc.x, ndc.y, 0.16);
   if (gb) { openGiftBox(gb); return; }
   if (fly.on && hangPhoto.visible && ray.intersectObject(hangPhoto)[0] && holdHanging()) return;
-  const hit = ray.intersectObjects(cards.map((c) => c.m))[0];
+  const hit = ray.intersectObjects(cards.map((c) => c.m).filter(m => !silk || m.visible))[0];
   const card = hit ? cards.find((c) => c.m === hit.object) : nearestCard(ndc.x, ndc.y, 0.08);
   if (card) { grab(card); return; }
   const now = performance.now();
@@ -2323,6 +2354,7 @@ stage.addEventListener('pointerup', (e) => {
 });
 window.addEventListener('keydown', (e) => {
   if (e.target.closest && e.target.closest('input')) return;
+  if (silk && e.code === 'Space' && e.target.closest && e.target.closest('button,a')) return;
   if (e.code === 'Space') { e.preventDefault(); setScatter(target < 0.5); }
   if (e.key === 'Escape') { release(); closeSheets(); }
   if (!intro.opened) return;
@@ -2333,6 +2365,7 @@ window.addEventListener('keydown', (e) => {
 /* ---------- hand tracking ---------- */
 const hand = { active: false, landmarker: null, stream: null, lastT: -1, open: 0, fist: 0, peace: 0, peaceUsed: false, pinchOn: false, pinchT: 0, pinchOut: 0, trail: [], waveCool: 0, bunch: 0, bunchT: 0, bunchSeen: 0, bloomHold: false };
 function onWave(dir) {
+  if (silk && !$('#letter').hidden) { $('#letter').click(); return; }
   if (!intro.opened) { openGift(); return; }
   if (held.on || grabbed) { release(); return; }
   if (fly.on && holdHanging()) return; // stop the photo hanging from Santa's sleigh
@@ -2519,6 +2552,12 @@ function drawTitle(g, cx, top, fs) {
 function drawTreePanel(g, x, y, w, h) {
   const src = renderer.domElement;
   bgFill(g, x, y, w, h);
+  if (silk) {
+    const sc = Math.min(w / src.width, h / src.height);
+    const dw = src.width * sc, dh = src.height * sc;
+    g.drawImage(src, x + (w-dw)/2, y + (h-dh)/2, dw, dh);
+    return;
+  }
   const py = (wy) => { projY.set(0, wy, 0).project(camera); return (1 - projY.y) / 2 * src.height; };
   const top = py(BASE + H + 1.0), bot = py(BASE - 1.6);
   const s = (h * 0.8) / Math.max(1, bot - top);
@@ -2758,7 +2797,14 @@ function fillLetter() {
   $('#dear').textContent = t('dear')(toName);
   const sg = $('#sign'); sg.textContent = fromName ? t('sign')(fromName) : ''; sg.hidden = !fromName;
 }
-$('#letter').addEventListener('click', openGift);
+if (silk) {
+  if (!toName && !fromName) {
+    $('#letter').hidden = true;
+    intro.opened = true;
+    $('#toggle').disabled = false;
+  }
+  window.Gongbi.controls({ T, closeSheets, openGift, intro, release, fireworks, santa });
+} else $('#letter').addEventListener('click', openGift);
 $('#lang').addEventListener('click', () => { lang = lang === 'zh' ? 'en' : 'zh'; store.set('xtree.lang', lang); applyLang(); });
 $('#cam').addEventListener('click', startHands);
 
