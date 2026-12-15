@@ -17,6 +17,10 @@
     return im;
   }
   const fauna = load('plum-deer.webp'), evergreen = load('pine-knot.webp');
+  const family = load('stag-sleigh.webp');
+  // The resting animal has its own articulated mesh. Only the two
+  // standing adults are part of the background illustration.
+  let wakeRequest=null;
   function piece(im, x, y, w, h, scale = 1) {
     const p = surface(w*scale,h*scale);
     p.imageSmoothingQuality = 'high';
@@ -137,10 +141,36 @@
     const g=surface(1,1), cv=g.canvas, world=grow();
     let w=1,h=1,dpr=1, paper, plum, deer, presents, pine, knot, drop, palette;
     let cx,cy,unit,distance,compression;
-    const proj=new THREE.Vector3();
+    const proj=new THREE.Vector3(), fawn=window.SilkFawn.install();
+    let floorY=0,pan=0,panTarget=0,elevation=0,elevationTarget=0;
+    let down=null, canWake=false;
+    const giftZones=[];
+    const stage=document.getElementById('stage');
+    function parallax(e) {
+      panTarget=clamp(e.clientX/w)*2-1;
+      elevationTarget=clamp(e.clientY/h)*2-1;
+    }
+    stage.addEventListener('pointerdown',e=>{
+      down=[e.clientX,e.clientY]; wakeRequest=null;
+      parallax(e);
+    });
+    stage.addEventListener('pointermove',parallax);
+    function settle(){panTarget=elevationTarget=0;down=null}
+    stage.addEventListener('pointerleave',settle);
+    stage.addEventListener('pointercancel',settle);
+    stage.addEventListener('pointerup',e=>{
+      if(down && canWake && Math.hypot(e.clientX-down[0],e.clientY-down[1])<6){
+        const nx=e.clientX/w*2-1,ny=1-e.clientY/h*2;
+        if(!giftZones.some(([x,y])=>Math.hypot(nx-x,(ny-y)*.8)<.16))
+          wakeRequest=()=>fawn.wake(e.clientX,e.clientY);
+      }
+      settle();
+    },true);
     const media=matchMedia('(prefers-reduced-motion: reduce)');
     function setSize(W,H) {
       w=W; h=H;
+      const controls=document.querySelector('.tools').getBoundingClientRect().height || 0;
+      floorY=min(h*.9,h-controls+(h>580?3:-5));
       const Wp=Math.round(w*dpr), Hp=Math.round(h*dpr);
       if(cv.width===Wp && cv.height===Hp && paper)return;
       cv.width=Wp;cv.height=Hp;
@@ -151,8 +181,11 @@
       // Use one off-axis camera for the ink, the cards and the pointer rays.
 
       const k=smooth(mix);
-      cx=w/2-min(w*.118,h*.117)*(1-k);
-      cy=h*(.441+k*.045);
+      pan+=(panTarget-pan)*.111;
+      elevation+=(elevationTarget-elevation)*.111;
+      if(media.matches)pan=elevation=0;
+      cx=w/2-(min(w*.115,h*.11)-pan*min(h,w)*.012)*(1-k);
+      cy=h*(.441+k*.045+elevation*.006*(1-k));
       unit=min(.067*h,.14*w);
       compression=min(1,.076*w/unit);
       distance=h/(2*Math.tan(Math.PI/8)*unit);
@@ -165,10 +198,27 @@
       if(!plum && fauna.naturalWidth) {
         plum=[piece(fauna,0,0,604,625),piece(fauna,666,0,588,633)];
         presents=piece(fauna,0,737,638,483);
-        deer=piece(fauna,649,634,605,616);
       }
+      if(!deer && family.naturalWidth)deer=family;
       if(palette!==theme && evergreen.naturalWidth) {
-        pine=[0,627].map(x=>pigment(piece(evergreen,x,0,627,556,.44),theme));
+        // Prelight six values of the same brushwork. Each twig moves
+        // from the cool shadow side of the crown into the warm key light.
+        pine=[0,627].map(x=>{
+          const source=pigment(piece(evergreen,x,0,627,556,.44),theme);
+          return Array.from({length:6},(_,j)=>{
+            const f=surface(source.width,source.height);
+            f.drawImage(source,0,0);
+            const im=f.getImageData(0,0,source.width,source.height),a=im.data;
+            for(let i=0;i<a.length;i+=4){
+              const v=1-(i/4/source.width|0)/source.height;
+              const amount=.47+.096*j+.18*v+.155*smooth((v-.54)*2.3);
+              a[i]=a[i]*amount+.82*j;
+              a[i+1]=a[i+1]*amount+1.95;
+              a[i+2]=a[i+2]*amount+3.7;
+            }
+            f.putImageData(im,0,0);return f.canvas;
+          });
+        });
         knot=piece(evergreen,155,558,344,690,.65);
         drop=piece(evergreen,828,580,204,590,.6);
         palette=theme;
@@ -189,8 +239,8 @@
       }
       if(plum){
         const l=min(w*.315,h*.33), r=min(w*.355,h*(w/h<1.23?.254:.366));
-        stamp(plum[0],l*.455,l*.45,l,l*1.035,1-dusk*.65);
-        stamp(plum[1],w-r*.475,r*.505,r,r*1.073,1-dusk*.65);
+        stamp(plum[0],l*(.455-pan*.036),l*(.45-elevation*.031),l,l*1.035,1-dusk*.65);
+        stamp(plum[1],w-r*(.475+pan*.036),r*(.505-elevation*.028),r,r*1.073,1-dusk*.65);
       }
       const u=min(w,h);
       for(const [a,b,c,d] of world.dust) {
@@ -213,6 +263,10 @@
       const fade=smooth(opening*2.8);
       if(strength>0){
         const wt=u*r;
+        const halo=g.createRadialGradient(cx,cy,0,cx,cy,5.9*u);
+        halo.addColorStop(0,'#ffd3837a');halo.addColorStop(.58,'#ffdd9c35');halo.addColorStop(1,'#ffdeae00');
+        g.save();g.translate(cx,cy);g.scale(r,1);g.translate(-cx,-cy);
+        g.globalAlpha=strength*fade;g.fillStyle=halo;g.fillRect(cx-6*u,cy-6*u,12*u,12*u);g.restore();
         g.save();g.translate(cx,cy);g.scale(wt,u);
         g.globalAlpha=strength*fade;
         // Ink strokes in the exposed trunk.
@@ -232,11 +286,13 @@
           const s=distance/(distance-b.z), x=cx+b.side*b.rad*wt*s, y=cy-u*b.y*s;
           const sy=b.h*s*u*(.75+.25*draw);
           const angle=b.side*b.angle+(b.n-.5)*.65;
+          const lit=.26+.27*sin(b.a-spin)+.385*b.depth-.215*b.side+.12*b.n;
+          const value=min(5,max(0,Math.round(5*lit)));
           const c=cos(angle),sn=sin(angle), p=sy*.85*r*(.85+.3*b.n);
           const opacity=strength*draw*(.82+.18*b.n);
           g.setTransform(c*dpr,sn*dpr,-sn*dpr,c*dpr,x*dpr,y*dpr);
           g.globalAlpha=opacity;
-          if(pine)g.drawImage(pine[b.img],-p*.5,-sy*.94,p,sy);
+          if(pine)g.drawImage(pine[b.img][value],-p*.5,-sy*.94,p,sy);
           else {
             g.fillStyle='#414637';g.beginPath();g.ellipse(0,-sy*.38,p*.37,sy*.42,0,0,TAU);g.fill();
           }
@@ -261,7 +317,7 @@
         x=cx+s*x;y=cy-s*y;
         if(x<0||x>w||y<0||y>h)continue;
         const tw=.5+.5*cos(l.seed*451+time*(1.25+l.seed*1.9)), p=pow(tw,3);
-        const op=light*(.49+.52*tw)*max(k,.44+.56*smooth(z*1.45+.45));
+        const op=light*(.49+.52*tw)*max(k,.17+.83*smooth(z*1.45+.45));
         const d=max(.53,s*l.size*(1+.29*p))*(1-.17*k);
         if(l.bright>.835){
           const size=d*(l.bright>.962?19:15)*(.73+.56*p);
@@ -283,12 +339,11 @@
         }
       }
     }
-    function foreground(k,show) {
-      if(!deer)return;
-      const size=min(.42*h,w*.59), span=min(w,1.12*h);
-      const dx=w*.5+span*.207, gx=w*.5-span*.234;
+    function foreground(k,show,state) {
+      const size=min(.392*h,w*.5), span=min(w,1.14*h);
+      const dx=w*.5+span*.248+pan*size*.032, gx=w*.5-span*.234+pan*span*.016;
       const width=min(.6*w,.382*h);
-      const ground=h*.892;
+      const ground=floorY-h*(.035-elevation*.008);
       const alpha=(1-k*.76)*show;
       for(const [x,y,r] of [[gx,ground-.026*h,width*.59],[dx,ground,size*.55]]) {
         g.save(); g.translate(x,y);g.scale(r,r*.14);
@@ -296,8 +351,18 @@
         fill.addColorStop(0,'#35180895');fill.addColorStop(1,'#36170500');
         g.globalAlpha=alpha*.67;g.fillStyle=fill;g.fillRect(-1,-1,2,2);g.restore();
       }
-      stamp(presents,gx,ground-width*.378-.024*h,width,width*.757,alpha);
-      stamp(deer,dx,ground-size*.508,size,size*1.018,alpha);
+      if(presents)stamp(presents,gx,ground-width*.378-.018*h,width,width*.757,alpha);
+      if(deer)stamp(deer,dx,ground-size*.49,size,size,alpha);
+      // Only taps on landed gift boxes should take priority over the fawn.
+      giftZones.length=0;
+      for(const box of state.gifts)if(box.landed && !box.open) {
+        proj.set(box.tx,box.ty+.55*box.sc,box.tz).project(state.camera);
+        giftZones.push([proj.x,proj.y]);
+      }
+      const active=k<.05 && !state.cards.some(c=>c.g>.01) && !state.held.m
+        && document.getElementById('letter').hidden;
+      canWake=active && !state.fly.on;
+      fawn.draw(g,{w,h,dpr,time:state.time,ground:floorY},active,media.matches,alpha);
     }
     function inscription(k) {
       // Leave a margin for plum blossoms above and the stag's antlers below.
@@ -404,7 +469,7 @@
       bed(time,k,s.night);
       canopy(time,s.spin,s.opening,s.mix,s.gal);
       if(k<.5)charms(s,false);
-      foreground(k,smooth(s.opening*2));
+      foreground(k,smooth(s.opening*2),s);
       if(k>=.5)charms(s,false);
       inscription(k);
       effects(s);
@@ -412,7 +477,7 @@
     }
     return {domElement:cv, setPixelRatio(v){dpr=v;}, setSize,compose,render,reduce:media.matches};
   }
-  window.Gongbi={init};
+  window.Gongbi={init, takeWake(){const fn=wakeRequest;wakeRequest=null;return fn;}};
 })();
 
 /* The Chinese edition opens on the painting. A personalised link still opens
@@ -422,13 +487,13 @@ window.Gongbi.controls=function({T,closeSheets,openGift,intro,release,fireworks,
   Object.assign(T.zh,{
     read:'贺笺',color:'换色',more:'更多',fire:'放礼花',sleigh:'唤雪橇',view:'只看画',help:'玩法',
     letter:'梅梢落了两只小鸟，松枝上藏着二十个心愿。愿你今夜有灯可赏，来年有好事可盼。',letterGo:'点亮松枝',
-    fallback:'轻触挂饰看祝福，点一下收起。拖动松树旋转，双击空白处散开或聚拢。轻点空白处放礼花、唤雪橇，点雪橇落下的礼盒拆礼物。'
+    fallback:'轻点小鹿让它起身散步，走动时再点一下，它会回头看你。轻触挂饰看祝福，点一下收起。拖动松树旋转，双击空白处散开或聚拢。轻点空白处放礼花、唤雪橇，点雪橇落下的礼盒拆礼物。'
   });
   Object.assign(T.en,{
     read:'Letter',scatter:'Scatter',gather:'Gather',color:'Tint',more:'More',fire:'Fireworks',sleigh:'Sleigh',
     music:'Music',musicOn:'Mute',view:'Hide controls',help:'How to play',
     letter:'Two birds rest on the plum blossoms. Twenty wishes hang in the pine. May there be light in your window tonight and joy in the year ahead.',letterGo:'Light the pine',
-    fallback:'Tap an ornament to read a wish. Tap again to close. Drag to rotate or double-tap the background to scatter and gather. Tap an empty spot for fireworks or a sleigh, then open the gifts it drops.'
+    fallback:'Tap the resting deer to wake it. Tap again as it walks and it will look at you. Tap an ornament to read a wish. Tap again to close. Drag to rotate or double-tap the background to scatter and gather. Tap an empty spot for fireworks or a sleigh, then open the gifts it drops.'
   });
   const letter=byId('letter'),more=byId('more'),hint=byId('hint'),btn=byId('moreBtn');
   const tools=document.querySelector('.tools');
@@ -451,9 +516,10 @@ window.Gongbi.controls=function({T,closeSheets,openGift,intro,release,fireworks,
     byId('unfold').focus();
   }
   window.Gongbi.dismiss=()=>{
+    const wake=window.Gongbi.takeWake();
     if(document.body.classList.contains('clean')){clean(false);return true;}
     const opened=!!document.querySelector('.sheet:not([hidden])');
-    menus();closeSheets();return opened;
+    menus();closeSheets();return opened || (wake && wake());
   };
   letter.addEventListener('click',shut);
   byId('mailBtn').addEventListener('click',()=>{
