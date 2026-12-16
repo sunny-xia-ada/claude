@@ -402,10 +402,10 @@
       g.fillStyle='#ffdfb6';
       g.fillText('如',0,fs*.72);g.fillText('意',0,fs*1.72);
       g.restore();
-      g.save();g.globalAlpha=(1-k)*.82;g.textAlign='center';g.textBaseline='bottom';
-      g.font=Math.max(9,Math.min(13,w*.025))+'px Georgia, serif';g.fillStyle='#fff0d2';
+      g.save();g.globalAlpha=(1-k)*.82;g.textAlign='center';g.textBaseline='top';
+      g.font=Math.max(10,Math.min(14,w*.026))+'px Georgia, serif';g.fillStyle='#fff0d2';
       g.shadowColor='rgba(42,22,11,.55)';g.shadowBlur=3;
-      g.fillText('Designed and Created by Yurong & Yidan',w*.5,h-Math.max(8,h*.014));g.restore();
+      g.fillText('Designed and Created by Yurong & Yidan',w*.5,Math.max(62,h*.074));g.restore();
     }
     function drawMesh(m,camera,angle=0,alpha=1) {
       if(!m || !m.visible || !m.material.map || alpha<=0)return;
