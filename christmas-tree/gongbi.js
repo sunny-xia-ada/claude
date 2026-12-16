@@ -402,6 +402,10 @@
       g.fillStyle='#ffdfb6';
       g.fillText('如',0,fs*.72);g.fillText('意',0,fs*1.72);
       g.restore();
+      g.save();g.globalAlpha=(1-k)*.82;g.textAlign='center';g.textBaseline='bottom';
+      g.font=Math.max(9,Math.min(13,w*.025))+'px Georgia, serif';g.fillStyle='#fff0d2';
+      g.shadowColor='rgba(42,22,11,.55)';g.shadowBlur=3;
+      g.fillText('Designed and Created by Yurong & Yidan',w*.5,h-Math.max(8,h*.014));g.restore();
     }
     function drawMesh(m,camera,angle=0,alpha=1) {
       if(!m || !m.visible || !m.material.map || alpha<=0)return;
@@ -540,14 +544,14 @@ window.Gongbi.controls=function({T,closeSheets,openGift,intro,release,fireworks,
   Object.assign(T.zh,{
     scoreLabel:'配乐',snowSong:'松间听雪 · 平安夜',snowVoice:'古琴与箫',candleSong:'灯影 · 圣诞树',candleVoice:'钢琴与弦乐',bellSong:'铃儿响叮当',bellVoice:'八音盒',
     read:'贺笺',color:'换色',more:'更多',fire:'放礼花',sleigh:'唤雪橇',view:'只看画',help:'玩法',
-    letter:'梅梢落了两只小鸟，松枝上藏着二十个心愿。愿你今夜有灯可赏，来年有好事可盼。',letterGo:'点亮松枝',
+    letter:'谨以此画，献给世界各地的华人。\n愿灯火常明，愿平安相伴。\n\nA holiday wish for Chinese communities around the world.\nWe stand with all Chinese Americans.',letterGo:'点亮松枝',
     fallback:'轻点前面的小鹿，它会起身散步。后面两只鹿在原地歇息，点它们会抬头望你。轻触挂饰看祝福，点一下收起。拖动松树旋转，双击空白处散开或聚拢。轻点空白处放礼花、唤雪橇，点雪橇落下的礼盒拆礼物。'
   });
   Object.assign(T.en,{
     scoreLabel:'Music',snowSong:'Silent Night',snowVoice:'Guqin & xiao',candleSong:'O Christmas Tree',candleVoice:'Piano & strings',bellSong:'Jingle Bells',bellVoice:'Music box',
     read:'Letter',scatter:'Scatter',gather:'Gather',color:'Tint',more:'More',fire:'Fireworks',sleigh:'Sleigh',
     music:'Music',musicOn:'Mute',view:'Hide controls',help:'How to play',
-    letter:'Two birds rest on the plum blossoms. Twenty wishes hang in the pine. May there be light in your window tonight and joy in the year ahead.',letterGo:'Light the pine',
+    letter:'A holiday wish for Chinese communities around the world.\nMay light and peace be with you.\n\nWe stand with all Chinese Americans.',letterGo:'Light the pine',
     fallback:'Tap the fawn to start its walk. The two adults rest in place. Tap either one to catch its eye. Tap an ornament to read a wish. Tap again to close. Drag to rotate or double-tap the background to scatter and gather. Tap an empty spot for fireworks or a sleigh, then open the gifts it drops.'
   });
   const letter=byId('letter'),more=byId('more'),hint=byId('hint'),btn=byId('moreBtn');
