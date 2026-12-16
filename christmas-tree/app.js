@@ -2820,11 +2820,12 @@ function finishRec() {
   const name = `merry-christmas-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}.${mp4 ? 'mp4' : 'webm'}`;
   if (rec.url) URL.revokeObjectURL(rec.url);
   rec.url = URL.createObjectURL(blob);
-  rec.file = new File([blob], name, { type: blob.type });
+  rec.file = new File([blob], name, { type: mp4 ? 'video/mp4' : 'video/webm' });
   $('#recVideo').src = rec.url;
   $('#recSave').href = rec.url; $('#recSave').download = name;
   // phones: the share sheet is the only way into the photo album ("Save Video")
-  const album = !!(navigator.canShare && navigator.canShare({ files: [rec.file] }));
+  let album = false;
+  try { album = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [rec.file] })); } catch (_) { album = false; }
   $('#recShare').hidden = !album;
   $('#recSave').textContent = t(album ? 'recFile' : 'recSave');
   $('#recSave').classList.toggle('quiet', album);
@@ -2842,7 +2843,18 @@ $('#recSave').addEventListener('click', () => {
   setTimeout(() => toast(t(ios ? 'recWhereIOS' : /Android/i.test(ua) ? 'recWhereAndroid' : 'recWhereDesk'), 7000), 600);
 });
 function saveToAlbum() {
-  if (rec.file) navigator.share({ files: [rec.file] }).catch(() => {});
+  if (!rec.file) return;
+  const hint = document.documentElement.lang === 'en' ? 'Sharing failed. Use Download file to save a copy, then open it in Files.' : '分享失败，请先点「下载文件」保存副本，再到手机「文件」中打开。';
+  try {
+    navigator.share({ files: [rec.file] }).catch((err) => {
+      if (err && err.name === 'AbortError') return;
+      $('#recNote').textContent = hint + (err && err.name ? ' (' + err.name + ')' : '');
+      toast(hint, 9000);
+    });
+  } catch (err) {
+    $('#recNote').textContent = hint + (err && err.name ? ' (' + err.name + ')' : '');
+    toast(hint, 9000);
+  }
 }
 $('#recBtn').addEventListener('click', (e) => {
   if (rec.mr) { e.stopImmediatePropagation(); stopRec(); return; }
