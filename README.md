@@ -32,6 +32,10 @@ A particle Christmas tree you control with your hands through the webcam: a gift
 - Live: `https://sunny-xia-ada.github.io/claude/christmas-tree/`
 - Details in [christmas-tree/README.md](christmas-tree/README.md).
 
+## new-year-card · Year of the Goat e-card
+
+A Chinese New Year card for 2027 (丁未): Yidan's XYLab goat paintings, a scroll that unrolls into a spring couplet with the recipient's name in it, friend and client versions by link, wishes on tap, a seal and a guestbook. Details in [new-year-card/README.md](new-year-card/README.md). The paintings are © XYLab.
+
 ## Language
 
 Both sites open in English. The **中文** button in the top bar switches to Chinese (and **EN** switches back); the choice is remembered in that browser. Switching language never changes your saved data.
