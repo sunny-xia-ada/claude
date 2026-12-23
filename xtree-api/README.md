@@ -1,0 +1,26 @@
+# xtree-api
+
+Backend for the guestbook (messages and replies), private feedback form and admin view of the
+Chinese Christmas tree at https://xylabai.com/christmas-tree/chinese.html. It runs as a
+Cloudflare Pages project with one Pages Function and a D1 database.
+
+- `functions/api/xtree/[[path]].js`: `GET/POST /api/xtree/comments`, `POST /api/xtree/feedback`, `POST /api/xtree/admin`
+- `public/`: a placeholder page (Pages needs an output folder)
+
+## Cloudflare Pages settings
+
+| Setting | Value |
+|---|---|
+| Repository | `sunny-xia-ada/claude` |
+| Production branch | `claude/project-thread-sr0r8n` |
+| Framework preset | None |
+| Build command | *(empty)* |
+| Build output directory | `public` |
+| Root directory | `xtree-api` |
+| D1 binding | variable name `DB`, database `xtree` (tables are created on first request) |
+| Secret | `ADMIN_PASSWORD` (the password for `guestbook-admin.html`) |
+| Custom domain | `tree.xylabai.com`, a CNAME at the DNS provider pointing to the project's `*.pages.dev` address |
+
+Bindings and secrets take effect on the next deployment, so redeploy after adding them.
+Requests are accepted from https://xylabai.com (CORS). Only a salted hash of the visitor's IP
+is stored, to enforce a 15-second cooldown between posts.
