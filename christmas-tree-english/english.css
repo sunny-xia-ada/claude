@@ -43,3 +43,5 @@ html,body{font-family:var(--song);font-size:17px;line-height:1.4}
 .sheet button:not(.sw button):not(.share-shuffle),.sheet .btn,.sheet .row label{border-width:1px;border-style:solid}
 #more button{border-color:#b89462}
 .sheet .row button,.sheet .btn,.sheet .row label,.linkbox button{padding:8px 14px;min-height:40px}
+:lang(en) #toggle{max-width:none;line-height:1.25}
+@media(max-width:620px){:lang(en) #toggle{line-height:1.2}}

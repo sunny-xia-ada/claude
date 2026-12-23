@@ -12,7 +12,7 @@ if(r.width&&/^(BUTTON|A|H2|H3|LABEL)$/.test(e.tagName)&&e.scrollWidth>e.clientWi
 scan('start');
 if(!step||step==='all'){for(const [b,t] of [['#mailBtn','letter'],['#colorBtn'],['#share'],['#moreBtn'],['#photoBtn'],['#recBtn'],['#hintBtn'],['#gb-board'],['#gb-feedback']]){d.querySelector(b).click();await wait(500);scan(b);const pn=[...d.querySelectorAll('.sheet:not([hidden]),.gb,.paper')].filter(e=>e.offsetWidth).map(e=>(e.id||e.className)+' '+e.offsetHeight+(e.scrollHeight>e.clientHeight+1?' scrolls':''));log.push(s+' '+b+' '+pn);
 const x=d.querySelector('.gb-x');if(x)x.click();const L=d.querySelector('#letter');if(!L.hidden)d.querySelector('#unfold').click();d.querySelectorAll('.sheet:not([hidden])').forEach(e=>e.hidden=true);}}
-else for(const c of step.split('|')){if(c.startsWith('wait'))await wait(+c.slice(4));else{const e=d.querySelector(c);if(e)e.click();else log.push('missing '+c);await wait(300);scan(c);}}
+else for(const c of step.split('|')){if(c.startsWith('wait'))await wait(+c.slice(4));else if(c.startsWith('show'))d.querySelector(c.slice(4)).hidden=false;else if(c.startsWith('hide'))d.querySelector(c.slice(4)).hidden=true;else{const e=d.querySelector(c);if(e)e.click();else log.push('missing '+c);await wait(300);scan(c);}}
 log.push(s+' CJK: '+([...bad].join(' | ')||'none'),s+' overflow: '+([...over].join(' | ')||'none'),s+' lang '+d.documentElement.lang+' title '+d.title+' | '+[...d.querySelectorAll('.tools button')].map(b=>b.textContent));o.textContent=log.join('\n');}
 document.title='done';})();
 </script>
