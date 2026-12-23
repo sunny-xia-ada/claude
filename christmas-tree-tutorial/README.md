@@ -11,18 +11,27 @@ https://xylabai.com/christmas-tree/chinese.html. Vertical, 1080 × 1920, 30 fps,
 - `src/film.js` stands in for the phone: camera picture, recorder, share sheet. The clip shown after recording is the page's own composite.
 - The back end is never contacted: greeting cards and guestbook answers are local stand-ins. All names are made up.
 - `src/serve.mjs` makes one change while serving `app.js`: the page is told it isn't inside a frame.
-- `say.py` makes the narration, `voices.py` compares voices by speech-recognition round trip, `music.mjs` renders the music, `mix.py` joins everything.
+- `say.py` and `mix.py` made the first cut, `music.mjs` renders the music, `voices.py` holds the speech-recognition check.
+
+## Narration, second version
+
+The first narration had an odd accent. The front end it used only knew a fixed word list. Words missing from it (朋友, 名字, 起来, 一下 and many more) were read character by character, with no neutral tones and no tone changes. The second version fixes the readings:
+
+- `pron.py` takes the readings from Kokoro's own front end ([misaki](https://github.com/hexgrad/misaki), cloned to `misaki_src/`, loaded by `g2p.py`), which handles neutral tones and tone changes, and corrects the wrong ones by hand (长按 as cháng, 转 as zhuàn and so on).
+- `kok.py` runs the voice model directly on those readings.
+- `tone.py`, `scan.py` and `full.py` compare voices by how closely their pitch follows the expected tones. It is a rough ranking, not a listening test. `melo.py` is a second engine that was tried and dropped.
+- `say2.py 33 abcdefg` makes the lines, `remix.py` swaps the sound track without touching the picture, `samples.py` makes the numbered voice samples.
 
 ## Rebuild
 
 1. Copy the `christmas-tree` folder of the `xylabai` repo to `site/tree/`. Get Chrome for Testing 153, the sherpa-onnx models `kokoro-multi-lang-v1_1` and `sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17`, `MaShanZheng.ttf` from Google Fonts, and the Noto CJK fonts. Paths at the top of the scripts point at `/home/claude/tut`.
 2. `node photos.mjs`, `python3 say.py 51 1.12`, `node music.mjs` (then convert the raw audio to `out/music.wav`: 44.1 kHz, 16-bit, stereo).
-3. `./run.sh`, then `python3 mix.py`.
+3. `./run.sh`, then `python3 mix.py`. For the second narration: `python say2.py 33 abcdefg` and `python remix.py`.
 4. For a quick look at single moments: `node film.mjs hand 5,9.5,20`.
 
 ## Credits
 
-- Narration: Kokoro-82M v1.1-zh, Apache 2.0, through sherpa-onnx.
+- Narration: Kokoro-82M v1.1-zh, Apache 2.0. Front end: misaki, Apache 2.0.
 - Music: "Jingle Bells", J. L. Pierpont, 1857, public domain, in the page's own synthesized arrangement (`music.js`).
 - Title font: Ma Shan Zheng, SIL Open Font License 1.1. `src/qrcode.js`: qrcode-generator, MIT.
 
