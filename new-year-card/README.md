@@ -5,11 +5,12 @@ A mobile-first Chinese New Year card. Yidan's own XYLab paintings of a pink baby
 ## How it plays
 
 1. **Opening:** the leaping goat bounds in from the side onto a warm gold ground, then the waiting goat appears with a rolled scroll floating above it.
-2. **Unroll:** tap, or swipe down, and the scroll opens: banner (横批) on top, upper line on the right, lower line on the left, "致 + name" in the middle.
-3. **Wishes:** tap the lanterns, the 福 charm or the orchid to pop a New Year wish (different each tap).
-4. **Seal:** a cinnabar seal stamps the bottom corner: the sender's name (friend version) or XYLab (client version).
-5. **Ending:** rolling the scroll back up shows the sleeping goat.
-6. **Reply (friend version only):** a guestbook where friends write a wish back.
+2. **Pull the wool (薅羊毛, friend version only):** swipe (or tap) the goat to pull off a tuft of pink curly wool; it floats up and turns into a line of luck (薅到一整年不加班…). After three tufts the scroll drops onto the goat and opens by itself. The tufts are drawn over the painting; the painting itself is untouched.
+3. **Unroll:** in the client version, tap or swipe down and the scroll opens: banner (横批) on top, upper line on the right, lower line on the left, "致 + name" in the middle.
+4. **Wishes:** tap the lanterns, the 福 charm or the orchid to pop a New Year wish (different each tap).
+5. **Seal:** a cinnabar seal stamps the bottom corner: the sender's name (friend version) or XYLab (client version).
+6. **Ending:** rolling the scroll back up shows the sleeping goat.
+7. **Reply (friend version only):** a guestbook where friends write a wish back.
 
 ## Two versions, one link each
 
@@ -19,6 +20,7 @@ A mobile-first Chinese New Year card. Yidan's own XYLab paintings of a pink baby
 | Waiting painting | dancing goat | close-up portrait |
 | Seal | sender's name (`from`), else XYLab | XYLab |
 | Guestbook | yes | no |
+| Pull the wool before the scroll opens | yes (3 tufts) | no |
 
 Open the page with no parameters to get the **maker** (做一张贺卡 button): type the recipient, pick friend or client, optionally the characters to embed, swap couplets, copy the personal link.
 
@@ -47,6 +49,6 @@ Nothing here is deployed yet; where it goes live is Yidan's call.
 <details>
 <summary>中文说明</summary>
 
-羊年电子贺卡：小羊（Yidan 的 XYLab 原画）跳进来，点一下或下滑，卷轴展开成嵌名春联；点灯笼、福字、兰花会弹出祝福；最后盖印章。朋友版春联俏皮、印章是你的名字、有留言板；客户版春联稳重、盖 XYLab 印、没有留言板。不带参数打开页面就是「做一张贺卡」，填名字生成专属链接。留言板需要放到 EdgeOne Pages 并绑定 KV 才能用。画作版权归 XYLab 所有。
+羊年电子贺卡：小羊（Yidan 的 XYLab 原画）跳进来。朋友版要先在小羊身上「薅羊毛」，每薅一把飞出一团卷毛变成一句好运，薅满三把卷轴掉下来展开；客户版点一下或下滑就展开。卷轴是嵌名春联；点灯笼、福字、兰花会弹出祝福；最后盖印章。朋友版春联俏皮、印章是你的名字、有留言板；客户版春联稳重、盖 XYLab 印、没有留言板。不带参数打开页面就是「做一张贺卡」，填名字生成专属链接。留言板需要放到 EdgeOne Pages 并绑定 KV 才能用。画作版权归 XYLab 所有。
 
 </details>

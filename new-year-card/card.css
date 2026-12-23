@@ -38,6 +38,15 @@ body.open .title{opacity:0;transition-delay:0s}
   color:#fffaf4;font-size:14px;letter-spacing:.14em;text-shadow:0 1px 4px #8f2f4a99;opacity:0;transition:opacity .6s;
   padding:5px 14px;border-radius:999px;background:#6e283680;white-space:nowrap;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .hint:empty{display:none}
+.hint[data-wool]::after{content:attr(data-wool);display:block;margin-top:2px;font-size:11px;letter-spacing:.5em;padding-left:.5em;color:#ffd6df}
+.hint.nudge{animation:nudge .45s ease}
+@keyframes nudge{20%,60%{transform:translateX(calc(-50% - 6px))}40%,80%{transform:translateX(calc(-50% + 6px))}}
+/* a line of luck that a tuft of wool turns into */
+.luck{position:fixed;z-index:8;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;
+  font:normal 22px/1.3 var(--brush);color:#7b1d2a;letter-spacing:.08em;padding:8px 16px;border-radius:999px;
+  background:radial-gradient(circle at 30% 30%,#fffafb,#fbe1e8);border:1px solid #f1b8c6;box-shadow:0 8px 22px #8a2c4a33;
+  animation:luck 2.7s cubic-bezier(.3,1.3,.5,1) forwards}
+@keyframes luck{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}22%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1;transform:translate(-50%,-90%)}100%{opacity:0;transform:translate(-50%,-120%)}}
 .hint.show{opacity:1;animation:breathe 2.6s ease-in-out infinite}
 @keyframes breathe{50%{opacity:.55}}
 .loader{position:fixed;inset:auto 0 45% 0;text-align:center;color:#7a2836;letter-spacing:.2em;margin:0;z-index:9}

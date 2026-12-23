@@ -276,15 +276,129 @@
 
   // tap or swipe down to open
   let down = null;
-  window.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: Date.now() }; }, { passive: true });
+  const blocked = (el) => el && el.closest && el.closest('button,.sheet,input,textarea,a,#scroll.open');
+  window.addEventListener('pointerdown', (e) => {
+    down = { x: e.clientX, y: e.clientY, t: Date.now(), pulled: false, ok: !blocked(e.target) };
+  }, { passive: true });
+  window.addEventListener('pointermove', (e) => {
+    // friend version: a quick swipe across the goat pulls a tuft of wool (薅羊毛)
+    if (!down || !down.ok || down.pulled || !needsWool()) return;
+    const dx = e.clientX - down.x, dy = e.clientY - down.y;
+    if (Math.hypot(dx, dy) > 26 && onGoat(down.x, down.y)) { down.pulled = true; pullWool(e.clientX, e.clientY, dx, dy); }
+  }, { passive: true });
   window.addEventListener('pointerup', (e) => {
     if (!down) return;
     const dy = e.clientY - down.y, dx = Math.abs(e.clientX - down.x);
-    const target = e.target;
-    down = null;
-    if (target.closest && target.closest('button,.sheet,input,textarea,a,#scroll.open')) return;
-    if ((phase === 'idle' || phase === 'closed') && (dy > 40 || (Math.abs(dy) < 12 && dx < 12))) openScroll();
+    const d = down; down = null;
+    if (!d.ok || blocked(e.target) || d.pulled) return;
+    if (phase !== 'idle' && phase !== 'closed') return;
+    if (needsWool()) {
+      // a plain tap on the goat also pulls, so nobody gets stuck
+      if (onGoat(d.x, d.y) && Math.abs(dy) < 14 && dx < 14) pullWool(d.x, d.y, 0, -1);
+      else nudgeHint();
+      return;
+    }
+    if (dy > 40 || (Math.abs(dy) < 12 && dx < 12)) openScroll();
   }, { passive: true });
+
+  // ---------- 薅羊毛 (friend version): three tufts of wool, then the scroll drops ----------
+  const WOOL_NEED = 3;
+  const LUCK = ['薅到一整年不加班', '薅到钱包鼓鼓', '薅到吃不胖', '薅到天天睡到自然醒', '薅到好运连连', '薅到桃花朵朵', '薅到心想事成', '薅到暴富体质', '薅到假期多多', '薅到烦恼全跑光'];
+  let pulls = 0, luckBag = [], tufts = [], dropAt = 0;
+  const needsWool = () => st.type === 'friend' && pulls < WOOL_NEED && phase === 'idle';
+  function onGoat(x, y) {
+    // the curly body and head in the waiting painting: an ellipse in the picture's own coordinates
+    const u = (x - L.ax) / L.a, v = (y - L.ay) / L.a;
+    return ((u - 0.52) / 0.32) ** 2 + ((v - 0.58) / 0.4) ** 2 <= 1;
+  }
+  function woolHint() {
+    const left = WOOL_NEED - pulls;
+    hint(pulls === 0 ? '在小羊身上薅一把羊毛' : `再薅 ${left} 把，卷轴就掉下来`);
+    $('#hint').dataset.wool = '●'.repeat(pulls) + '○'.repeat(left);
+  }
+  function idleHint() {
+    if (needsWool()) woolHint();
+    else { delete $('#hint').dataset.wool; hint('轻点或向下滑，打开卷轴'); }
+  }
+  function nudgeHint() { const h = $('#hint'); h.classList.remove('nudge'); void h.offsetWidth; h.classList.add('nudge'); }
+  let woolSprite = null;
+  function makeWoolSprite() {
+    // a curly pink tuft in the spirit of the painting's wool: soft body, then little spiral curls on top
+    const S = 120, c = document.createElement('canvas'); c.width = c.height = S * 2;
+    const x = c.getContext('2d'), r = A.rng(77);
+    x.scale(2, 2);
+    const cx = 60, cy = 60;
+    for (let i = 0; i < 14; i++) {
+      const a = r() * 6.28, d = Math.sqrt(r()) * 24, px = cx + Math.cos(a) * d, py = cy + Math.sin(a) * d * 0.75, rad = 12 + r() * 10;
+      const g = x.createRadialGradient(px, py, 0, px, py, rad);
+      g.addColorStop(0, 'rgba(250,214,222,.95)'); g.addColorStop(0.7, 'rgba(240,180,195,.6)'); g.addColorStop(1, 'rgba(236,160,178,0)');
+      x.fillStyle = g; x.beginPath(); x.arc(px, py, rad, 0, 6.28); x.fill();
+    }
+    x.lineCap = 'round';
+    const curl = (px, py, rad, rot, col, w) => {
+      x.strokeStyle = col; x.lineWidth = w; x.beginPath();
+      for (let k = 0; k <= 22; k++) {
+        const t = k / 22, ang = rot + t * 5.2, rr = rad * (1 - t * 0.75);
+        const qx = px + Math.cos(ang) * rr, qy = py + Math.sin(ang) * rr * 0.85;
+        k ? x.lineTo(qx, qy) : x.moveTo(qx, qy);
+      }
+      x.stroke();
+    };
+    for (let i = 0; i < 34; i++) {
+      const a = r() * 6.28, d = Math.sqrt(r()) * 30, px = cx + Math.cos(a) * d, py = cy + Math.sin(a) * d * 0.75;
+      const rad = 4 + r() * 5, rot = r() * 6.28;
+      curl(px + 0.8, py + 1.2, rad, rot, 'rgba(196,96,122,.45)', 2.2); // shadow
+      curl(px, py, rad, rot, r() < 0.7 ? '#fffafb' : '#fde4ea', 1.8);
+    }
+    // a few loose fibres at the edge
+    for (let i = 0; i < 12; i++) {
+      const a = r() * 6.28, d0 = 26 + r() * 6, d1 = d0 + 8 + r() * 10;
+      x.strokeStyle = 'rgba(255,245,248,.8)'; x.lineWidth = 1;
+      x.beginPath(); x.moveTo(cx + Math.cos(a) * d0, cy + Math.sin(a) * d0 * 0.75);
+      x.quadraticCurveTo(cx + Math.cos(a + 0.2) * (d0 + d1) / 2, cy + Math.sin(a + 0.2) * (d0 + d1) / 2 * 0.75, cx + Math.cos(a + 0.35) * d1, cy + Math.sin(a + 0.35) * d1 * 0.75);
+      x.stroke();
+    }
+    return c;
+  }
+  function pullWool(x, y, dx, dy) {
+    if (!needsWool()) return;
+    pulls++;
+    if (!luckBag.length) luckBag = LUCK.slice().sort(() => Math.random() - 0.5);
+    const text = luckBag.pop();
+    const len = Math.hypot(dx, dy) || 1;
+    const sp = 260;
+    tufts.push({ x, y, vx: (dx / len) * sp * 0.6, vy: Math.min(-180, (dy / len) * sp * 0.6 - 160), rot: 0, vr: (Math.random() - 0.5) * 6, t0: performance.now(), text, said: false });
+    for (let i = 0; i < 8; i++) { const a = Math.random() * 6.28, v = 30 + Math.random() * 70; bursts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, life: 0.8, s: 1.6 + Math.random() * 2 }); }
+    if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) { /* not allowed */ }
+    if (pulls >= WOOL_NEED) { hint(''); delete $('#hint').dataset.wool; dropAt = performance.now() + 1500; }
+    else woolHint();
+  }
+  function showLuck(x, y, text) {
+    const el = document.createElement('div');
+    el.className = 'luck'; el.textContent = text;
+    el.style.left = clamp(x, 90, W - 90) + 'px'; el.style.top = clamp(y, 80, H - 140) + 'px';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2700);
+  }
+  function drawTufts(c, dt) {
+    if (!tufts.length) return;
+    if (!woolSprite) woolSprite = makeWoolSprite();
+    tufts = tufts.filter((f) => {
+      f.vy += 40 * dt; f.vx *= 1 - dt * 1.2; f.vy *= 1 - dt * 0.9;
+      f.x += f.vx * dt; f.y += f.vy * dt; f.rot += f.vr * dt;
+      const k = (performance.now() - f.t0) / 1000;
+      // the tuft puffs up, floats, then turns into a line of luck
+      if (k > 0.75 && !f.said) { f.said = true; showLuck(f.x, f.y, f.text); burst(f.x, f.y); }
+      const sc = (0.45 + Math.min(1, k * 2.2) * 0.55) * (k > 0.75 ? Math.max(0, 1 - (k - 0.75) * 3) : 1);
+      if (sc <= 0.01) return false;
+      const size = Math.max(84, L.a * 0.26) * sc;
+      c.save(); c.translate(f.x, f.y); c.rotate(f.rot);
+      c.globalAlpha = Math.min(1, sc * 1.4);
+      c.drawImage(woolSprite, -size / 2, -size / 2, size, size);
+      c.restore();
+      return true;
+    });
+  }
 
   // ---------- hint ----------
   function hint(t) { const h = $('#hint'); h.textContent = t; h.classList.toggle('show', !!t); }
@@ -320,9 +434,19 @@
       if (phase === 'enter') {
         phase = 'idle'; artBox.style.transform = 'none'; artBox.style.opacity = 1;
         showScene(st.type);
-        hint('轻点或向下滑，打开卷轴'); if (isMaker()) $('#makeBtn').hidden = false;
+        idleHint(); if (isMaker()) $('#makeBtn').hidden = false;
       }
       bob.y = Math.sin(t * 1.4) * 5;
+      if (dropAt && phase === 'idle') {
+        const k = (now - (dropAt - 1500)) / 1000; // seconds since the third pull
+        if (k > 0.9) {
+          // falls onto the goat with a small bounce
+          const f = Math.min(1, (k - 0.9) / 0.45);
+          const fall = f < 1 ? f * f : 1 + Math.sin(Math.min(1, (k - 1.35) / 0.3) * Math.PI) * -0.12;
+          bob.y = fall * L.a * 0.16;
+        }
+        if (now >= dropAt) { dropAt = 0; openScroll(); }
+      }
     }
     bob.x = ox;
     if (phase === 'enter' || phase === 'idle' || phase === 'closed') {
@@ -351,6 +475,7 @@
       b.x += b.vx * dt; b.y += b.vy * dt; b.vy += 60 * dt;
       A.star(c, b.x, b.y, b.s * b.life + 0.5, b.life);
     });
+    drawTufts(c, dt);
     requestAnimationFrame(frame);
   }
 
@@ -460,7 +585,8 @@
     fillScroll();
     showScene(st.type);
     phase = 'idle';
-    hint('轻点或向下滑，打开卷轴');
+    pulls = 0; tufts = []; dropAt = 0;
+    idleHint();
     if (isMaker()) $('#makeBtn').hidden = false;
   }
 
