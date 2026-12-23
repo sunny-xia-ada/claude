@@ -40,3 +40,6 @@ html,body{font-family:var(--song);font-size:17px;line-height:1.4}
 .gb .gb-send{font-size:16px;letter-spacing:.02em}
 .gb :is(.gb-note,.gb-empty,.gb-meta b,.gb-msg){font-size:15px}
 .gb :is(.gb-meta,.gb-reply,.gb-to,.gb-to button){font-size:14px}
+.sheet button:not(.sw button):not(.share-shuffle),.sheet .btn,.sheet .row label{border-width:1px;border-style:solid}
+#more button{border-color:#b89462}
+.sheet .row button,.sheet .btn,.sheet .row label,.linkbox button{padding:8px 14px;min-height:40px}

@@ -203,7 +203,10 @@
     if (EN && document.fonts) await Promise.all(['600 56px', '38px'].map((s) => document.fonts.load(s + ' "EB Garamond"'))).catch(() => {});
     const words = f.m || defaultWords();
     const m0 = document.createElement('canvas').getContext('2d');
-    m0.font = `600 56px ${serif}`; const tl = wrapLines(m0, title, W - pad * 2);
+    let fs = 56; m0.font = `600 56px ${serif}`;
+    if (EN) while (fs > 46 && m0.measureText(title).width > W - pad * 2) m0.font = `600 ${--fs}px ${serif}`; // one line if it can be
+    let tl = wrapLines(m0, title, W - pad * 2);
+    if (EN && tl.length > 1) for (let w = W - pad * 2, l; (l = wrapLines(m0, title, w -= 20)).length === tl.length;) tl = l; // even lines, so the tree emoji never sits alone
     m0.font = `38px ${serif}`; const wl = wrapLines(m0, words, W - pad * 2 - 40);
     const band = 70 + tl.length * 72 + 18 + wl.length * 56 + 40;
     const [picture, link] = await Promise.all([art.paint(scene, W, AH), cardAddress()]);
@@ -217,7 +220,7 @@
     g.fillStyle = fade; g.fillRect(0, band - 2, W, 322);
     g.textAlign = 'center'; g.textBaseline = 'top';
     let y = 70;
-    g.fillStyle = meta.title; g.font = `600 56px ${serif}`; tl.forEach((l) => { g.fillText(l, W / 2, y); y += 72; });
+    g.fillStyle = meta.title; g.font = `600 ${fs}px ${serif}`; tl.forEach((l) => { g.fillText(l, W / 2, y); y += 72; });
     y += 18; g.fillStyle = meta.ink; g.font = `38px ${serif}`; wl.forEach((l) => { g.fillText(l, W / 2, y); y += 56; });
     // small QR label in the lower right corner
     let q = window.qrcode(0, 'M'); q.addData(link); q.make();

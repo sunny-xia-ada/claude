@@ -1,0 +1,18 @@
+<!DOCTYPE html><meta charset="utf-8"><title>layout check</title><style>body{margin:0;background:#222;color:#eee;font:12px/1.4 monospace}iframe{border:0;vertical-align:top;margin-right:8px}#o{white-space:pre-wrap;padding:6px}</style>
+<div id="f"></div><div id="o">running</div>
+<script>
+const q=new URLSearchParams(location.search),page=q.get('page')||'english.html',step=q.get('step')||'',sizes=(q.get('sizes')||'360x740,390x844').split(',');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));const log=[];
+(async()=>{for(const s of sizes){const [w,h]=s.split('x'),i=document.createElement('iframe');i.width=w;i.height=h;i.allow='camera';i.src=page+(q.get('qs')||'');f.append(i);await new Promise(r=>i.onload=r);await wait(1200);
+const d=i.contentDocument,W=i.contentWindow,cjk=/[\u3000-\u9fff\uff00-\uffef]/;const bad=new Set(),over=new Set();
+const scan=(tag)=>{const tw=d.createTreeWalker(d.body,NodeFilter.SHOW_TEXT);let n;while(n=tw.nextNode())if(!n.parentElement.closest('script,style,.gb-item')&&cjk.test(n.data))bad.add(tag+': '+n.data.trim().slice(0,40));
+d.querySelectorAll('*').forEach(e=>{for(const a of ['aria-label','placeholder','title','alt'])if(e.hasAttribute(a)&&cjk.test(e.getAttribute(a)))bad.add(tag+' @'+a);
+const r=e.getBoundingClientRect();if(r.width&&W.getComputedStyle(e).visibility!=='hidden'&&!e.closest('#deco,.sr,.gb-hp,#stage')&&(r.right>W.innerWidth+1||r.left<-1))over.add(tag+' '+(e.id||e.className||e.tagName)+' '+Math.round(r.left)+'..'+Math.round(r.right));
+if(r.width&&/^(BUTTON|A|H2|H3|LABEL)$/.test(e.tagName)&&e.scrollWidth>e.clientWidth+1&&e.clientWidth)over.add(tag+' text overflow '+(e.id||e.textContent.trim().slice(0,20)));});};
+scan('start');
+if(!step||step==='all'){for(const [b,t] of [['#mailBtn','letter'],['#colorBtn'],['#share'],['#moreBtn'],['#photoBtn'],['#recBtn'],['#hintBtn'],['#gb-board'],['#gb-feedback']]){d.querySelector(b).click();await wait(500);scan(b);const pn=[...d.querySelectorAll('.sheet:not([hidden]),.gb,.paper')].filter(e=>e.offsetWidth).map(e=>(e.id||e.className)+' '+e.offsetHeight+(e.scrollHeight>e.clientHeight+1?' scrolls':''));log.push(s+' '+b+' '+pn);
+const x=d.querySelector('.gb-x');if(x)x.click();const L=d.querySelector('#letter');if(!L.hidden)d.querySelector('#unfold').click();d.querySelectorAll('.sheet:not([hidden])').forEach(e=>e.hidden=true);}}
+else for(const c of step.split('|')){if(c.startsWith('wait'))await wait(+c.slice(4));else{const e=d.querySelector(c);if(e)e.click();else log.push('missing '+c);await wait(300);scan(c);}}
+log.push(s+' CJK: '+([...bad].join(' | ')||'none'),s+' overflow: '+([...over].join(' | ')||'none'),s+' lang '+d.documentElement.lang+' title '+d.title+' | '+[...d.querySelectorAll('.tools button')].map(b=>b.textContent));o.textContent=log.join('\n');}
+document.title='done';})();
+</script>

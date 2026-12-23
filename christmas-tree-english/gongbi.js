@@ -416,7 +416,7 @@
       g.fillStyle='#ffe8b0';
       title.forEach((a,j)=>g.fillText(a,x,y+j*fs*.98));
       g.shadowBlur=2;g.shadowOffsetY=0;
-      const ls=max(12,fs*.3);let yy=y+title.length*fs*.98;
+      const ls=max(12,fs*.3);let yy=y+title.length*fs*.98-fs*.16;
       g.font='italic '+ls+'px '+serif;g.fillStyle='#fff0d2';
       line.forEach((a,j)=>g.fillText(a,x,yy+j*ls*1.32));
       yy+=line.length*ls*1.32+ls*.6;
@@ -424,7 +424,7 @@
       const sw=ls*2.5, sh=ls*1.85;
       g.fillStyle='#a33020';g.fillRect(-sw/2,-sh/2,sw,sh);
       g.lineWidth=ls*.055;g.strokeStyle='#ffd6a8';g.strokeRect(-sw/2+ls*.14,-sh/2+ls*.14,sw-ls*.28,sh-ls*.28);
-      g.font=ls*1.3+'px '+script;g.fillStyle='#ffdfb6';g.fillText(seal,-ls*.04,ls*.1);
+      g.font=ls*1.3+'px '+script;g.fillStyle='#ffdfb6';g.fillText(seal,ls*.1,ls*.1);
       g.restore();
     }
     function credit(k) {
