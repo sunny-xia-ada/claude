@@ -30,7 +30,7 @@ window.XTREE_EN = {
     recWhereIOS: 'Downloaded. The video is in the Files app, under Downloads. To put it in Photos, tap “Save to Photos”.', recWhereAndroid: 'Downloaded. The video is in your Download folder. It may take a moment to appear in your gallery.', recWhereDesk: 'Downloaded. The video is in your Downloads folder.',
     recInApp: 'Videos can’t be saved from inside this app. Open the page in Safari or Chrome and record again.', recFrame: 'Downloads are blocked in this preview.',
     dear: (n) => (n ? `Dear ${n},` : 'Dear friend,'), sign: (n) => `— ${n}`, letterGo: 'Light the tree',
-    letter: 'This painting is for Chinese communities around the world.\nMay your lamps stay lit, and may peace keep you company.\n\nWe stand with all Chinese Americans.',
+    letter: 'This tree is lit for you.\nMay your home be warm this winter, and may the new year be kind to you and everyone you love.',
     shareTo: 'Your friend’s name', shareFrom: 'Your name', shareText: 'A Christmas tree for you',
     colors: { pine: 'Ink pine', jade: 'Jade', snow: 'Snowy pine', peach: 'Peach blossom' },
   },
@@ -49,8 +49,8 @@ window.XTREE_EN = {
     'The louder the world gets, the calmer you can be. Look after yourself and the people you love.',
     'May the wind carry off the clouds, may the sun find your path, and may each day bring a small joy.',
     'Be brave and keep going. May we all walk through these times gladly, one steady step after another.',
-    'To Chinese friends everywhere: good food, good health, full pockets and a year of good news!',
-    'To Chinese communities around the world: may we look out for one another, stay well, and always face the sun.',
+    'To friends everywhere: good food, good health, full pockets and a year of good news!',
+    'Wherever we are in the world, may we look out for one another, stay well, and always face the sun.',
   ],
   // blessings to shuffle through when sending the tree
   presets: [
