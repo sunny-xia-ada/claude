@@ -1,0 +1,9 @@
+{
+  "name": "xtree-edge-functions",
+  "private": true,
+  "description": "Dependencies for the EdgeOne Edge Function that stores the Chinese tree's guestbook and feedback",
+  "type": "module",
+  "dependencies": {
+    "@edgeone/pages-blob": "^0.0.21"
+  }
+}
