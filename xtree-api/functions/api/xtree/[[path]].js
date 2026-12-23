@@ -14,7 +14,41 @@ const SCHEMA = [
   'CREATE INDEX IF NOT EXISTS comments_parent ON comments (parent)',
   'CREATE TABLE IF NOT EXISTS feedback (id TEXT PRIMARY KEY, text TEXT NOT NULL, contact TEXT NOT NULL DEFAULT \'\', page TEXT NOT NULL DEFAULT \'\', t INTEGER NOT NULL, ip TEXT NOT NULL DEFAULT \'\')',
   'CREATE INDEX IF NOT EXISTS feedback_t ON feedback (t)',
+  'CREATE TABLE IF NOT EXISTS cards (id TEXT PRIMARY KEY, to_name TEXT NOT NULL DEFAULT \'\', from_name TEXT NOT NULL DEFAULT \'\', msg TEXT NOT NULL DEFAULT \'\', colour TEXT NOT NULL DEFAULT \'\', t INTEGER NOT NULL, ip TEXT NOT NULL DEFAULT \'\')',
+  'CREATE INDEX IF NOT EXISTS cards_ip_t ON cards (ip, t)',
 ];
+const MSG_MAX = 120;
+const cleanMsg = (v) => {
+  const t = String(v == null ? '' : v).replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>]/g, '')
+    .split('\n').slice(0, 6).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  return Array.from(t).slice(0, MSG_MAX).join('').trim();
+};
+const cleanName = (v) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>]/g, '').trim().slice(0, 20);
+function shortId() {
+  const a = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let r = '';
+  const b = new Uint8Array(8); crypto.getRandomValues(b); b.forEach((x) => { r += a[x % a.length]; });
+  return r;
+}
+// A greeting picture's QR code points at /c/<id>: the names, blessing and colour are kept here so the code stays small.
+async function card(request, env) {
+  const db = env.DB;
+  if (request.method !== 'POST') return json(request, { error: 'method' }, 405);
+  const b = await readBody(request);
+  if (!b) return json(request, { error: 'bad_request' }, 400);
+  const ip = await ipHash(request, env);
+  if (ip) {
+    const r = await db.prepare('SELECT COUNT(*) AS n FROM cards WHERE ip = ? AND t > ?').bind(ip, Date.now() - 60000).first();
+    if (r && r.n >= 12) return json(request, { error: 'too_soon' }, 429);
+  }
+  const row = [cleanName(b.to), cleanName(b.from), cleanMsg(b.msg), /^[A-Za-z]{1,24}$/.test(b.c || '') ? b.c : ''];
+  for (let i = 0; i < 4; i++) {
+    const id = shortId();
+    try {
+      await db.prepare('INSERT INTO cards (id, to_name, from_name, msg, colour, t, ip) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(id, ...row, Date.now(), ip).run();
+      return json(request, { ok: true, id });
+    } catch (e) { if (i === 3) throw e; }
+  }
+}
 
 function cors(request) {
   const o = request.headers.get('origin') || '';
@@ -136,6 +170,7 @@ export async function onRequest(context) {
     if (route === 'comments') return await comments(request, env);
     if (route === 'feedback') return await feedback(request, env);
     if (route === 'admin') return await admin(request, env);
+    if (route === 'card') return await card(request, env);
   } catch (e) {
     return json(request, { error: 'server', detail: String((e && (e.name + ': ' + e.message)) || e).slice(0, 160) }, 500);
   }
