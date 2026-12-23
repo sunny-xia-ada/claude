@@ -7,7 +7,7 @@ window.XTREE_EN = {
   // painted beside the tree, where the Chinese page has its vertical calligraphy
   painting: { title: ['Merry', 'Christmas'], line: ['Lamplight in the pines,', 'peace all through the year'], seal: 'Joy' },
   ui: {
-    cam: 'Hand gestures', camOn: 'Stop gestures', read: 'Letter', scatter: 'Wishes', gather: 'Tree', color: 'Colors', music: 'Music', musicOn: 'Mute', share: 'Share', more: 'More',
+    cam: 'Gestures', camOn: 'Turn off', read: 'Letter', scatter: 'Wishes', gather: 'Tree', color: 'Colors', music: 'Music', musicOn: 'Mute', share: 'Share', more: 'More',
     pickColor: 'Tree color', photos: 'My photos', rec: 'Record', fire: 'Fireworks', sleigh: 'Call Santa', view: 'Just the painting', help: 'How to play',
     scoreLabel: 'Music', sparkleVoice: 'Original score',
     photoNote: 'Your photos stay on this device. They are not sent with the link.', addPhotos: 'Choose photos', clearPhotos: 'Back to the wish cards',
