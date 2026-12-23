@@ -5,6 +5,7 @@ Chinese Christmas tree at https://xylabai.com/christmas-tree/chinese.html. It ru
 Cloudflare Pages project with one Pages Function and a D1 database.
 
 - `functions/api/xtree/[[path]].js`: `GET/POST /api/xtree/comments`, `POST /api/xtree/feedback`, `POST /api/xtree/admin`
+- `functions/s.js`: `GET /s?to=&from=&c=`, the share address. Its page title and og/twitter title read 送<name>一个圣诞🎄祝福 so WeChat shows a named card, then it opens the tree at https://xylabai.com/christmas-tree/chinese.html with both names (`&hold=1` keeps the sender on it to forward from WeChat's ⋯ menu). Names are cleaned, limited to 20 characters, escaped and not stored.
 - `public/`: a placeholder page (Pages needs an output folder)
 
 ## Cloudflare Pages settings
