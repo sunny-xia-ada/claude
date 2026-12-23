@@ -43,9 +43,6 @@
       scan: 'Scan me', making: 'Making…', close: 'Close', nextArt: 'Another painting', nextWords: 'Another blessing', shuffle: 'Shuffle', backToMine: 'Back to the one you wrote.',
     },
   };
-  // english.html: its own words (english.js), and links that carry l=en so the friend gets the English tree.
-  const EN = window.XTREE_EN || null;
-  if (EN) Object.assign(T.en, EN.share);
   const L = () => (document.documentElement.lang === 'en' ? 'en' : 'zh');
   const t = (k) => T[L()][k];
 
@@ -58,7 +55,7 @@
   css.textContent = '#shareSheet .share-tip{margin:8px 0 0;color:var(--ink);white-space:pre-line}#shareSheet .share-msg{margin:4px 0 0;min-height:1.2em}#shareSheet .send-row{margin:6px 0 8px}#shareSheet .send-row button{width:100%;justify-content:center;font-size:15px;padding:9px 14px}#shareSheet .linkbox[hidden]{display:none}#shareSheet .img-row{margin:6px 0 0}#shareSheet .img-row button{width:100%;justify-content:center;background:none;color:var(--ink);border:1px solid var(--line)}#shareSheet.wechat .img-row button{background:#aa3a29;color:#fff3db;border-color:#a13123;font-size:15px;padding:9px 14px}.xcard{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:rgba(36,22,13,.97);color:#fdf1dd;text-align:center;font:14px/1.6 var(--song,serif)}.xcard[hidden]{display:none}.xcard img{max-width:min(92vw,460px);max-height:70vh;width:auto;height:auto;box-shadow:0 8px 30px rgba(0,0,0,.4);-webkit-touch-callout:default;user-select:auto}.xcard p{margin:0;max-width:460px}.xcard small{opacity:.8;max-width:460px}.xcard button{border:1px solid #ecc990;background:none;color:#fdf1dd;font:14px var(--song,serif);padding:6px 18px;cursor:pointer}#shareSheet .share-msgbox{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);margin:4px 0 6px}#shareSheet .share-msgbox textarea{font:inherit;font-size:16px;line-height:1.5;padding:6px 8px;border-radius:2px;border:1px solid var(--line);background:#fffaf3;color:var(--ink);resize:vertical;min-height:4.6em}#shareSheet .share-count{align-self:flex-end;font-size:11px}#shareSheet .share-caprow{display:flex;justify-content:space-between;align-items:center;gap:8px}#shareSheet .share-shuffle{border:1px solid var(--line);background:none;color:var(--ink);font:12px var(--song,serif);padding:2px 10px;border-radius:2px;cursor:pointer;min-height:0}.xcard .xrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}';
   document.head.append(css);
 
-  const MSG_MAX = EN ? 240 : 120; // English needs more letters to say as much
+  const MSG_MAX = 120;
   const chars = (v) => Array.from(v || '');
   const cleanMsg = (v) => {
     const s = String(v || '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>]/g, '')
@@ -70,7 +67,7 @@
   const area = document.createElement('textarea'); area.id = 'shareMsg'; area.rows = 3; area.autocomplete = 'off';
   const count = document.createElement('small'); count.className = 'share-count';
   // Blessings to shuffle through. The sender's own words stay in the cycle, so they can always come back.
-  const PRESETS = EN ? EN.presets : [
+  const PRESETS = [
     '愿你被温柔以待，圣诞快乐，岁岁平安。',
     '松间灯火常明，愿你新年万事顺意。',
     '雪落无声，愿你心里一直有光。',
@@ -124,7 +121,6 @@
     if (m) u.searchParams.set('msg', m);
     if (/^[A-Za-z]{1,24}$/.test(colour)) u.searchParams.set('c', colour);
     if (hold) u.searchParams.set('hold', '1');
-    if (EN) u.searchParams.set('l', 'en');
     return u.href;
   };
   // The friend's side: show the sender's own blessing, if the link carries one.
@@ -154,24 +150,10 @@
     let colour = ''; try { colour = new URL(location.href).hash.slice(1); } catch (_) {}
     return { a: (to.value || '').trim().slice(0, 20), b: (from.value || '').trim().slice(0, 20), m: cleanMsg(area.value), c: /^[A-Za-z]{1,24}$/.test(colour) ? colour : '' };
   };
-  const qrLink = () => { const f = fields(); return CARD + (EN ? '?l=en&p=' : '?p=') + b64u([f.a, f.b, f.m, f.c].join('\u001f').replace(/\u001f+$/, '')); };
+  const qrLink = () => { const f = fields(); return CARD + '?p=' + b64u([f.a, f.b, f.m, f.c].join('\u001f').replace(/\u001f+$/, '')); };
   const loadImg = (src) => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
   function wrapLines(g, text, width) {
     const out = [];
-    if (EN) { // break between words; a single word wider than the line breaks where it must
-      String(text).split('\n').forEach((para) => {
-        let line = '';
-        for (const word of para.match(/\S+\s*/g) || []) {
-          if (line && g.measureText(line + word.trimEnd()).width > width) { out.push(line.trimEnd()); line = ''; }
-          if (g.measureText(word.trimEnd()).width <= width) { line += word; continue; }
-          for (const ch of Array.from(word)) {
-            if (line && g.measureText(line + ch).width > width) { out.push(line); line = ch; } else line += ch;
-          }
-        }
-        out.push(line.trimEnd());
-      });
-      return out;
-    }
     String(text).split('\n').forEach((para) => {
       let line = '';
       for (const ch of Array.from(para)) {
@@ -188,25 +170,21 @@
     const f = fields(), key = JSON.stringify(f);
     if (ids.has(key)) return ids.get(key);
     try {
-      const r = await fetch(CARD_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ to: f.a, from: f.b, msg: f.m, c: f.c, ...(EN && { l: 'en' }) }) });
+      const r = await fetch(CARD_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ to: f.a, from: f.b, msg: f.m, c: f.c }) });
       const d = await r.json();
-      if (r.ok && d.id && /^[A-Za-z0-9]{8}$/.test(d.id)) { const link = 'https://tree.xylabai.com/' + (EN ? 'e/' : 'c/') + d.id; ids.set(key, link); return link; }
+      if (r.ok && d.id && /^[A-Za-z0-9]{8}$/.test(d.id)) { const link = 'https://tree.xylabai.com/c/' + d.id; ids.set(key, link); return link; }
     } catch (_) { /* offline or blocked: fall back to the long self-contained address */ }
     return qrLink();
   }
   let scene = Math.floor(Math.random() * (window.XCardArt ? window.XCardArt.count : 1));
-  const defaultWords = () => EN ? stockText.split('\n').map((l) => l.trim()).filter(Boolean).slice(0, 2).join('\n') || 'Merry Christmas' : stockText.split('\n').map((l) => l.trim()).filter((l) => /[\u4e00-\u9fff]/.test(l)).slice(0, 3).join('\n') || '圣诞快乐';
+  const defaultWords = () => stockText.split('\n').map((l) => l.trim()).filter((l) => /[\u4e00-\u9fff]/.test(l)).slice(0, 3).join('\n') || '圣诞快乐';
   async function makeCard() {
     const f = fields(), art = window.XCardArt, meta = art.scenes[scene % art.count];
-    const W = 1080, AH = 1200, pad = 70, serif = EN ? EN.serif : '"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif';
-    const title = EN ? EN.cardTitle(f.a, f.b) : `${f.b}送${f.a || '你'}一个圣诞🎄祝福`;
-    if (EN && document.fonts) await Promise.all(['600 56px', '38px'].map((s) => document.fonts.load(s + ' "EB Garamond"'))).catch(() => {});
+    const W = 1080, AH = 1200, pad = 70, serif = '"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif';
+    const title = `${f.b}送${f.a || '你'}一个圣诞🎄祝福`;
     const words = f.m || defaultWords();
     const m0 = document.createElement('canvas').getContext('2d');
-    let fs = 56; m0.font = `600 56px ${serif}`;
-    if (EN) while (fs > 46 && m0.measureText(title).width > W - pad * 2) m0.font = `600 ${--fs}px ${serif}`; // one line if it can be
-    let tl = wrapLines(m0, title, W - pad * 2);
-    if (EN && tl.length > 1) for (let w = W - pad * 2, l; (l = wrapLines(m0, title, w -= 20)).length === tl.length;) tl = l; // even lines, so the tree emoji never sits alone
+    m0.font = `600 56px ${serif}`; const tl = wrapLines(m0, title, W - pad * 2);
     m0.font = `38px ${serif}`; const wl = wrapLines(m0, words, W - pad * 2 - 40);
     const band = 70 + tl.length * 72 + 18 + wl.length * 56 + 40;
     const [picture, link] = await Promise.all([art.paint(scene, W, AH), cardAddress()]);
@@ -220,7 +198,7 @@
     g.fillStyle = fade; g.fillRect(0, band - 2, W, 322);
     g.textAlign = 'center'; g.textBaseline = 'top';
     let y = 70;
-    g.fillStyle = meta.title; g.font = `600 ${fs}px ${serif}`; tl.forEach((l) => { g.fillText(l, W / 2, y); y += 72; });
+    g.fillStyle = meta.title; g.font = `600 56px ${serif}`; tl.forEach((l) => { g.fillText(l, W / 2, y); y += 72; });
     y += 18; g.fillStyle = meta.ink; g.font = `38px ${serif}`; wl.forEach((l) => { g.fillText(l, W / 2, y); y += 56; });
     // small QR label in the lower right corner
     let q = window.qrcode(0, 'M'); q.addData(link); q.make();

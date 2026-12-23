@@ -387,7 +387,6 @@
       const size=min(w*.094,h*(small ? .05 : .064));
       const x=w*.5+min(.28*w,.32*h);
       const y=small?min(.273*h,max(.248*h,.347*w))-h*.028*smooth((ratio-.72)/.18):.153*h;
-      if(window.XTREE_EN){latin(k,x,y-size*.4,size);credit(k);return;}
       g.save();g.globalAlpha=1-k;g.fillStyle='#ffe8b0';g.textAlign='center';g.textBaseline='middle';
       g.shadowColor='rgba(42,22,11,.43)';g.shadowBlur=2;g.shadowOffsetY=1;
       g.font=size+'px "Ma Shan Zheng","STKaiti","KaiTi",serif';
@@ -403,31 +402,6 @@
       g.fillStyle='#ffdfb6';
       g.fillText('如',0,fs*.72);g.fillText('意',0,fs*1.72);
       g.restore();
-      credit(k);
-    }
-    // English page: two lines of script, a quiet line under them and a small seal.
-    function latin(k,x,y,size) {
-      const {title,line,seal}=window.XTREE_EN.painting, {script,serif}=window.XTREE_EN;
-      g.save();g.globalAlpha=1-k;g.textAlign='center';g.textBaseline='middle';
-      g.shadowColor='rgba(42,22,11,.5)';g.shadowBlur=3;g.shadowOffsetY=1;
-      let fs=size*1.42;g.font=fs+'px '+script;
-      const room=2*(w-x-max(12,w*.03)), wide=max(...title.map(a=>g.measureText(a).width));
-      if(wide>room){fs*=room/wide;g.font=fs+'px '+script;}
-      g.fillStyle='#ffe8b0';
-      title.forEach((a,j)=>g.fillText(a,x,y+j*fs*.98));
-      g.shadowBlur=2;g.shadowOffsetY=0;
-      const ls=max(12,fs*.3);let yy=y+title.length*fs*.98-fs*.16;
-      g.font='italic '+ls+'px '+serif;g.fillStyle='#fff0d2';
-      line.forEach((a,j)=>g.fillText(a,x,yy+j*ls*1.32));
-      yy+=line.length*ls*1.32+ls*.6;
-      g.shadowBlur=0;g.translate(x,yy+ls*.3);g.rotate(-.036);
-      const sw=ls*2.5, sh=ls*1.85;
-      g.fillStyle='#a33020';g.fillRect(-sw/2,-sh/2,sw,sh);
-      g.lineWidth=ls*.055;g.strokeStyle='#ffd6a8';g.strokeRect(-sw/2+ls*.14,-sh/2+ls*.14,sw-ls*.28,sh-ls*.28);
-      g.font=ls*1.12+'px '+script;g.fillStyle='#ffdfb6';g.fillText(seal,ls*.03,ls*.08);
-      g.restore();
-    }
-    function credit(k) {
       g.save();g.globalAlpha=(1-k)*.82;g.textAlign='center';g.textBaseline='top';
       g.font=Math.max(10,Math.min(14,w*.026))+'px Georgia, serif';g.fillStyle='#fff0d2';
       g.shadowColor='rgba(42,22,11,.55)';g.shadowBlur=3;

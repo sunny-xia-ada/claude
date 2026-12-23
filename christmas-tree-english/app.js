@@ -58,8 +58,7 @@ const T = {
     colors: { green: 'Classic', white: 'White', pink: 'Pink', purple: 'Purple', blue: 'Blue', neonGreen: 'Neon green', neonPink: 'Neon pink', neonCyan: 'Neon blue', neonYellow: 'Neon yellow', neonOrange: 'Neon orange' },
   },
 };
-const EN_PAGE = window.XTREE_EN || null; // english.html: its own words and typefaces (english.js), always in English
-let lang = EN_PAGE || store.get('xtree.lang') === 'en' ? 'en' : 'zh';
+let lang = store.get('xtree.lang') === 'en' ? 'en' : 'zh';
 const t = (k) => T[lang][k];
 // names for the opening letter and the cards, carried in the shared link (?to=…&from=…)
 const clipName = (v) => (v || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 20);
@@ -1711,9 +1710,7 @@ const drawWish = (i) => (g, w) => {
     g.strokeStyle='#ba955e';g.lineWidth=1;g.strokeRect(6,6,w-12,w-12);
     g.fillStyle='#ab3b29';g.fillRect(w*.76,w*.81,32,32);
     g.font='20px serif';g.textAlign='center';g.textBaseline='middle';
-    g.fillStyle='#ffeed4';
-    if (EN_PAGE) { g.font='18px '+EN_PAGE.script; g.fillText(EN_PAGE.painting.seal,w*.76+16,w*.81+17); }
-    else g.fillText('福',w*.76+16,w*.81+16);
+    g.fillStyle='#ffeed4';g.fillText('福',w*.76+16,w*.81+16);
   }
   if (silk) {
     const [zh, en] = SILK_WISHES[i % SILK_WISHES.length];
@@ -1735,13 +1732,6 @@ const drawWish = (i) => (g, w) => {
         if (lines.length <= maxLines || size < w * .039) return {lines, size, family};
         size *= .92;
       }
-    }
-    if (EN_PAGE) { // English only: one wish, set larger
-      const one = fit(EN_PAGE.wishes[i % EN_PAGE.wishes.length], EN_PAGE.serif, w * .088, 7, value => value.match(/\S+\s*/g) || []);
-      const lh = one.size * 1.3, y0 = Math.max(w * .07, (w * .8 - one.lines.length * lh) / 2 + w * .02);
-      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = ink;
-      one.lines.forEach((line, k) => g.fillText(line, w * .5, y0 + lh * (k + .5)));
-      return;
     }
     const cn = fit(zh, kai, w * .075, 6, value => [...value]);
     const eng = fit(en, roman, w * .052, 6, value => value.match(/\S+\s*/g) || []);
@@ -2456,7 +2446,7 @@ function paintSilkReveal(kind) {
     for(const [x,y,theta] of [[83,198,-.35],[222,202,.34]]){g.save();g.translate(x,y);g.rotate(theta);shape('M-30-43L30-43 31 43H-31Z','#a73726','#743325',2);shape('M-30-43H30L23-28Q0-15-23-28Z','#ba4831','#d1a258',1.4);oval(0,2,13,13,'#d6ad62');oval(0,2,10,10,'#b7442c');g.restore();}
     shape('M130 146 Q125 127 119 110 Q155 99 188 111 Q182 129 175 146 Q216 170 205 213 Q203 244 154 244 Q105 242 102 214 Q96 175 130 146Z','#ac3928','#783e29',2);
     line('M129 144Q156 152 175 144 M175 145Q204 139 209 159 Q206 176 184 163 M183 149Q197 175 188 195','#d6ab5b',3);
-    oval(154,193,26,26,'#dcb76f');oval(154,193,22,22,'#b13e2a');g.font=EN_PAGE?'24px '+EN_PAGE.script:'27px "Tree Kai",serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#f1d79f';g.fillText(EN_PAGE?EN_PAGE.painting.seal:'福',154,194);
+    oval(154,193,26,26,'#dcb76f');oval(154,193,22,22,'#b13e2a');g.font='27px "Tree Kai",serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#f1d79f';g.fillText('福',154,194);
   }
   return new THREE.CanvasTexture(c);
 }
@@ -3173,7 +3163,6 @@ if (silk) {
     $('#toggle').disabled = false;
   }
   window.Gongbi.controls({ T, closeSheets, openGift, intro, release, fireworks, santa });
-  if (EN_PAGE) Object.assign(T.en, EN_PAGE.ui);
 } else $('#letter').addEventListener('click', openGift);
 $('#lang').addEventListener('click', () => { lang = lang === 'zh' ? 'en' : 'zh'; store.set('xtree.lang', lang); applyLang(); });
 $('#cam').addEventListener('click', startHands);
@@ -3297,7 +3286,6 @@ $('#copyUrl').addEventListener('click', copyShareLink);
 applyLang();
 applyTheme(theme);
 restorePhotos();
-if (EN_PAGE && document.fonts) Promise.all([document.fonts.load('24px "EB Garamond"'), document.fonts.load('24px "Great Vibes"')]).then(() => { setCardImages(); refreshHangCards(); }).catch(() => {});
-else if (silk && document.fonts) document.fonts.load('24px "Tree Kai"', SILK_WISHES.map(([zh]) => zh).join('')).then(() => { setCardImages(); refreshHangCards(); }).catch(() => {});
+if (silk && document.fonts) document.fonts.load('24px "Tree Kai"', SILK_WISHES.map(([zh]) => zh).join('')).then(() => { setCardImages(); refreshHangCards(); }).catch(() => {});
 requestAnimationFrame(frame);
 }

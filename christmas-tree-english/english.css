@@ -45,3 +45,15 @@ html,body{font-family:var(--song);font-size:17px;line-height:1.4}
 .sheet .row button,.sheet .btn,.sheet .row label,.linkbox button{padding:8px 14px;min-height:40px}
 :lang(en) #toggle{max-width:none;line-height:1.25}
 @media(max-width:620px){:lang(en) #toggle{line-height:1.2}}
+/* share panel */
+#shareSheet .share-tip{margin:8px 0 0;color:var(--ink)}
+#shareSheet .share-msg{margin:4px 0 0;min-height:1.2em}
+#shareSheet .share-msg:empty{display:none}
+#shareSheet .send-row{margin:6px 0 8px}
+#shareSheet .send-row:has(button[hidden]){display:none}
+#shareSheet .send-row button{width:100%;justify-content:center}
+#shareSheet .share-msgbox{display:flex;flex-direction:column;gap:3px;color:var(--muted);margin:4px 0 6px}
+#shareSheet .share-msgbox textarea{font:inherit;font-size:16px;line-height:1.5;padding:6px 8px;border-radius:2px;border:1px solid var(--line);background:#fffaf3;color:var(--ink);resize:vertical;min-height:4.6em}
+#shareSheet .share-count{align-self:flex-end;font-size:12px}
+#shareSheet .share-caprow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#shareSheet .share-shuffle{border:1px solid var(--line);background:none;color:var(--ink);font:14px var(--song);padding:2px 10px;border-radius:2px;cursor:pointer;min-height:0}

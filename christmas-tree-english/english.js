@@ -1,6 +1,5 @@
 /* English edition of the gongbi tree (english.html): every word the visitor reads.
-   Loaded before the shared scripts. They look for window.XTREE_EN and use this text and the
-   Latin typefaces; the Chinese page never loads this file, so nothing changes there. */
+   Used by english-app.js, english-gongbi.js and english-share.js, which only this page loads. */
 window.XTREE_EN = {
   serif: '"EB Garamond",Georgia,"Times New Roman",serif',
   script: '"Great Vibes","Snell Roundhand",cursive',
@@ -34,7 +33,7 @@ window.XTREE_EN = {
     shareTo: 'Your friend’s name', shareFrom: 'Your name', shareText: 'A Christmas tree for you',
     colors: { pine: 'Ink pine', jade: 'Jade', snow: 'Snowy pine', peach: 'Peach blossom' },
   },
-  // one per ornament, in the same order as the Chinese wishes
+  // one per ornament
   wishes: [
     'Eat well and sleep well. Good health is the best gift you can give yourself.',
     'Keep a light in your heart and the road will show itself. May every day be a warm one.',
@@ -65,17 +64,10 @@ window.XTREE_EN = {
     'Merry Christmas. May you always have something to love, and always be loved.',
     'Wishing you good health, a happy heart and plenty of good news.',
   ],
-  cardTitle: (to, from) => `A Christmas wish${to ? ' for ' + to : from ? '' : ' for you'}${from ? ' from ' + from : ''} 🎄`,
   share: {
-    head: 'Send the tree to a friend', send: 'Send', image: 'Make a greeting card', copy: 'Copy link',
-    wechat: 'Tap “Make a greeting card”, then press and hold the card and choose “Send to Chat”. Your friend presses and holds it to scan the code, and a tree with their name on it opens.',
-    share: 'Tap “Send” and choose an app. Your friend opens the link to a tree with their name on it. Or make a greeting card with a QR code and send that.',
-    copyNote: 'Paste the link into any chat or email. Or make a greeting card with a QR code and send that.',
-    copied: 'Link copied. Paste it into a message to your friend.', manual: 'Couldn’t copy it for you. Select the link and copy it.', cancel: 'Not sent.',
-    msg: 'Your message (optional)',
-    cardTip: 'Press and hold the card, then choose “Send to Chat”. Your friend presses and holds it to scan the code.',
-    cardTipSave: 'Press and hold the card to save it (on a computer, right-click), then send it to your friend. Scanning the code opens their tree.',
-    cardTip2: '',
-    scan: 'Scan to open', making: 'Painting your card…', close: 'Close', nextArt: 'New painting', nextWords: 'New message', shuffle: 'Suggest one', backToMine: 'Back to the message you wrote.',
+    head: 'Send the tree to a friend', send: 'Share link', copy: 'Copy link',
+    tip: 'Your friend’s link opens the tree on a letter addressed to them.',
+    copied: 'Link copied. Paste it into a message or a post.', manual: 'Couldn’t copy it for you. Select the link and copy it.', cancel: 'Not sent.',
+    msg: 'Your message (optional)', shuffle: 'Suggest one', backToMine: 'Back to the message you wrote.',
   },
 };

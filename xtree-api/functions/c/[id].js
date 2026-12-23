@@ -7,7 +7,6 @@ export async function onRequestGet(context) {
   const { request, env, params } = context;
   const id = String(params.id || '');
   const s = new URL('/s', request.url);
-  if (new URL(request.url).searchParams.get('l') === 'en') s.searchParams.set('l', 'en'); // set by /e/<id>
   if (/^[A-Za-z0-9]{8}$/.test(id) && env.DB && typeof env.DB.prepare === 'function') {
     try {
       const r = await env.DB.prepare('SELECT to_name, from_name, msg, colour FROM cards WHERE id = ?').bind(id).first();
