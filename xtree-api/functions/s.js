@@ -1,31 +1,40 @@
-// Share address for the Chinese Christmas tree: /s?to=<recipient>&from=<sender>&c=<colour>
-// Answers with a small page whose title (and og/twitter title) names the recipient, so a
-// WeChat link card reads 送<name>一个圣诞🎄祝福, then sends the visitor on to the tree.
-// The destination is fixed; names are cleaned, shortened, escaped and never stored.
+// Share address for the Chinese Christmas tree: /s?to=<recipient>&from=<sender>&msg=<blessing>&c=<colour>
+// Answers with a small page whose title (and og/twitter title) names sender and recipient, so a
+// WeChat link card reads <sender>送<recipient>一个圣诞🎄祝福, then sends the visitor on to the tree.
+// The destination is fixed; names and the blessing are cleaned, shortened, escaped and never stored.
 
 const TREE = 'https://xylabai.com/christmas-tree/chinese.html';
 const IMAGE = 'https://xylabai.com/christmas-tree/christmas-og.jpg';
 const DESC = '梅梢栖雀，松间灯火。轻触树上的中国结，拆开一份圣诞祝福。';
 
 const clip = (v) => String(v || '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>]/g, '').trim().slice(0, 20);
+// The sender's own blessing: line breaks and emoji kept, at most 120 characters and 6 lines.
+const MSG_MAX = 120;
+const clipMsg = (v) => {
+  const t = String(v || '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>]/g, '')
+    .split('\n').slice(0, 6).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  return Array.from(t).slice(0, MSG_MAX).join('').trim();
+};
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export async function onRequestGet({ request }) {
   const q = new URL(request.url).searchParams;
-  const to = clip(q.get('to')), from = clip(q.get('from'));
+  const to = clip(q.get('to')), from = clip(q.get('from')), msg = clipMsg(q.get('msg'));
   const colour = /^[A-Za-z]{1,24}$/.test(q.get('c') || '') ? q.get('c') : '';
   const hold = q.get('hold') === '1'; // the sender's own copy: stay here so WeChat's ⋯ forward carries this title
 
   const dest = new URL(TREE);
   if (to) dest.searchParams.set('to', to);
   if (from) dest.searchParams.set('from', from);
+  if (msg) dest.searchParams.set('msg', msg);
   if (colour) dest.hash = colour;
   const self = new URL('/s', request.url);
   if (to) self.searchParams.set('to', to);
   if (from) self.searchParams.set('from', from);
+  if (msg) self.searchParams.set('msg', msg);
   if (colour) self.searchParams.set('c', colour);
 
-  const title = to ? `送${to}一个圣诞🎄祝福` : '送你一个圣诞🎄祝福';
+  const title = `${from}送${to || '你'}一个圣诞🎄祝福`; // e.g. Yidan送小明一个圣诞🎄祝福
   const by = from ? `来自 ${from} · ` : '';
   const go = JSON.stringify(dest.href).replace(/</g, '\\u003c');
   const html = `<!DOCTYPE html>
