@@ -1712,7 +1712,7 @@ const drawWish = (i) => (g, w) => {
     g.fillStyle='#ab3b29';g.fillRect(w*.76,w*.81,32,32);
     g.font='20px serif';g.textAlign='center';g.textBaseline='middle';
     g.fillStyle='#ffeed4';
-    if (EN_PAGE) { g.font='21px '+EN_PAGE.script; g.fillText(EN_PAGE.painting.seal,w*.76+15,w*.81+17); }
+    if (EN_PAGE) { g.font='18px '+EN_PAGE.script; g.fillText(EN_PAGE.painting.seal,w*.76+16,w*.81+17); }
     else g.fillText('福',w*.76+16,w*.81+16);
   }
   if (silk) {

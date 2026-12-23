@@ -424,7 +424,7 @@
       const sw=ls*2.5, sh=ls*1.85;
       g.fillStyle='#a33020';g.fillRect(-sw/2,-sh/2,sw,sh);
       g.lineWidth=ls*.055;g.strokeStyle='#ffd6a8';g.strokeRect(-sw/2+ls*.14,-sh/2+ls*.14,sw-ls*.28,sh-ls*.28);
-      g.font=ls*1.3+'px '+script;g.fillStyle='#ffdfb6';g.fillText(seal,ls*.1,ls*.1);
+      g.font=ls*1.12+'px '+script;g.fillStyle='#ffdfb6';g.fillText(seal,ls*.03,ls*.08);
       g.restore();
     }
     function credit(k) {
