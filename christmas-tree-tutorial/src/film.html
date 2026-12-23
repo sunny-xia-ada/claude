@@ -1,0 +1,60 @@
+<!DOCTYPE html><meta charset="utf-8"><style>
+@font-face{font-family:MSZ;src:url(MaShanZheng.ttf)}
+*{box-sizing:border-box}html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#f3e6cd}
+#bg{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 38%,#fbf3e2 0,#f3e6cd 60%,#e4cfa9 100%)}
+#plum{position:absolute;right:-30px;top:-40px;width:400px;opacity:.9}
+#head{position:absolute;left:62px;top:44px;width:960px;height:170px}
+#seal{position:absolute;left:0;top:14px;width:104px;height:104px;background:#a63323;color:#ffe9c4;border-radius:12px;font:74px/104px MSZ;text-align:center;box-shadow:inset 0 0 0 4px #a63323,inset 0 0 0 7px #e9bf83}
+#title{position:absolute;left:132px;top:-6px;font:98px/112px MSZ;color:#8f2818;white-space:nowrap;text-shadow:0 0 14px #fbf3e2,0 0 14px #fbf3e2}
+#sub{position:absolute;left:136px;top:112px;font:500 39px/50px "Noto Serif CJK SC";color:#5b3b2a;white-space:nowrap;text-shadow:0 0 10px #fbf3e2,0 0 10px #fbf3e2}
+#phone{position:absolute;left:140px;top:232px;width:800px;height:1436px;border-radius:54px;overflow:hidden;background:#2a1a12}
+#case{position:absolute;left:126px;top:218px;width:828px;height:1464px;border-radius:68px;background:#2b1a12;box-shadow:0 26px 60px rgba(70,35,15,.42),inset 0 0 0 3px #7a583c}
+#lens{position:absolute;left:0;top:0;width:390px;height:700px;transform-origin:0 0}
+iframe{position:absolute;left:0;top:0;width:390px;height:700px;border:0}
+#ov{position:absolute;inset:0;pointer-events:none}
+#cap{position:absolute;left:30px;right:30px;top:1694px;height:200px;display:flex;align-items:center;justify-content:center;text-align:center;font:700 55px/76px "Noto Sans CJK SC";color:#40261a;pointer-events:none}
+#cap b{color:#b02c1c;font-weight:800}
+#note{position:absolute;left:50%;transform:translateX(-50%);top:1520px;background:rgba(253,246,232,.97);border:3px solid #a63323;border-radius:20px;padding:20px 32px;font:600 38px/54px "Noto Sans CJK SC";color:#5b2a1c;text-align:center;white-space:pre;pointer-events:none;box-shadow:0 10px 30px rgba(60,30,15,.35)}
+#end{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 38%,#fbf3e2 0,#f3e6cd 60%,#e4cfa9 100%);text-align:center;opacity:0}
+#end img.p1{position:absolute;right:-20px;top:-30px;width:520px}#end img.p2{position:absolute;left:-60px;top:20px;width:430px}
+#end h1{position:absolute;left:0;right:0;top:520px;margin:0;font:210px/230px MSZ;color:#a02b1b}
+#end p{position:absolute;left:0;right:0;margin:0;font:500 46px/70px "Noto Serif CJK SC";color:#5b3b2a}
+#qr{position:absolute;left:350px;top:900px;width:380px;height:380px;background:#fff;border:10px solid #fff;outline:4px solid #a63323}
+#fade{position:absolute;inset:0;background:#f3e6cd;pointer-events:none;opacity:0}
+</style><div id="bg"></div><canvas id="plum" width="588" height="633"></canvas>
+<div id="case"></div><div id="phone"><div id="lens"><iframe id="f" allow="camera"></iframe></div><div id="veil" style="position:absolute;inset:0;background:#2a1a12;opacity:0;pointer-events:none"></div></div>
+<canvas id="ov" width="1080" height="1920"></canvas>
+<div id="head"><div id="seal"></div><div id="title"></div><div id="sub"></div></div>
+<div id="note"></div><div id="cap"></div>
+<div id="end"><canvas id="e1" width="588" height="633" style="position:absolute;right:-20px;top:-40px;width:480px"></canvas><canvas id="e2" width="604" height="625" style="position:absolute;left:-40px;top:-30px;width:470px"></canvas><h1>圣诞快乐</h1><p style="top:780px">去玩玩看，再送给你想念的人</p><canvas id="qr" width="760" height="760"></canvas><p style="top:1320px;font-size:38px;font-family:'Noto Sans CJK SC'">xylabai.com/christmas-tree/chinese.html</p><p style="top:1560px;font-size:36px">截个图，用微信扫一扫就能打开</p></div>
+<div id="fade"></div>
+<script src="hand.js"></script><script src="qrcode.js"></script><script>
+const $=id=>document.getElementById(id), g=$('ov').getContext('2d'), K=800/390;
+window.__cam=document.createElement('canvas');__cam.width=640;__cam.height=480;window.__lm=null;
+const im=new Image();im.onload=()=>{for(const id of['plum','e1'])$(id).getContext('2d').drawImage(im,666,0,588,633,0,0,588,633);$('e2').getContext('2d').drawImage(im,0,0,604,625,0,0,604,625)};im.src='/tree/plum-deer.webp';
+{const q=qrcode(0,'M');q.addData('https://xylabai.com/christmas-tree/chinese.html');q.make();const n=q.getModuleCount(),c=$('qr').getContext('2d'),s=Math.floor(760/(n+4)),o=(760-s*n)/2;c.fillStyle='#fff';c.fillRect(0,0,760,760);c.fillStyle='#2b1a12';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))c.fillRect(o+k*s,o+r*s,s,s)}
+const set=(e,v)=>{if(e.__v!==v){e.__v=v;e.innerHTML=v}};
+let Z=[195,350,1];
+window.toScreen=(x,y)=>{const s=K*Z[2];return[140+400+(x-Z[0])*s,232+718+(y-Z[1])*s]};
+window.paint=(st)=>{ // everything that surrounds the filmed page, for one frame
+  Z=st.zoom;const s=K*Z[2];$('lens').style.transform=`translate(${400-Z[0]*s}px,${718-Z[1]*s}px) scale(${s})`;
+  set($('seal'),st.seal||'');$('seal').style.display=st.seal?'':'none';set($('title'),st.title||'');set($('sub'),st.sub||'');
+  $('title').style.left=$('sub').style.left=st.seal?'132px':'4px';$('head').style.opacity=st.titleA??1;
+  set($('cap'),'<span>'+(st.cap||'')+'</span>');$('cap').style.opacity=st.capA??1;set($('note'),st.note||'');$('note').style.display=st.note?'':'none';$('note').style.opacity=st.noteA??1;
+  $('end').style.opacity=st.end||0;$('fade').style.opacity=st.fade||0;$('veil').style.opacity=st.veil||0;
+  g.clearRect(0,0,1080,1920);
+  if(st.person){const p=st.person;Hand.person(__cam.getContext('2d'),640,480,p.hand&&Hand.blend(...p.hand),p.x,p.y,p.s,p.blink);window.__lm=p.hand&&p.seen?Hand.landmarks(Hand.blend(...p.hand),p.x,p.y,p.s,640,480):null}else window.__lm=null;
+  if(st.hand){const h=st.hand;g.save();g.globalAlpha=h.a??1;if(h.disc){const X=h.cx,Y=h.cy,R=h.R;g.save();g.shadowColor='rgba(40,18,8,.45)';g.shadowBlur=34;g.fillStyle='rgba(252,243,224,.95)';g.beginPath();g.arc(X,Y,R,0,7);g.fill();g.restore();g.lineWidth=6;g.strokeStyle='#a63323';g.beginPath();g.arc(X,Y,R-3,0,7);g.stroke();g.lineWidth=2;g.strokeStyle='#d9a35c';g.beginPath();g.arc(X,Y,R-13,0,7);g.stroke();
+      if(h.arrow){g.strokeStyle=g.fillStyle='#c98a4b';g.lineWidth=9;g.lineCap='round';const y=Y-R*.8;g.beginPath();g.moveTo(X-70,y);g.lineTo(X+70,y);g.stroke();for(const d of[-1,1]){g.beginPath();g.moveTo(X+d*94,y);g.lineTo(X+d*64,y-19);g.lineTo(X+d*64,y+19);g.fill()}}
+      g.beginPath();g.rect(0,0,1080,Y);g.arc(X,Y,R-14,0,Math.PI);g.clip()}
+    Hand.draw(g,Hand.blend(...h.pose),h.x,h.y,h.s,{rot:h.rot||0,shadow:1});g.restore()}
+  for(const t of st.taps||[]){const[x,y]=toScreen(t.x,t.y);if(t.ring>=0){g.globalAlpha=1-t.ring;g.lineWidth=8;g.strokeStyle='#fff3c9';g.beginPath();g.arc(x,y,18+t.ring*74,0,7);g.stroke();g.lineWidth=3;g.strokeStyle='#a63323';g.beginPath();g.arc(x,y,22+t.ring*74,0,7);g.stroke();g.globalAlpha=1}
+    if(t.hold>0){g.lineWidth=12;g.strokeStyle='#a63323';g.beginPath();g.arc(x,y,62,-Math.PI/2,-Math.PI/2+t.hold*6.283);g.stroke()}}
+  if(st.finger){const f=st.finger,[x,y]=toScreen(f.x,f.y),s=112,r=-.42-.95*Hand.ease((y-1240)/260),tip=Hand.POSES.point[8],ox=tip[0]*s,oy=-(tip[1]+.09)*s,X=x-(ox*Math.cos(r)-oy*Math.sin(r))+f.lift*26,Y=y-(ox*Math.sin(r)+oy*Math.cos(r))+f.lift*34;g.globalAlpha=f.a;Hand.draw(g,Hand.blend('point','point',0),X,Y,s*(f.down?.96:1),{rot:r,shadow:1});g.globalAlpha=1}
+};
+const clip=[];let ci=0,n=0;
+window.frameStep=(dt,st)=>{const w=$('f').contentWindow;paint(st);if(w&&w.__clock){w.__clock.step(dt);w.__film&&w.__film()}n++;
+  const rc=window.__recCanvas; // keep what the page itself recorded, then play it back in the page's result panel
+  if(st.rec&&rc&&n%2){const c=document.createElement('canvas');c.width=rc.width/2;c.height=rc.height/2;c.getContext('2d').drawImage(rc,0,0,c.width,c.height);clip.push(c)}
+  const d=w&&w.document,res=d&&d.getElementById('recResult');if(res&&!res.hidden&&clip.length){const v=d.getElementById('recVideo');let c=d.getElementById('recplay');if(!c){c=d.createElement('canvas');c.id='recplay';c.width=clip[0].width;c.height=clip[0].height;c.style.cssText='display:block;margin:0 auto 6px;max-height:46vh;border-radius:10px;background:#efe2d2';v.before(c);v.style.display='none'}c.getContext('2d').drawImage(clip[Math.min(clip.length-1,(ci++>>1)+8)%clip.length],0,0)}};
+</script>

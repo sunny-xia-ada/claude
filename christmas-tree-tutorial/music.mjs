@@ -1,0 +1,7 @@
+// Renders the page's own synthesized arrangement of "Jingle Bells" (J. L. Pierpont, 1857, public domain) to a WAV.
+import { createRequire } from 'module'; import fs from 'fs'; const { chromium }=createRequire('/opt/node-tools/node_modules/')('playwright');
+const b=await chromium.launch({executablePath:'/home/claude/tut/chrome/chrome-linux64/chrome',args:['--no-sandbox']}); const p=await b.newPage(); p.on('pageerror',e=>console.log(e.message));
+await p.evaluate(()=>{ window.__t=0; window.__ticks=[]; window.setInterval=(f)=>{__ticks.push(f);return 1}; const O=window.OfflineAudioContext; const f=function(){ const c=new O(2,155*44100,44100); Object.defineProperty(c,'currentTime',{get:()=>window.__t}); Object.defineProperty(c,'state',{get:()=>'running'}); c.resume=async()=>{}; c.createMediaStreamDestination=()=>{const g=c.createGain();g.stream=new MediaStream();return g}; window.__c=c; return c }; window.AudioContext=f; });
+await p.evaluate(fs.readFileSync('site/tree/music.js','utf8'));
+const s=await p.evaluate(async()=>{ XMusic.start(); for(;__t<150;__t+=.1) __ticks.forEach(f=>f()); const r=await __c.startRendering(); const L=r.getChannelData(0),R=r.getChannelData(1); const o=new Int16Array(L.length*2); for(let i=0;i<L.length;i++){o[2*i]=Math.max(-1,Math.min(1,L[i]))*32767;o[2*i+1]=Math.max(-1,Math.min(1,R[i]))*32767} let q='';const u=new Uint8Array(o.buffer);for(let i=0;i<u.length;i+=32768)q+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(q)});
+fs.writeFileSync('out/music.pcm',Buffer.from(s,'base64')); await b.close();
