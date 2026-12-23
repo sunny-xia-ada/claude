@@ -1,0 +1,36 @@
+/* Guestbook, feedback and tip panels for the gongbi Christmas tree page */
+.gb-wrap{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(45,28,18,.38);padding:max(12px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+.gb-wrap[hidden]{display:none}
+@media (min-width:700px){.gb-wrap{align-items:center}}
+.gb{position:relative;width:min(460px,100%);max-height:min(82vh,720px);display:flex;flex-direction:column;background:var(--panel,#faefdb);color:var(--ink,#553529);border:1px solid #976b43;box-shadow:0 0 0 4px #faefdb,0 0 0 5px #b48a5f,0 18px 50px rgba(50,28,16,.35);border-radius:2px;font:14px/1.6 var(--song,serif)}
+.gb header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px;border-bottom:1px solid #976b434f}
+.gb h2{margin:0;font:600 17px/1.3 var(--song,serif);letter-spacing:.14em;color:#8e2b20}
+.gb .gb-x{border:0;background:none;font-size:22px;line-height:1;color:var(--ink,#553529);cursor:pointer;padding:4px 8px}
+.gb .gb-body{overflow:auto;padding:10px 14px;-webkit-overflow-scrolling:touch}
+.gb .gb-foot{border-top:1px solid #976b434f;padding:10px 14px 12px}
+.gb .gb-note{margin:0 0 8px;font-size:12px;color:var(--muted,#774d39)}
+.gb input,.gb textarea{width:100%;font:16px/1.5 var(--song,serif);color:var(--ink,#553529);background:#fffaf0;border:1px solid #976b4380;border-radius:2px;padding:7px 9px}
+.gb textarea{resize:vertical;min-height:70px}
+.gb .gb-row{display:flex;gap:8px;align-items:center;margin-top:8px}
+.gb .gb-row input{flex:1}
+.gb .gb-send{border:1px solid #a13123;background:#aa3a29;color:#fff3db;font:14px var(--song,serif);letter-spacing:.08em;padding:8px 16px;border-radius:2px;cursor:pointer;white-space:nowrap}
+.gb .gb-send:disabled{opacity:.55;cursor:default}
+.gb .gb-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.gb .gb-empty{text-align:center;color:var(--muted,#774d39);padding:18px 0;font-size:13px}
+.gb .gb-item{padding:9px 0;border-bottom:1px dashed #976b4359}
+.gb .gb-item:last-child{border-bottom:0}
+.gb .gb-meta{display:flex;gap:8px;align-items:baseline;font-size:12px;color:var(--muted,#774d39)}
+.gb .gb-meta b{font-weight:600;color:#8e2b20;font-size:13px}
+.gb .gb-text{margin:2px 0 0;white-space:pre-wrap;word-break:break-word}
+.gb .gb-reply{border:0;background:none;color:#9c3224;font:12px var(--song,serif);padding:0;margin-left:auto;cursor:pointer}
+.gb .gb-kids{margin:6px 0 0 14px;padding-left:10px;border-left:2px solid #e58fab66}
+.gb .gb-kids .gb-item{padding:6px 0}
+.gb .gb-to{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#9c3224;margin-bottom:6px}
+.gb .gb-to[hidden]{display:none}
+.gb .gb-to button{border:0;background:none;color:var(--muted,#774d39);font:12px var(--song,serif);cursor:pointer}
+.gb .gb-msg{min-height:1.4em;margin:6px 0 0;font-size:12px;color:#9c3224}
+.gb .gb-qr{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;padding:6px 0 4px}
+.gb .gb-qr figure{margin:0;text-align:center}
+.gb .gb-qr img{width:100%;max-width:220px;aspect-ratio:1;object-fit:contain;background:#fff;border:1px solid #976b4359;padding:6px}
+.gb .gb-qr figcaption{font-size:13px;margin-top:4px}
+.gb .gb-foot:empty{display:none}

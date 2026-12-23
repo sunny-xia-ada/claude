@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Guestbook admin · 留言管理</title>
+<style>
+:root{--ink:#553529;--panel:#faefdb;--red:#aa3a29;--muted:#774d39;--line:#976b4359}
+*{box-sizing:border-box}
+body{margin:0;background:#85654f;color:var(--ink);font:15px/1.6 "Songti SC","STSong","Noto Serif CJK SC",serif;padding:16px}
+main{max-width:720px;margin:0 auto;background:var(--panel);padding:18px 18px 24px;border:1px solid #976b43}
+h1{margin:0 0 4px;font-size:20px;color:#8e2b20;letter-spacing:.1em}
+p.sub{margin:0 0 14px;color:var(--muted);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+input{flex:1;min-width:180px;font:16px inherit;padding:7px 9px;border:1px solid #976b4380;background:#fffaf0;color:var(--ink)}
+button{font:14px inherit;padding:7px 14px;border:1px solid #a13123;background:var(--red);color:#fff3db;cursor:pointer}
+button.quiet{background:none;color:var(--ink);border-color:#976b4380}
+button.del{background:none;color:#9c3224;border:0;padding:0 4px;font-size:13px}
+.tabs button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #fff3db}
+.item{padding:10px 0;border-bottom:1px dashed var(--line)}
+.meta{display:flex;gap:10px;font-size:12px;color:var(--muted);align-items:baseline;flex-wrap:wrap}
+.meta b{color:#8e2b20;font-size:13px}
+.text{white-space:pre-wrap;word-break:break-word;margin:2px 0 0}
+.kid{margin-left:18px;border-left:2px solid #e58fab66;padding-left:10px}
+#msg{color:#9c3224;font-size:13px;min-height:1.4em}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>Guestbook admin <small lang="zh-CN">留言管理</small></h1>
+  <p class="sub">Read feedback and remove guestbook messages for the Chinese Christmas tree. <span lang="zh-CN">查看反馈、删除留言。</span></p>
+  <div class="row" id="login">
+    <input id="pw" type="password" autocomplete="current-password" placeholder="Admin password · 管理密码">
+    <button id="go" type="button">Open · 进入</button>
+  </div>
+  <div id="panel" hidden>
+    <div class="row tabs">
+      <button type="button" data-tab="feedback" aria-pressed="true">Feedback · 反馈</button>
+      <button type="button" data-tab="comments" aria-pressed="false">Guestbook · 留言</button>
+      <button type="button" class="quiet" id="rebuild" hidden>Rebuild list · 重新整理</button>
+      <button type="button" class="quiet" id="out">Lock · 退出</button>
+    </div>
+  </div>
+  <p id="msg" role="status"></p>
+  <div id="list"></div>
+</main>
+<script>
+(() => {
+  const API = 'https://tree.xylabai.com/api/xtree';
+  const $ = (s) => document.querySelector(s);
+  let pw = sessionStorage.getItem('xtree.admin') || '', tab = 'feedback';
+  const ERR = { wrong_password: 'Wrong password · 密码不对', no_password_set: 'ADMIN_PASSWORD is not set in EdgeOne yet · EdgeOne 里还没设管理密码', storage_not_ready: 'KV storage is not bound yet · 还没绑定 KV 存储' };
+  async function call(body) {
+    const r = await fetch(API + '/admin', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, body: JSON.stringify({ password: pw, ...body }) });
+    let d = {}; try { d = await r.json(); } catch {}
+    if (!r.ok) throw new Error(ERR[d.error] || ('Error · 出错了 (' + (d.error || r.status) + ')'));
+    return d;
+  }
+  const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const when = (ms) => new Date(ms).toLocaleString();
+  function row(o, kind, kid) {
+    const it = el('div', 'item' + (kid ? ' kid' : ''));
+    const m = el('div', 'meta');
+    if (kind === 'comments') m.append(el('b', '', o.name || '访客'));
+    else if (o.contact) m.append(el('b', '', o.contact));
+    m.append(el('span', '', when(o.t)));
+    if (o.page) m.append(el('span', '', o.page));
+    const d = el('button', 'del', 'Delete · 删除'); d.type = 'button';
+    d.addEventListener('click', async () => {
+      if (!confirm('Delete this? · 确定删除？')) return;
+      try { await call({ action: 'delete', kind, id: o.id }); load(); } catch (e) { $('#msg').textContent = e.message; }
+    });
+    m.append(d); it.append(m, el('p', 'text', o.text)); return it;
+  }
+  async function load() {
+    $('#msg').textContent = 'Loading · 载入中…'; $('#list').textContent = '';
+    try {
+      const d = await call({ action: tab });
+      sessionStorage.setItem('xtree.admin', pw);
+      $('#login').hidden = true; $('#panel').hidden = false; $('#rebuild').hidden = tab !== 'comments';
+      const items = d[tab] || [];
+      $('#msg').textContent = items.length + (tab === 'feedback' ? ' feedback · 条反馈' : ' messages · 条留言');
+      if (tab === 'feedback') items.sort((a, b) => b.t - a.t).forEach((o) => $('#list').append(row(o, 'feedback')));
+      else {
+        const tops = items.filter((c) => !c.parent || !items.some((p) => p.id === c.parent));
+        tops.forEach((c) => { $('#list').append(row(c, 'comments')); items.filter((r) => r.parent === c.id).sort((a, b) => a.t - b.t).forEach((r) => $('#list').append(row(r, 'comments', true))); });
+      }
+    } catch (e) { $('#msg').textContent = e.message; if (/password|密码/.test(e.message)) { sessionStorage.removeItem('xtree.admin'); $('#login').hidden = false; $('#panel').hidden = true; } }
+  }
+  $('#go').addEventListener('click', () => { pw = $('#pw').value; $('#pw').value = ''; load(); });
+  $('#pw').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#go').click(); });
+  document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => {
+    tab = b.dataset.tab; document.querySelectorAll('[data-tab]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); load();
+  }));
+  $('#rebuild').addEventListener('click', async () => { try { $('#msg').textContent = 'Rebuilding · 整理中…'; await call({ action: 'rebuild' }); load(); } catch (e) { $('#msg').textContent = e.message; } });
+  $('#out').addEventListener('click', () => { pw = ''; sessionStorage.removeItem('xtree.admin'); $('#list').textContent = ''; $('#msg').textContent = ''; $('#login').hidden = false; $('#panel').hidden = true; });
+  if (pw) load();
+})();
+</script>
+</body>
+</html>

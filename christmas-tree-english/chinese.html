@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="theme-color" content="#85654f">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>送你一个圣诞🎄祝福</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="XYLab">
+<meta property="og:title" content="送你一个圣诞🎄祝福">
+<meta property="og:description" content="梅梢栖雀，松间灯火。轻触树上的中国结，拆开一份圣诞祝福。">
+<meta property="og:url" content="https://xylabai.com/christmas-tree/chinese.html">
+<meta property="og:image" content="https://xylabai.com/christmas-tree/christmas-og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="送你一个圣诞🎄祝福">
+<meta name="twitter:description" content="梅梢栖雀，松间灯火。轻触树上的中国结，拆开一份圣诞祝福。">
+<meta name="twitter:image" content="https://xylabai.com/christmas-tree/christmas-og.jpg">
+
+<link rel="preload" href="pine-knot.webp" as="image">
+<link rel="preload" href="plum-deer.webp" as="image">
+<link rel="preload" href="stag-sleigh.webp" as="image">
+<link rel="preload" href="fonts/ma-shan-zheng-title.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="description" content="梅梢栖雀，松间灯火。轻触树上的中国结，拆开一份圣诞祝福。">
+<style>
+@font-face{font-family:"Ma Shan Zheng";src:url(fonts/ma-shan-zheng-title.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Great Vibes";src:url(fonts/great-vibes.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--gold:#c7962f;--rose:#e58fab;--ink:#5a3f33;--muted:rgba(90,63,51,.66);--panel:rgba(253,248,241,.82);--line:rgba(214,150,170,.45)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#85654f;color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#8a6644 0%,#85654f 60%,#4e3423 100%);touch-action:none}
+#stage canvas{display:block;width:100%;height:100%}
+.sheet{position:fixed;top:calc(max(12px,env(safe-area-inset-top)) + 46px);right:max(12px,env(safe-area-inset-right));z-index:6;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);max-width:min(380px,calc(100vw - 24px))}
+.sheet[hidden]{display:none}
+.rng{display:flex;align-items:center;gap:10px;font-size:13px;margin:0 0 10px;min-width:240px}.rng input{flex:1;accent-color:#b3262a}.rng b{width:2.2em;text-align:right;font-weight:500}.off .rng{opacity:.45}#beautyBox[hidden]{display:none}#beautyBox .rng{padding-left:26px}
+.sheet h3{margin:0 0 8px;font-size:12px;font-weight:500;color:var(--muted)}
+.sw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 6px}
+.sw button{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:none;padding:2px;min-height:0;font-size:11px;color:var(--muted);backdrop-filter:none}
+.sw i{display:block;width:30px;height:30px;border-radius:50%;border:2px solid transparent}
+.sw i{box-shadow:0 0 0 1px rgba(90,63,51,.15)}.sw button[aria-pressed=true] i{border-color:var(--ink)}
+.sw button[aria-pressed=true]{color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row+.row{margin-top:8px}
+.hint{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));z-index:3;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;padding:8px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-size:13px;max-width:calc(100vw - 24px);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.hint b{color:#b0577a;font-weight:500;margin-right:4px}
+.hint .fb{flex-basis:100%;text-align:center;color:var(--muted);font-size:12px}
+.status{position:fixed;left:max(12px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));z-index:4;font-size:12px;color:var(--muted);max-width:34vw}
+.preview{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:168px;aspect-ratio:4/3;border-radius:12px;overflow:hidden;border:1px solid var(--line);z-index:4;background:#efe2d2}
+.preview[hidden]{display:none}
+#deco{position:fixed;left:0;top:0;width:100vw;height:170px;pointer-events:none;z-index:2}
+.preview .bcv{display:none}.preview.beauty-gl .bcv{display:block}
+.preview.beauty video{filter:brightness(1.08) contrast(.94) saturate(1.08) sepia(.08) blur(.4px)}
+.preview video,.preview canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.cursor{position:fixed;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2px solid var(--rose);box-shadow:0 0 12px rgba(229,143,171,.7);pointer-events:none;z-index:7;transition:transform .12s,background .12s}
+.cursor.pinch{transform:scale(.6);background:var(--rose)}
+.cursor[hidden]{display:none}
+.toast{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:9;background:rgba(253,248,241,.95);border:1px solid var(--line);box-shadow:0 6px 24px rgba(120,80,60,.15);border-radius:14px;padding:12px 18px;font-size:14px;max-width:min(420px,calc(100vw - 32px));text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.show{opacity:1}
+#recBtn.rec{background:rgba(229,100,120,.18);border-color:#d9566f}
+#recBtn.rec::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff3b30;margin-right:6px;vertical-align:1px}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;margin:0 0 10px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:#d9789a}
+#recVideo{display:block;width:100%;max-height:46vh;border-radius:10px;background:#efe2d2;margin-bottom:6px}
+.note{margin:0 0 8px;font-size:12px;color:var(--muted)}
+.sheet .btn{display:inline-flex;align-items:center;border:1px solid var(--rose);background:rgba(229,143,171,.2);color:var(--ink);text-decoration:none;font-size:13px;min-height:36px;padding:6px 14px;border-radius:999px}
+#recGo,#recShare{border-color:var(--rose);background:rgba(229,143,171,.2)}
+.sheet .btn.quiet{border-color:var(--line);background:transparent}
+.linkbox{display:flex;gap:6px;margin-top:8px}
+.linkbox button{flex-shrink:0}
+#shareSheet [role="status"]:empty{display:none}
+#shareSheet [role="status"]{margin:8px 0 0}
+.linkbox input{flex:1;min-width:0;font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#fffaf3;color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.names{display:flex;gap:8px;margin-bottom:4px}
+.names label{flex:1;display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.names input{font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#fffaf3;color:var(--ink)}
+</style>
+<link rel="stylesheet" href="gongbi.css?v=1217-client1">
+<style>
+#scores{grid-column:1/-1;border-top:1px solid var(--line);margin-top:7px;padding-top:9px;display:grid;gap:5px}
+#scores h3{font-size:13px;text-align:center;letter-spacing:.18em;color:#835634;margin:0 0 2px}
+#scores [data-score]{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding:7px 11px;text-align:left;font-family:var(--song);line-height:1.35}
+#scores small{font-size:12px;text-align:right;opacity:.86}
+#scores button.on{background:#8e2b20;color:#fff0cd;box-shadow:inset 0 0 0 2px #8e2b20,inset 0 0 0 3px #d9a777}
+#scores button:hover{color:var(--panel)}
+.xylab-mark{position:fixed;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));z-index:5;display:flex;align-items:center;gap:6px;text-decoration:none;opacity:.88;transition:opacity .2s}
+.xylab-mark:hover{opacity:1}
+.xylab-mark img{height:25px;width:auto;display:block;filter:drop-shadow(0 1px 6px rgba(60,35,20,.45))}
+.xylab-mark span{font:600 15px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:.04em;color:#fdf8f1;text-shadow:0 1px 8px rgba(60,35,20,.55)}
+</style>
+<link rel="stylesheet" href="guestbook.css?v=1219a">
+</head>
+<body>
+<div id="stage" role="img" aria-label="绢本雪松，枝头一对梅鸟，树下有鹿与礼物。轻点前景的小鹿让它起身散步，点后面两只鹿让它们抬头。拖动旋转，双击散开，轻触红色挂饰读祝福。"></div>
+
+<h1 class="sr">圣诞快乐</h1>
+<div class="status" id="status" aria-live="polite"></div>
+
+<nav class="tools" aria-label="圣诞树">
+  <button id="mailBtn" type="button" data-i18n="read">贺笺</button>
+  <button id="toggle" type="button" data-i18n="scatter">玩卡片</button>
+  <button id="colorBtn" type="button" aria-expanded="false" data-i18n="color">换色</button>
+  <button id="musicBtn" type="button" aria-pressed="false" data-i18n="music">开音乐</button>
+  <button id="share" type="button" data-i18n="share">分享</button>
+  <button id="moreBtn" type="button" aria-controls="more" aria-expanded="false" data-i18n="more">更多</button>
+</nav>
+<button id="cam" class="gesture-entry" type="button" data-i18n="cam">开启手势</button>
+<section class="sheet" id="more" hidden>
+  <button id="photoBtn" type="button" aria-expanded="false" data-i18n="photos">我的照片</button>
+  <button id="recBtn" type="button" aria-expanded="false" data-i18n="rec">录视频</button>
+  <button id="bloom" type="button" data-i18n="fire">放礼花</button>
+  <button id="sleigh" type="button" data-i18n="sleigh">唤雪橇</button>
+  <button id="hideUI" type="button" data-i18n="view">只看画</button>
+  <button id="hintBtn" type="button" data-i18n="help">玩法</button>
+  <button id="lang" type="button">EN</button>
+  <section id="scores" aria-labelledby="scoreLabel">
+    <h3 id="scoreLabel" data-i18n="scoreLabel">配乐</h3>
+    <button type="button" data-score="sparkle" aria-pressed="true"><span>Sparkling Shop Window</span><small data-i18n="sparkleVoice">原创配乐</small></button>
+    <button type="button" data-score="year" aria-pressed="false"><span>May the Coming Year</span><small data-i18n="sparkleVoice">原创配乐</small></button>
+    <button type="button" data-score="firelight" aria-pressed="false"><span>Stay Here By the Fire</span><small data-i18n="sparkleVoice">原创配乐</small></button>
+  </section>
+</section>
+<button id="stopTape" type="button" hidden data-i18n="recStop">停止</button>
+<section class="sheet" id="colorSheet" hidden>
+  <h3 data-i18n="pickColor">圣诞树颜色</h3>
+  <div class="sw" id="swatches"></div>
+</section>
+
+<section class="sheet" id="photoSheet" hidden>
+  <h3 data-i18n="photoNote">照片仅在本机显示，不会随链接发给朋友。</h3>
+  <div class="row">
+    <label><span data-i18n="addPhotos">选择照片</span><input id="file" class="sr" type="file" accept="image/*" multiple></label>
+    <button id="clearPhotos" type="button" data-i18n="clearPhotos">换回祝福卡片</button>
+  </div>
+</section>
+
+<section class="sheet" id="recSheet" hidden>
+  <div id="recSetup">
+    <h3 data-i18n="recTitle">录一段互动小视频，最长 60 秒</h3>
+    <label class="chk"><input type="radio" name="recMode" value="split" checked> <span data-i18n="recSplit">分镜：自拍 + 圣诞树</span></label>
+    <label class="chk"><input type="radio" name="recMode" value="tree"> <span data-i18n="recTree">只录圣诞树</span></label>
+    <div id="beautyBox">
+      <label class="chk"><input id="beauty" type="checkbox" checked> <span data-i18n="beautyOn">自拍美颜</span></label>
+      <label class="rng"><span data-i18n="bSmooth">磨皮</span><input id="bSmooth" type="range" min="0" max="100" value="80"><b id="bSmoothV">80</b></label>
+      <label class="rng"><span data-i18n="bWhite">美白</span><input id="bWhite" type="range" min="0" max="100" value="75"><b id="bWhiteV">75</b></label>
+    </div>
+    <p class="note" data-i18n="recSplitNote">分镜会打开前置摄像头，拍下你的手势。手机竖屏是上下分镜，电脑横屏是左右分镜。背景音乐开着的话会一起录进去。</p>
+    <div class="row"><button id="recGo" type="button" data-i18n="recGo">开始录制</button></div>
+  </div>
+  <div id="recResult" hidden>
+    <h3 data-i18n="recDone">录好了</h3>
+    <video id="recVideo" controls playsinline></video>
+    <p class="note" id="recNote"></p>
+    <div class="row"><button id="recShare" type="button" data-i18n="recShare" hidden>保存到相册</button><a id="recSave" class="btn" href="#" data-i18n="recSave">保存视频</a></div>
+    <div class="row"><button id="recAgain" type="button" data-i18n="recAgain">重新录制</button><button id="recCancel" type="button" data-i18n="recCancel">不要了</button></div>
+  </div>
+</section>
+
+<section class="sheet" id="shareSheet" hidden>
+  <h3 data-i18n="copyHint">复制这个链接发给朋友</h3>
+  <div class="names">
+    <label><span data-i18n="shareTo">收信人的名字</span><input id="shareTo" maxlength="20" autocomplete="off"></label>
+    <label><span data-i18n="shareFrom">你的名字</span><input id="shareFrom" maxlength="20" autocomplete="off"></label>
+  </div>
+  <p class="note" data-i18n="photoShareNote">链接不含照片。想分享照片效果，可以录制「只录圣诞树」视频再发送。</p>
+  <div class="linkbox"><input id="shareUrl" readonly aria-label="link"><button id="copyUrl" type="button" data-i18n="copy">复制链接</button></div>
+  <div class="row" style="margin-top:8px"><button id="shareSend" type="button" data-i18n="shareSend" hidden>发给朋友</button></div>
+</section>
+
+<div class="hint sheet" id="hint" hidden>
+  <span><b data-i18n="gOpen">张开手掌</b><span data-i18n="gOpenD">炸成星河</span></span>
+  <span><b data-i18n="gFist">握拳</b><span data-i18n="gFistD">聚回圣诞树</span></span>
+  <span><b data-i18n="gPeace">比耶</b><span data-i18n="gPeaceD">换颜色</span></span>
+  <span><b data-i18n="gPinch">捏合拇指和食指</b><span data-i18n="gPinchD">抓起照片</span></span>
+  <span><b data-i18n="gRelease">松开手指</b><span data-i18n="gReleaseD">放回照片</span></span>
+  <span><b data-i18n="gWave">挥手</b><span data-i18n="gWaveD">转圣诞树 / 停住照片</span></span>
+  <span><b data-i18n="gBloom">五指合拢再张开</b><span data-i18n="gBloomD">礼花 / 圣诞老人</span></span>
+  <span class="fb" data-i18n="fallback">没有摄像头也能玩：点信封打开 · 点空白处 放礼花和圣诞老人 · 点礼物盒 拆礼物 · 空格或双击 散开/聚拢 · 点照片 放大 · 拖动 旋转</span>
+</div>
+
+<div class="letter" id="letter" role="dialog" aria-labelledby="greeting" hidden>
+  <div class="paper">
+    <h2 id="greeting">圣诞快乐</h2>
+    <p class="dear" id="dear"></p>
+    <p class="lbody" data-i18n="letter" style="white-space:pre-line"></p>
+    <p class="sign" id="sign" hidden></p>
+    <button type="button" id="unfold" data-i18n="letterGo">点亮松枝</button>
+  </div>
+</div>
+<div class="preview" id="preview" hidden>
+  <video id="video" playsinline muted></video>
+  <canvas id="overlay"></canvas>
+</div>
+<div class="cursor" id="cursor" hidden></div>
+<div class="toast" id="toast" role="status"></div>
+<a class="xylab-mark" href="https://xylabai.com/" target="_blank" rel="noopener" aria-label="XYLab"><img src="xylab-logo.png" alt=""><span>XYLab</span></a>
+
+<script>window.XTREE_STYLE = 'chinese';</script>
+<script src="vendor/three.min.js"></script>
+<script src="beauty.js?v=20261213d"></script>
+<script src="music.js?v=20261213d"></script>
+<script src="winter-music.js?v=1223-first-song"></script>
+<script src="fawn.js?v=1214d"></script>
+<script src="gongbi.js?v=1217-original1"></script>
+<script src="app.js?v=1223-wave"></script>
+<script src="guestbook.js?v=1223a"></script>
+<script src="vendor/qrcode.js?v=2.0.4"></script>
+<script src="card-art.js?v=1223a"></script>
+<script src="share-card.js?v=1223f"></script>
+</body>
+</html>
+

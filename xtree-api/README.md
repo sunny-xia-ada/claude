@@ -6,6 +6,8 @@ Cloudflare Pages project with one Pages Function and a D1 database.
 
 - `functions/api/xtree/[[path]].js`: `GET/POST /api/xtree/comments`, `POST /api/xtree/feedback`, `POST /api/xtree/admin`
 - `functions/s.js`: `GET /s?to=&from=&msg=&c=`, the share address. Its page title and og/twitter title read <sender>送<recipient>一个圣诞🎄祝福 (送你… without a recipient), `msg` is the sender's own blessing for the letter (up to 120 characters, 6 lines) so WeChat shows a named card, then it opens the tree at https://xylabai.com/christmas-tree/chinese.html with both names (`&hold=1` keeps the sender on it to forward from WeChat's ⋯ menu). Names are cleaned, limited to 20 characters, escaped and not stored.
+- `functions/c/[id].js`: `GET /c/<id>`, the short address in a greeting card's QR code; answers like `/s` with the saved names and blessing
+- English edition: `&l=en` on `/s`, or `GET /e/<id>` for a saved card, answers in English and opens https://xylabai.com/christmas-tree/english.html (blessing up to 240 characters). Addresses without it work exactly as before.
 - `public/`: a placeholder page (Pages needs an output folder)
 
 ## Cloudflare Pages settings

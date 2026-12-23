@@ -1,0 +1,42 @@
+/* English edition only (english.html): Latin typefaces and room for longer words. Loaded after gongbi.css. */
+@font-face{font-family:"EB Garamond";src:url(fonts/eb-garamond-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"EB Garamond";src:url(fonts/eb-garamond-600.woff2) format("woff2");font-weight:600 700;font-display:swap}
+@font-face{font-family:"EB Garamond";src:url(fonts/eb-garamond-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+:root{--song:"EB Garamond",Georgia,"Times New Roman",serif}
+html,body{font-family:var(--song);font-size:17px;line-height:1.4}
+.tools button{font:16px/1.25 var(--song);letter-spacing:.02em}
+.gesture-entry{font-size:15px}
+.sheet{font-size:16px}
+.sheet h3{font-size:18px;line-height:1.35}
+#more button{font:17px/1.2 var(--song)}
+#scores [data-score]{font-size:16px}
+#scores h3{letter-spacing:.08em;font-size:16px}
+#scores small,.note,.names label{font-size:14px;line-height:1.4}
+.sheet .row button,.sheet .btn,.sheet .row label,.linkbox button,.sw button,.chk,.rng{font:16px/1.25 var(--song)}
+.sw button{font-size:14px}
+.sheet .row label{font-size:16px}
+.hint{font-size:16px;line-height:1.35}
+.hint>span:not(.fb){display:grid;grid-template-columns:44% 1fr;gap:8px}
+.hint b{font-weight:600;margin:0}
+.hint .fb{font-size:15px;line-height:1.5}
+.status,.toast{font-size:15px;line-height:1.35}
+.paper h2{font:44px/1.15 "Great Vibes","Snell Roundhand",cursive;margin-bottom:16px}
+.paper p{font-size:18px;line-height:1.55;letter-spacing:0;overflow-wrap:break-word}
+.paper p.sign{font-style:italic}
+#unfold{font-size:18px;letter-spacing:.03em}
+#shareSheet.sheet .share-msgbox{font-size:14px}
+#shareSheet.sheet .share-shuffle{font-size:14px}
+.gb-wrap,.gb-wrap :is(input,textarea,button){font-family:var(--song)}
+/* the video buttons: cream on seal red, so they can be read */
+#recGo,#recShare{background:#aa3a29;border-color:#a13123;color:#fff3db}
+@media(max-width:620px){
+  :lang(en) .tools button{font:15px/1.2 var(--song);letter-spacing:0}
+}
+@media(max-height:580px){
+  :lang(en) .tools button{font-size:14px}
+}
+.gb{font-size:16px}
+.gb h2{letter-spacing:.02em;font-size:20px}
+.gb .gb-send{font-size:16px;letter-spacing:.02em}
+.gb :is(.gb-note,.gb-empty,.gb-meta b,.gb-msg){font-size:15px}
+.gb :is(.gb-meta,.gb-reply,.gb-to,.gb-to button){font-size:14px}
