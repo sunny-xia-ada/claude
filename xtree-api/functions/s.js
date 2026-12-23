@@ -1,4 +1,5 @@
 // Share address for the Chinese Christmas tree: /s?to=<recipient>&from=<sender>&msg=<blessing>&c=<colour>
+// (or /s?p=<base64url> with the same fields, a shorter form for QR codes)
 // Answers with a small page whose title (and og/twitter title) names sender and recipient, so a
 // WeChat link card reads <sender>送<recipient>一个圣诞🎄祝福, then sends the visitor on to the tree.
 // The destination is fixed; names and the blessing are cleaned, shortened, escaped and never stored.
@@ -15,10 +16,22 @@ const clipMsg = (v) => {
     .split('\n').slice(0, 6).join('\n').replace(/\n{3,}/g, '\n\n').trim();
   return Array.from(t).slice(0, MSG_MAX).join('').trim();
 };
+// Shown only to the sender (the address carries hold=1, which the forwarded card's address doesn't).
+const HOLD_TIP = `<div class="wx" aria-hidden="true"><svg viewBox="0 0 92 110" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 104 C 20 60, 44 30, 74 12"/><path d="M52 10 L 76 10 L 72 34"/></svg><b>转发给朋友</b><small>点右上角「⋯」</small></div>
+  <p class="tip">要发给朋友：点右上角「⋯」，选「转发给朋友」，对方收到的就是这张卡片，点开直接看到圣诞树。</p>
+  <p class="not-wx">这一步要在微信里做：把这个链接发到微信「文件传输助手」，在微信里点开，再点右上角「⋯」→「转发给朋友」。</p>`;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export async function onRequestGet({ request }) {
   const q = new URL(request.url).searchParams;
+  // Short form for QR codes: p = base64url(UTF-8 of to␟from␟msg␟colour), same fields, nothing stored.
+  if (q.get('p') && !q.get('to') && !q.get('from') && !q.get('msg')) {
+    try {
+      const b = atob(q.get('p').replace(/-/g, '+').replace(/_/g, '/').replace(/[^A-Za-z0-9+/]/g, ''));
+      const parts = new TextDecoder().decode(Uint8Array.from(b, (c) => c.charCodeAt(0))).split('\u001f');
+      ['to', 'from', 'msg', 'c'].forEach((k, i) => { if (parts[i]) q.set(k, parts[i]); });
+    } catch (_) { /* a broken code opens the tree without names */ }
+  }
   const to = clip(q.get('to')), from = clip(q.get('from')), msg = clipMsg(q.get('msg'));
   const colour = /^[A-Za-z]{1,24}$/.test(q.get('c') || '') ? q.get('c') : '';
   const hold = q.get('hold') === '1'; // the sender's own copy: stay here so WeChat's ⋯ forward carries this title
@@ -66,6 +79,14 @@ h1{margin:0 0 4px;font-size:22px;color:#8e2b20;letter-spacing:.08em}
 p{margin:0 0 14px;font-size:14px;color:#774d39}
 a.go{display:inline-block;background:#aa3a29;color:#fff3db;text-decoration:none;padding:10px 26px;letter-spacing:.12em;border:1px solid #a13123}
 .tip{margin:16px 0 0;font-size:13px;color:#fdf1dd}
+.wx{position:fixed;top:0;right:8px;z-index:9;display:none;flex-direction:column;align-items:flex-end;pointer-events:none;color:#fff3db;text-align:right}
+.wx svg{width:92px;height:110px;margin-right:6px;filter:drop-shadow(0 2px 6px rgba(40,20,10,.6))}
+.wx b{display:block;font-size:24px;letter-spacing:.08em;margin:-6px 10px 0 0;text-shadow:0 2px 8px rgba(40,20,10,.7)}
+.wx small{display:block;font-size:14px;margin:4px 10px 0 0;text-shadow:0 1px 6px rgba(40,20,10,.7)}
+.in-wx .wx{display:flex}
+.in-wx main{padding-top:150px}
+.not-wx{display:none;margin:16px 0 0;font-size:13px;color:#fdf1dd}
+.out-wx .not-wx{display:block}
 </style>
 </head>
 <body>
@@ -76,12 +97,12 @@ a.go{display:inline-block;background:#aa3a29;color:#fff3db;text-decoration:none;
     <p>${esc(by)}${esc(DESC)}</p>
     <a class="go" href="${esc(dest.href)}">打开圣诞树</a>
   </div>
-  ${hold ? '<p class="tip">要发给朋友：点右上角「⋯」，选「转发给朋友」，对方收到的就是这张卡片。</p>' : ''}
+  ${hold ? HOLD_TIP : ''}
 </main>
 <script>
 (function () {
   var hold = ${hold ? 'true' : 'false'};
-  if (hold) { try { history.replaceState(null, '', ${JSON.stringify(self.href).replace(/</g, '\\u003c')}); } catch (e) {} return; }
+  if (hold) { document.documentElement.className = /MicroMessenger/i.test(navigator.userAgent) ? 'in-wx' : 'out-wx'; try { history.replaceState(null, '', ${JSON.stringify(self.href).replace(/</g, '\\u003c')}); } catch (e) {} return; }
   location.replace(${go});
 })();
 </script>
