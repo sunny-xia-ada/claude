@@ -22,7 +22,7 @@ window.XTREE_EN = {
     camBlocked: 'This window can’t use the camera. Open the page in Safari or Chrome to try gestures.',
     modelFail: 'Gestures could not load. Tap “Wishes” to keep playing without the camera.',
     recTitle: 'Record a short video, up to 60 seconds', recSplit: 'You and the tree together', recTree: 'Tree only', recStop: 'Stop', recGo: 'Start recording',
-    recSplitNote: 'This turns on your front camera to film your gestures. On a phone held upright, you are on top and the tree is below. If the music is on, it is recorded too.',
+    recSplitNote: '“You and the tree” turns on your front camera to film your gestures; on a phone held upright, you are on top and the tree is below. If the music is on, it is recorded too.',
     beautyOn: 'Selfie touch-up', bSmooth: 'Soften', bWhite: 'Brighten', recCamWait: 'Starting the camera…',
     recDone: 'Your video is ready', recAgain: 'Record again', recCancel: 'Delete', recDiscarded: 'Video deleted.', recSave: 'Save video', recShare: 'Save to Photos', recFile: 'Download file',
     recAlbumHint: 'Tap “Save to Photos”, then choose “Save Video” in the menu.', recNo: 'This browser can’t record video. Try Safari or Chrome.',
