@@ -8,7 +8,7 @@ def f0(x,sr,h=.01):
         y=x[i:i+w]
         if np.sqrt((y**2).mean())<.18*e0: o.append(np.nan); continue
         y=(y-y.mean())*np.hanning(w); a=np.fft.irfft(abs(np.fft.rfft(y,n))**2)[:w]; q=np.hanning(w); b=np.fft.irfft(abs(np.fft.rfft(q,n))**2)[:w]; r=a/a[0]/(b/b[0]+1e-6)
-        lo,hi=int(sr/480),min(int(sr/75),int(w*.75)); k=np.arange(lo,hi); c=r[lo:hi]-.02*np.log2(k/lo); j=int(c.argmax()); 
+        lo,hi=int(sr/650),min(int(sr/75),int(w*.75)); k=np.arange(lo,hi); c=r[lo:hi]-.02*np.log2(k/lo); j=int(c.argmax()); 
         o.append(sr/k[j] if r[k[j]]>.55 else np.nan)
     f=np.array(o); s=12*np.log2(f); m=np.nanmedian(s); s=s-m
     for i in range(1,len(s)-1): # octave slips

@@ -22,6 +22,10 @@ The first narration had an odd accent. The front end it used only knew a fixed w
 - `tone.py`, `scan.py` and `full.py` compare voices by how closely their pitch follows the expected tones. It is a rough ranking, not a listening test. `melo.py` is a second engine that was tried and dropped.
 - `say2.py 33 abcdefg` makes the lines, `remix.py` swaps the sound track without touching the picture, `samples.py` makes the numbered voice samples.
 
+### Little-girl version
+
+`girl.py` holds three child-like readings, all synthetic: a stock Kokoro voice (speaker 23) whose pitch and resonances are already in a child's range, the same voice made slightly smaller, and an adult voice moved up. Pitch and formants move together (WORLD vocoder) and the pitch curve keeps its shape, so the tones survive. `python say2.py g1 abcdefg`, `python robust.py <line>` for lines that are misheard under the music, `python remix.py girl`, and `samples_girl.py` for the numbered samples.
+
 ## Rebuild
 
 1. Copy the `christmas-tree` folder of the `xylabai` repo to `site/tree/`. Get Chrome for Testing 153, the sherpa-onnx models `kokoro-multi-lang-v1_1` and `sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17`, `MaShanZheng.ttf` from Google Fonts, and the Noto CJK fonts. Paths at the top of the scripts point at `/home/claude/tut`.
