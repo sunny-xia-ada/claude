@@ -93,7 +93,8 @@ a.go{display:inline-block;background:#aa3a29;color:#fff3db;text-decoration:none;
 .out-wx .not-wx{display:block}
 .first{height:0;overflow:hidden}
 .send{display:none}
-.is-sender,.is-sender body{height:100%;background:#4b3020}
+.is-sender{height:100%;background:#bb9169}
+.is-sender body{height:100%;background:linear-gradient(#4b3020 0,#5d3f2a 42%,#bb9169 74%)}
 .is-sender main{display:none}
 .is-sender .send{display:flex;flex-direction:column;box-sizing:border-box;min-height:100%;max-width:480px;margin:0 auto;padding:max(8px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));color:#fff3db}
 .send .arrow{align-self:flex-end;width:120px;height:128px;margin-right:2px;color:#ffd98c;animation:nudge 1.3s ease-in-out infinite}
@@ -110,7 +111,8 @@ a.go{display:inline-block;background:#aa3a29;color:#fff3db;text-decoration:none;
 .send .mock b{display:block;font-size:17px;line-height:1.4;font-weight:600;overflow-wrap:anywhere}
 .send .mock small{display:block;margin-top:4px;font-size:12px;line-height:1.5;color:#8a6a55}
 .send .mock img{flex:none;width:60px;height:60px;margin:0;align-self:flex-end}
-.send .back{margin:auto auto 0;padding:14px 18px;color:#e5c9a4;font-size:14px;text-decoration:none}
+.send .art{display:block;width:100%;max-width:400px;margin:auto auto 0;padding-top:28px}
+.send .back{margin:4px auto 0;padding:14px 18px;color:#553529;font-size:14px;text-decoration:none}
 </style>
 <script>
 // Is this the sender (just came from the share form), or a friend opening the card?
@@ -133,6 +135,7 @@ a.go{display:inline-block;background:#aa3a29;color:#fff3db;text-decoration:none;
   </ol>
   <p class="cap">${esc(to || '朋友')}会收到这张卡片，点开就是圣诞树</p>
   <div class="mock"><div><b>${esc(title)}</b><small>${esc(DESC)}</small></div><img src="${THUMB}" alt=""></div>
+  <img class="art" src="https://xylabai.com/christmas-tree/sleigh-gongbi.webp" alt="">
   <a class="back" href="${TREE}">返回圣诞树</a>
 </section>
 <main>
