@@ -6,6 +6,8 @@ Source code of a 66 second vertical short film (1080 x 1920, 30 fps). Every pict
 
 The source picture and the finished film are not in this repo, because the repo is public.
 
+The second film from the same picture, a Christmas story with familiar carols, is in [christmas/](christmas/README.md).
+
 ## How it works
 
 | File | What it does |
