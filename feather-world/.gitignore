@@ -1,0 +1,7 @@
+assets/
+prev/
+out/
+__pycache__/
+*.png
+*.wav
+*.mp4

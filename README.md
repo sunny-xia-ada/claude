@@ -32,6 +32,10 @@ A particle Christmas tree you control with your hands through the webcam: a gift
 - Live: `https://sunny-xia-ada.github.io/claude/christmas-tree/`
 - Details in [christmas-tree/README.md](christmas-tree/README.md).
 
+## feather-world · Before Birds
+
+Source code of a 66 second vertical short film grown entirely from one picture of a pink feather tree, with an original synthesised score. The picture and the film itself are not in this public repo. Details in [feather-world/README.md](feather-world/README.md).
+
 ## Language
 
 Both sites open in English. The **中文** button in the top bar switches to Chinese (and **EN** switches back); the choice is remembered in that browser. Switching language never changes your saved data.
