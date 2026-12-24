@@ -2,10 +2,14 @@
 // (or /s?p=<base64url> with the same fields, a shorter form for QR codes)
 // Answers with a small page whose title (and og/twitter title) names sender and recipient, so a
 // WeChat link card reads <sender>送<recipient>一个圣诞🎄祝福, then sends the visitor on to the tree.
+// The sender, coming from the tree's share form inside WeChat, stays on this page instead and sees an arrow to
+// WeChat's own forward menu. The form marks the sender with a short-lived cookie (xshare), never in the address,
+// because WeChat on iPhone forwards the address exactly as the page was opened.
 // The destination is fixed; names and the blessing are cleaned, shortened, escaped and never stored.
 
 const TREE = 'https://xylabai.com/christmas-tree/chinese.html';
 const IMAGE = 'https://xylabai.com/christmas-tree/christmas-og.jpg';
+const THUMB = 'https://xylabai.com/christmas-tree/card-thumb.jpg'; // square, for WeChat's small card picture
 const DESC = '梅梢栖雀，松间灯火。轻触树上的中国结，拆开一份圣诞祝福。';
 
 const clip = (v) => String(v || '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>]/g, '').trim().slice(0, 20);
@@ -63,9 +67,9 @@ export async function onRequestGet({ request }) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(DESC)}">
 <meta property="og:url" content="${esc(self.href)}">
-<meta property="og:image" content="${IMAGE}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image" content="${THUMB}">
+<meta property="og:image:width" content="500">
+<meta property="og:image:height" content="500">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(DESC)}">
@@ -87,9 +91,50 @@ a.go{display:inline-block;background:#aa3a29;color:#fff3db;text-decoration:none;
 .in-wx main{padding-top:150px}
 .not-wx{display:none;margin:16px 0 0;font-size:13px;color:#fdf1dd}
 .out-wx .not-wx{display:block}
+.first{height:0;overflow:hidden}
+.send{display:none}
+.is-sender,.is-sender body{height:100%;background:#4b3020}
+.is-sender main{display:none}
+.is-sender .send{display:flex;flex-direction:column;box-sizing:border-box;min-height:100%;max-width:480px;margin:0 auto;padding:max(8px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));color:#fff3db}
+.send .arrow{align-self:flex-end;width:120px;height:128px;margin-right:2px;color:#ffd98c;animation:nudge 1.3s ease-in-out infinite}
+@keyframes nudge{50%{transform:translate(7px,-9px)}}
+@media(prefers-reduced-motion:reduce){.send .arrow{animation:none}}
+.send ol{list-style:none;margin:2px 0 0;padding:0;font-size:25px;line-height:1.35;letter-spacing:.04em}
+.send li{display:flex;align-items:center;gap:12px;margin:0 0 16px}
+.send li i{flex:none;width:36px;height:36px;border-radius:50%;background:#aa3a29;font:600 20px/36px "Songti SC","STSong",serif;text-align:center}
+.send .dots{display:inline-flex;gap:5px;vertical-align:middle;margin:0 4px;padding:9px 11px;border:1.5px solid currentColor;border-radius:99px}
+.send .dots u{width:6px;height:6px;border-radius:50%;background:currentColor}
+.send .cap{margin:26px 0 8px;font-size:14px;color:#e5c9a4}
+.send .mock{display:flex;gap:12px;background:#fffaf1;color:#3d271c;padding:14px;border-radius:6px;text-align:left}
+.send .mock div{flex:1;min-width:0}
+.send .mock b{display:block;font-size:17px;line-height:1.4;font-weight:600;overflow-wrap:anywhere}
+.send .mock small{display:block;margin-top:4px;font-size:12px;line-height:1.5;color:#8a6a55}
+.send .mock img{flex:none;width:60px;height:60px;margin:0;align-self:flex-end}
+.send .back{margin:auto auto 0;padding:14px 18px;color:#e5c9a4;font-size:14px;text-decoration:none}
 </style>
+<script>
+// Is this the sender (just came from the share form), or a friend opening the card?
+(function () {
+  var s = false;
+  try { if (/(^|; )xshare=1/.test(document.cookie)) { s = true; document.cookie = 'xshare=; Path=/; Max-Age=0; SameSite=Lax; Domain=.xylabai.com; Secure'; document.cookie = 'xshare=; Path=/; Max-Age=0; SameSite=Lax'; } } catch (e) {}
+  if (/^https:\\/\\/(www\\.)?xylabai\\.com(\\/|$)/.test(document.referrer)) s = true;
+  try { if (s) sessionStorage.setItem('xshare', location.href); else s = sessionStorage.getItem('xshare') === location.href; } catch (e) {} // still the sender after a reload
+  if (s && !${hold}) document.documentElement.className = 'is-sender';
+})();
+</script>
 </head>
 <body>
+<div class="first" aria-hidden="true"><img src="${THUMB}" width="300" height="300" alt=""></div>
+<section class="send">
+  <svg class="arrow" viewBox="0 0 120 128" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 120C18 74 46 36 98 16"/><path d="M66 10l36 4-14 34"/></svg>
+  <ol>
+    <li><i>1</i><span>点右上角<span class="dots" role="img" aria-label="⋯"><u></u><u></u><u></u></span></span></li>
+    <li><i>2</i><span>选「转发给朋友」</span></li>
+  </ol>
+  <p class="cap">${esc(to || '朋友')}会收到这张卡片，点开就是圣诞树</p>
+  <div class="mock"><div><b>${esc(title)}</b><small>${esc(DESC)}</small></div><img src="${THUMB}" alt=""></div>
+  <a class="back" href="${TREE}">返回圣诞树</a>
+</section>
 <main>
   <div class="card">
     <img src="${IMAGE}" alt="">
@@ -102,6 +147,10 @@ a.go{display:inline-block;background:#aa3a29;color:#fff3db;text-decoration:none;
 <script>
 (function () {
   var hold = ${hold ? 'true' : 'false'};
+  if (document.documentElement.className === 'is-sender') {
+    document.querySelector('.back').addEventListener('click', function (e) { if (history.length > 1) { e.preventDefault(); history.back(); } });
+    return;
+  }
   if (hold) { document.documentElement.className = /MicroMessenger/i.test(navigator.userAgent) ? 'in-wx' : 'out-wx'; try { history.replaceState(null, '', ${JSON.stringify(self.href).replace(/</g, '\\u003c')}); } catch (e) {} return; }
   location.replace(${go});
 })();
