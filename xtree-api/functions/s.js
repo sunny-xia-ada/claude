@@ -2,7 +2,7 @@
 // (or /s?p=<base64url> with the same fields, a shorter form for QR codes)
 // Answers with a small page whose title (and og/twitter title) names sender and recipient, so a
 // WeChat link card reads <sender>送<recipient>一个圣诞🎄祝福, then sends the visitor on to the tree.
-// The sender, coming from the tree's share form inside WeChat, stays on this page instead and sees an arrow to
+// The sender, coming from the code in the tree's share form inside WeChat, stays on this page instead and sees an arrow to
 // WeChat's own forward menu. The form marks the sender with a short-lived cookie (xshare), never in the address,
 // because WeChat on iPhone forwards the address exactly as the page was opened.
 // The destination is fixed; names and the blessing are cleaned, shortened, escaped and never stored.
@@ -29,6 +29,8 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 export async function onRequestGet({ request }) {
   const q = new URL(request.url).searchParams;
   // Short form for QR codes: p = base64url(UTF-8 of to␟from␟msg␟colour), same fields, nothing stored.
+  // WeChat may add from=singlemessage and the like to an address it forwards: that is never a sender's name.
+  if (/^(singlemessage|groupmessage|timeline)$/.test(q.get('from') || '')) q.delete('from');
   if (q.get('p') && !q.get('to') && !q.get('from') && !q.get('msg')) {
     try {
       const b = atob(q.get('p').replace(/-/g, '+').replace(/_/g, '/').replace(/[^A-Za-z0-9+/]/g, ''));
@@ -118,7 +120,8 @@ a.go{display:inline-block;background:#aa3a29;color:#fff3db;text-decoration:none;
 // Is this the sender (just came from the share form), or a friend opening the card?
 (function () {
   var s = false;
-  try { if (/(^|; )xshare=1/.test(document.cookie)) { s = true; document.cookie = 'xshare=; Path=/; Max-Age=0; SameSite=Lax; Domain=.xylabai.com; Secure'; document.cookie = 'xshare=; Path=/; Max-Age=0; SameSite=Lax'; } } catch (e) {}
+  var mine = (document.cookie.match(/(?:^|; )xshare=([^;]*)/) || [])[1], p = (location.search.match(/[?&]p=([^&]*)/) || [])[1];
+  try { if (mine && (mine === '1' || mine === p)) { s = true; document.cookie = 'xshare=; Path=/; Max-Age=0; SameSite=Lax; Domain=.xylabai.com; Secure'; document.cookie = 'xshare=; Path=/; Max-Age=0; SameSite=Lax'; } } catch (e) {}
   if (/^https:\\/\\/(www\\.)?xylabai\\.com(\\/|$)/.test(document.referrer)) s = true;
   try { if (s) sessionStorage.setItem('xshare', location.href); else s = sessionStorage.getItem('xshare') === location.href; } catch (e) {} // still the sender after a reload
   if (s && !${hold}) document.documentElement.className = 'is-sender';
