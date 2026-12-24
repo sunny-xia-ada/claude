@@ -1,9 +1,12 @@
 /* Chinese tree only: help the sender get the tree to a friend in WeChat with names and blessing.
    The card address is tree.xylabai.com/s; its page title reads <sender>送<recipient>一个圣诞🎄祝福.
-   WeChat often turns links into plain text (pasted links, some share sheets, pages opened from a
-   chat), so inside WeChat the sender makes a greeting picture with a QR code instead: the picture
-   can be long-pressed and forwarded, and the friend scans it to open the tree. The QR uses the
-   short form /s?p=<base64url> so it stays scannable with a long blessing. */
+   Inside WeChat: type the friend's name, tap once, and the named address opens as a real page with
+   an arrow to WeChat's ⋯ menu, from where "forward to a friend" sends a card. It has to be a real
+   page load: on iPhone WeChat forwards the address a page was opened with, not one changed by script.
+   The xshare cookie tells that page this visitor is the sender; it is not in the address, so the
+   friend who taps the card goes straight on to the tree.
+   Phone browsers use the share sheet; elsewhere the link is copied. Both also offer a greeting
+   picture with a QR code. */
 (() => {
   const CARD = 'https://tree.xylabai.com/s';
   const $ = (id) => document.getElementById(id);
@@ -14,13 +17,14 @@
   const ua = navigator.userAgent;
   const inWeChat = /MicroMessenger/i.test(ua);
   const canShare = typeof navigator.share === 'function' && !inWeChat && !/\bQQ\//i.test(ua);
-  // wechat: make a greeting picture with a QR code (WeChat turns links opened from a chat into plain text).
+  // wechat: open the named address, whose page points at WeChat's own forward menu.
   // share: the phone's share sheet, with the picture as a second way. copy: desktop, copy plus the picture.
   const mode = inWeChat ? 'wechat' : canShare ? 'share' : 'copy';
   const T = {
     zh: {
       head: '把圣诞树发给朋友', send: '发给朋友', image: '生成贺卡图片', copy: '复制链接',
-      wechat: '点「生成贺卡图片」，长按图片「发送给朋友」。朋友长按图片「识别图中二维码」，就能打开写着名字的圣诞树。',
+      wechat: '', wxTo: '朋友的名字', wxFrom: '你的名字', wxGo: '发给朋友', wxSign: '落款', wxWords: '祝福', edit: '改',
+      needTo: '写上朋友的名字吧。发到群里可以空着，再点一次就行。', needFrom: '写上你的名字，朋友才知道是谁送的。不想写就再点一次。',
       share: '点「发给朋友」，在分享菜单里选微信。要是对方收到的只是一行网址，就点「生成贺卡图片」，保存后发到微信。',
       copyNote: '复制的链接粘贴到微信只会显示一行网址。也可以点「生成贺卡图片」，保存后发到微信。',
       copied: '链接已复制。', manual: '没能自动复制，请长按链接选「复制」。', cancel: '未发送。',
@@ -32,7 +36,8 @@
     },
     en: {
       head: 'Send the tree to a friend', send: 'Send', image: 'Make a greeting picture', copy: 'Copy link',
-      wechat: 'Tap Make a greeting picture, then press and hold the picture and choose Send to Chat. Your friend presses and holds it to scan the QR code and open the tree.',
+      wechat: '', wxTo: "Your friend's name", wxFrom: 'Your name', wxGo: 'Send to a friend', wxSign: 'From', wxWords: 'Blessing', edit: 'Edit',
+      needTo: "Add your friend's name. For a group, leave it empty and tap again.", needFrom: 'Add your name so your friend knows who sent it, or tap again to skip.',
       share: 'Tap Send and pick WeChat. If it arrives as a plain link, tap Make a greeting picture, save it and send it in WeChat.',
       copyNote: 'A copied link pasted into WeChat shows as a plain link. You can also make a greeting picture, save it and send it in WeChat.',
       copied: 'Link copied.', manual: 'Could not copy automatically. Press and hold the link to copy it.', cancel: 'Not sent.',
@@ -53,6 +58,7 @@
   const msg = document.createElement('p'); msg.className = 'note share-msg'; msg.setAttribute('role', 'status');
   const css = document.createElement('style');
   css.textContent = '#shareSheet .share-tip{margin:8px 0 0;color:var(--ink);white-space:pre-line}#shareSheet .share-msg{margin:4px 0 0;min-height:1.2em}#shareSheet .send-row{margin:6px 0 8px}#shareSheet .send-row button{width:100%;justify-content:center;font-size:15px;padding:9px 14px}#shareSheet .linkbox[hidden]{display:none}#shareSheet .img-row{margin:6px 0 0}#shareSheet .img-row button{width:100%;justify-content:center;background:none;color:var(--ink);border:1px solid var(--line)}#shareSheet.wechat .img-row button{background:#aa3a29;color:#fff3db;border-color:#a13123;font-size:15px;padding:9px 14px}.xcard{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:rgba(36,22,13,.97);color:#fdf1dd;text-align:center;font:14px/1.6 var(--song,serif)}.xcard[hidden]{display:none}.xcard img{max-width:min(92vw,460px);max-height:70vh;width:auto;height:auto;box-shadow:0 8px 30px rgba(0,0,0,.4);-webkit-touch-callout:default;user-select:auto}.xcard p{margin:0;max-width:460px}.xcard small{opacity:.8;max-width:460px}.xcard button{border:1px solid #ecc990;background:none;color:#fdf1dd;font:14px var(--song,serif);padding:6px 18px;cursor:pointer}#shareSheet .share-msgbox{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);margin:4px 0 6px}#shareSheet .share-msgbox textarea{font:inherit;font-size:16px;line-height:1.5;padding:6px 8px;border-radius:2px;border:1px solid var(--line);background:#fffaf3;color:var(--ink);resize:vertical;min-height:4.6em}#shareSheet .share-count{align-self:flex-end;font-size:11px}#shareSheet .share-caprow{display:flex;justify-content:space-between;align-items:center;gap:8px}#shareSheet .share-shuffle{border:1px solid var(--line);background:none;color:var(--ink);font:12px var(--song,serif);padding:2px 10px;border-radius:2px;cursor:pointer;min-height:0}.xcard .xrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}';
+  css.textContent += '#shareSheet.wechat{top:calc(max(12px,env(safe-area-inset-top)) + 40px);bottom:auto;padding:20px 20px 18px}#shareSheet.wechat h3{font-size:17px;color:#8e2b20;letter-spacing:.08em;text-align:center;margin:0 0 12px}#shareSheet.wechat :is(.names,.linkbox,.share-msgbox:not(.open),.note:not(.share-msg)){display:none}#shareSheet .wx-form{display:flex;flex-direction:column;gap:10px}#shareSheet .wx-form input{width:100%;font:18px/1.4 var(--song,serif);padding:11px 12px;border:1px solid #b89462;background:#fffaf3;color:var(--ink);text-align:center}#shareSheet .wx-form :is(input,textarea):focus{outline:2px solid #aa3a29;outline-offset:0}#shareSheet .wx-form input::placeholder{color:#a58468}#shareSheet .wx-line{display:flex;align-items:center;gap:4px;margin:0;font-size:14px;line-height:1.5;color:var(--ink)}#shareSheet .wx-line span{flex:1;min-width:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}#shareSheet .wx-line button{flex:none;border:0;background:none;box-shadow:none;color:#a13123;font:14px var(--song,serif);padding:8px 7px;min-height:36px;cursor:pointer}#shareSheet .wx-go{width:100%;justify-content:center;background:#aa3a29;color:#fff3db;border:1px solid #a13123;font:600 18px var(--song,serif);letter-spacing:.12em;padding:13px;min-height:50px;cursor:pointer}#shareSheet.wechat .share-msg{text-align:center;min-height:0;margin:8px 0 0}#shareSheet.wechat .share-msg:empty{display:none}#shareSheet.wechat .share-caprow label{display:none}';
   document.head.append(css);
 
   const MSG_MAX = 120;
@@ -82,9 +88,10 @@
   let own = '', turn = -1;
   const shuffleBtn = document.createElement('button'); shuffleBtn.type = 'button'; shuffleBtn.className = 'share-shuffle';
   function nextWords() {
-    const cycle = own ? [own, ...PRESETS] : PRESETS;
+    const ready = mode === 'wechat' ? ['', ...PRESETS] : PRESETS; // '' is the tree's own dedication
+    const cycle = own ? [own, ...ready] : ready;
     turn = (turn + 1) % cycle.length;
-    if (own && cycle[turn] === area.value && cycle.length > 1) turn = (turn + 1) % cycle.length;
+    if ((own || mode === 'wechat') && cycle[turn] === area.value && cycle.length > 1) turn = (turn + 1) % cycle.length;
     area.value = cycle[turn];
     countUp(); sync();
     msg.textContent = own && area.value === own ? t('backToMine') : '';
@@ -99,16 +106,17 @@
     let a = chars(area.value);
     if (a.length > MSG_MAX) { area.value = a.slice(0, MSG_MAX).join(''); a = chars(area.value); }
     count.textContent = a.length + ' / ' + MSG_MAX;
+    if (wx) wx.words.textContent = t('wxWords') + '：' + (area.value.trim() || defaultWords()).replace(/\s*\n\s*/g, ' ');
   };
+  let wx = null; // the short form inside WeChat
 
   const row = send.closest('.row');
   if (row) { row.classList.add('send-row'); box.before(row); }
   const imgRow = document.createElement('div'); imgRow.className = 'row img-row';
   const imgBtn = document.createElement('button'); imgBtn.type = 'button'; imgBtn.id = 'shareImage'; imgRow.append(imgBtn);
   sheet.classList.add(mode);
-  if (mode === 'wechat') { box.hidden = true; if (row) row.hidden = true; box.before(imgRow); } // copying here only gives a plain link
-  else box.after(imgRow);
-  imgRow.after(tip, msg);
+  if (mode === 'wechat') { box.hidden = true; if (row) row.hidden = true; box.after(tip, msg); } // no link or picture to handle here
+  else { box.after(imgRow); imgRow.after(tip, msg); }
 
   const cardLink = (hold) => {
     let colour = '';
@@ -141,6 +149,7 @@
     copy.textContent = t('copy');
     imgBtn.textContent = t('image');
     tip.textContent = t(mode === 'copy' ? 'copyNote' : mode);
+    if (wx) wx.render();
   };
   const sync = () => { url.value = cardLink(false); };
 
@@ -253,6 +262,7 @@
   });
   copy.addEventListener('click', copyLink);
   area.addEventListener('input', () => { countUp(); sync(); own = area.value.trim() ? area.value : ''; turn = -1; });
+  area.addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); }); // the tree's own keys (space, F, S) stay out of the text
   // Opened from someone's share link: whoever passes it on is that link's recipient, never its sender.
   const here = new URLSearchParams(location.search);
   const linkTo = (here.get('to') || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 20);
@@ -266,6 +276,45 @@
   });
   $('share').addEventListener('click', () => { render(); setTimeout(() => { sync(); msg.textContent = ''; }, 0); });
   [to, from].forEach((f) => f && f.addEventListener('input', () => setTimeout(sync, 0)));
+
+  // ---------- inside WeChat: friend's name, one tap, then WeChat's own forward menu ----------
+  if (mode === 'wechat') {
+    const el = (tag, cls) => { const n = document.createElement(tag); if (cls) n.className = cls; if (tag === 'button') n.type = 'button'; return n; };
+    const form = el('div', 'wx-form'), go = el('button', 'wx-go');
+    const signLine = el('p', 'wx-line'), sign = el('span'), signEdit = el('button');
+    const wordLine = el('p', 'wx-line'), words = el('span'), wordNext = el('button'), wordEdit = el('button');
+    signLine.append(sign, signEdit); wordLine.append(words, wordNext, wordEdit);
+    [to, from].forEach((f) => { f.enterKeyHint = 'send'; });
+    form.append(to, from, signLine, wordLine, wrap, go);
+    (head || box).after(form);
+    let editing = false;
+    const asked = new Set(); // an empty name is pointed out once, then respected
+    wx = { words, render() {
+      to.placeholder = t('wxTo'); from.placeholder = t('wxFrom'); to.setAttribute('aria-label', t('wxTo')); from.setAttribute('aria-label', t('wxFrom'));
+      from.hidden = !editing; signLine.hidden = editing;
+      sign.textContent = t('wxSign') + '：' + from.value.trim();
+      signEdit.textContent = wordEdit.textContent = t('edit'); wordNext.textContent = t('shuffle'); go.textContent = t('wxGo');
+      wordLine.hidden = wrap.classList.contains('open');
+    } };
+    signEdit.addEventListener('click', () => { editing = true; wx.render(); from.focus(); from.select(); });
+    wordNext.addEventListener('click', nextWords);
+    wordEdit.addEventListener('click', () => { wrap.classList.add('open'); wx.render(); area.focus(); });
+    const leave = () => {
+      if (!to.value.trim() && !asked.has('to')) { asked.add('to'); msg.textContent = t('needTo'); to.focus(); return; }
+      if (!from.value.trim() && !asked.has('from')) { asked.add('from'); msg.textContent = t('needFrom'); editing = true; wx.render(); from.focus(); return; }
+      try { document.cookie = 'xshare=1; Path=/; Max-Age=120; SameSite=Lax' + (/(^|\.)xylabai\.com$/.test(location.hostname) ? '; Domain=.xylabai.com; Secure' : ''); } catch (_) {}
+      location.href = cardLink(false); // a real page load, so the card carries this address and title
+    };
+    go.addEventListener('click', leave);
+    [to, from].forEach((f) => f.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); leave(); } }));
+    $('share').addEventListener('click', () => {
+      if (sheet.hidden) return;
+      asked.clear();
+      editing = !from.value.trim();
+      render();
+      to.focus({ preventScroll: true });
+    });
+  }
   new MutationObserver(() => { if (body && !theirs) stockText = body.textContent; render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   render();
 })();
