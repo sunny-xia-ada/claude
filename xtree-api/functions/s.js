@@ -120,7 +120,7 @@ a.go{display:inline-block;background:#aa3a29;color:#fff3db;text-decoration:none;
 // Is this the sender (just came from the share form), or a friend opening the card?
 (function () {
   var s = false;
-  var mine = (document.cookie.match(/(?:^|; )xshare=([^;]*)/) || [])[1], p = (location.search.match(/[?&]p=([^&]*)/) || [])[1];
+  var mine = (document.cookie.match(/(?:^|; )xshare=([^;]*)/) || [])[1], p = (location.href.match(/(?:[?&]p=|\\/c\\/)([\\w-]+)/) || [])[1];
   try { if (mine && (mine === '1' || mine === p)) { s = true; document.cookie = 'xshare=; Path=/; Max-Age=0; SameSite=Lax; Domain=.xylabai.com; Secure'; document.cookie = 'xshare=; Path=/; Max-Age=0; SameSite=Lax'; } } catch (e) {}
   if (/^https:\\/\\/(www\\.)?xylabai\\.com(\\/|$)/.test(document.referrer)) s = true;
   try { if (s) sessionStorage.setItem('xshare', location.href); else s = sessionStorage.getItem('xshare') === location.href; } catch (e) {} // still the sender after a reload
