@@ -41,6 +41,14 @@ body.open .title{opacity:0;transition-delay:0s}
 .hint[data-wool]::after{content:attr(data-wool);display:block;margin-top:2px;font-size:11px;letter-spacing:.5em;padding-left:.5em;color:#ffd6df}
 .hint.nudge{animation:nudge .45s ease}
 @keyframes nudge{20%,60%{transform:translateX(calc(-50% - 6px))}40%,80%{transform:translateX(calc(-50% + 6px))}}
+/* counting-sheep whisper at the end (friend version) */
+.whisper{position:fixed;z-index:8;transform:translate(-50%,-100%);max-width:min(300px,80vw);padding:12px 18px 13px;text-align:center;pointer-events:none;
+  font:normal 21px/1.45 var(--brush);color:#7b1d2a;letter-spacing:.05em;overflow-wrap:anywhere;
+  background:radial-gradient(circle at 30% 25%,#fffdf8,#fbeee2);border:1px solid #e7bf74;border-radius:22px;box-shadow:0 10px 26px #5a2a1a40;
+  animation:whisperIn .8s cubic-bezier(.3,1.4,.5,1) both}
+.whisper::after{content:"";position:absolute;left:38%;bottom:-9px;width:16px;height:16px;background:#fbeee2;border-right:1px solid #e7bf74;border-bottom:1px solid #e7bf74;transform:rotate(45deg)}
+.whisper i{display:block;font:italic 13px var(--song);color:#a07e66;letter-spacing:.2em;margin-bottom:2px}
+@keyframes whisperIn{from{opacity:0;transform:translate(-50%,-80%) scale(.85)}to{opacity:1;transform:translate(-50%,-100%) scale(1)}}
 /* a line of luck that a tuft of wool turns into */
 .luck{position:fixed;z-index:8;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;
   font:normal 22px/1.3 var(--brush);color:#7b1d2a;letter-spacing:.08em;padding:8px 16px;border-radius:999px;
@@ -94,13 +102,18 @@ body.ready #scroll{opacity:1}
 .cols{flex:1;display:flex;justify-content:space-between;width:100%;margin-top:calc(var(--fs) * .55)}
 .col{writing-mode:vertical-rl;font:normal var(--fs)/1 var(--brush);letter-spacing:.07em;color:#2a1714;white-space:nowrap}
 .col .name{color:var(--cinnabar);text-shadow:0 0 1px #ffffff}
-.mid{flex:1;display:flex;justify-content:center;padding-top:.2em}
-#toLine{display:flex;flex-direction:column;align-items:center;gap:calc(var(--fs) * .25);max-height:100%;overflow:hidden}
-#toLine span{display:flex;flex-direction:column;align-items:center}
-#toLine i{font-style:normal;display:block;line-height:1.12}
-#toLine .zhi{font:calc(var(--fs) * .4)/1.3 var(--song);color:#7a4b3c;letter-spacing:.2em}
-#toLine .who{font:normal calc(var(--fs) * .56)/1 var(--brush);color:var(--cinnabar)}
-#toLine .vert{writing-mode:vertical-rl;white-space:nowrap}
+.mid{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:calc(var(--fs) * .2);padding:.1em calc(var(--fs) * .15) .2em}
+/* "致 name" across the top of the middle column, wraps for long names */
+#toLine{display:block;text-align:center;max-width:100%;overflow-wrap:anywhere;line-height:1.35}
+#toLine .zhi{font:calc(var(--fs) * .4)/1.3 var(--song);color:#7a4b3c;letter-spacing:.2em;margin-right:.2em}
+#toLine .who{font:normal calc(var(--fs) * .62)/1.2 var(--brush);color:var(--cinnabar);letter-spacing:.06em}
+/* a round fan-shaped vignette of the painting, set into the paper */
+.fan{margin:0;flex:none;width:min(100%,calc(var(--fs) * 3.9));aspect-ratio:1;border-radius:50%;padding:calc(var(--fs) * .12);
+  border:1px solid #c98d2a99;box-shadow:inset 0 0 0 2px #fbf3e3,inset 0 0 0 3px #c98d2a44}
+.fan img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;mix-blend-mode:multiply;opacity:.96;
+  -webkit-mask-image:radial-gradient(circle,#000 60%,transparent 71%);mask-image:radial-gradient(circle,#000 60%,transparent 71%)}
+.midWish{font:normal calc(var(--fs) * .62)/1.1 var(--brush);color:var(--cinnabar);letter-spacing:.2em;padding-left:.2em;white-space:nowrap}
+.credit{font:calc(var(--fs) * .26)/1 var(--song);color:#a07e66;letter-spacing:.05em;margin-top:-.2em}
 .foot{width:100%;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:6px}
 .sign{display:flex;flex-direction:column;font:calc(var(--fs) * .36)/1.45 var(--song);color:#7a4b3c;letter-spacing:.12em}
 .sign small{font-size:.82em;opacity:.8}

@@ -26,7 +26,12 @@
         <div class="hp" id="hp"></div>
         <div class="cols">
           <div class="col" id="down"></div>
-          <div class="mid"><span id="toLine"></span></div>
+          <div class="mid">
+            <span id="toLine"></span>
+            <figure class="fan"><img src="art/sit.jpg" alt="" decoding="async"></figure>
+            <span class="midWish" id="midWish"></span>
+            <small class="credit">© XYLab</small>
+          </div>
           <div class="col" id="up"></div>
         </div>
         <div class="foot">
@@ -42,6 +47,7 @@
 
 <div id="spots"></div>
 <div id="pop" class="pop" aria-live="polite"></div>
+<div id="whisper" class="whisper" aria-live="polite" hidden><i>zZ…</i><span id="whisperText"></span></div>
 
 <header class="title" id="title"><span>丁未</span><em>羊年大吉</em></header>
 <p class="hint" id="hint"></p>
@@ -77,6 +83,7 @@
     <button type="button" data-type="client" aria-pressed="false">客户版</button>
   </div>
   <label id="mFromRow">落款（印章上的名字）<input id="mFrom" maxlength="8" placeholder="不填就盖 XYLab"></label>
+  <label id="mWRow">数羊悄悄话（结尾数到第 8 只羊时出现）<input id="mW" maxlength="40" placeholder="不填就用默认的一句"></label>
   <div class="preview-couplet" id="mPrev"></div>
   <div class="row">
     <button type="button" id="mSwap">换一副春联</button>

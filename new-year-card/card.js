@@ -48,7 +48,7 @@
       fu: ['福至丁未，万事亨通。', '{to}，祝新年鸿运当头，生意兴隆。', '岁岁平安，事事顺遂。'],
     },
   };
-  const HONORIFIC = /(先生|女士|小姐|老师|同学|总|董|姐姐|哥哥|姐|哥|宝宝|宝|亲)$/;
+  const HONORIFIC = /(小姐姐|小哥哥|先生|女士|小姐|老师|同学|总|董|姐姐|哥哥|姐|哥|宝宝|宝|亲)$/;
   const isHan = (ch) => /\p{Script=Han}/u.test(ch);
   function nameChars(to, k) {
     const pick = (s) => Array.from(s || '').filter(isHan);
@@ -78,6 +78,7 @@
       to: clip(g('to'), 12),
       k: clip(g('k'), 2),
       from: clip(g('from'), 8),
+      w: clip(g('w'), 40),
       type: g('type') === 'client' ? 'client' : 'friend',
       c: Number.isNaN(c) ? null : c,
     };
@@ -178,13 +179,9 @@
     $('#hp').textContent = cp.hp;
     col($('#up'), cp.up); col($('#down'), cp.down);
     const toLine = $('#toLine'); toLine.innerHTML = '';
-    const stack = (txt, cls) => {
-      const box = document.createElement('span'); box.className = cls;
-      if (Array.from(txt).every(isHan)) Array.from(txt).forEach((ch) => { const i = document.createElement('i'); i.textContent = ch; box.appendChild(i); });
-      else { box.classList.add('vert'); box.textContent = txt; }
-      toLine.appendChild(box);
-    };
-    if (st.to) { stack('致', 'zhi'); stack(st.to, 'who'); } else stack('恭贺新禧', 'zhi');
+    const part = (txt, cls) => { const sp = document.createElement('span'); sp.className = cls; sp.textContent = txt; toLine.appendChild(sp); };
+    if (st.to) { part('致', 'zhi'); part(st.to, 'who'); } else part('恭贺新禧', 'zhi');
+    $('#midWish').textContent = st.type === 'client' ? '鸿运当头' : '万事胜意';
     const sealText = st.type === 'client' ? CONFIG.defaultSeal : (st.from || CONFIG.defaultSeal);
     const sign = $('#sign'); sign.textContent = '';
     const who = document.createElement('span'); who.textContent = (st.type === 'client' ? 'XYLab' : (st.from || 'XYLab')) + ' 敬贺';
@@ -241,7 +238,7 @@
   function openScroll() {
     if (phase !== 'idle' && phase !== 'closed') return;
     phase = 'opening';
-    hint('');
+    hint(''); $('#whisper').hidden = true;
     document.body.classList.add('open');
     showScene('open');
     scroll.style.transition = '';
@@ -269,7 +266,7 @@
       placeScroll('float');
       $('#seal').classList.remove('stamped');
       showScene('end');
-      setTimeout(() => { phase = 'closed'; hint('小羊睡着啦，轻点再打开卷轴'); }, 1100);
+      setTimeout(() => { phase = 'closed'; sheep.reset(); hint(st.type === 'friend' ? '小羊睡着啦，点它数羊；点空白处再打开卷轴' : '小羊睡着啦，轻点再打开卷轴'); }, 1100);
     }, 1500);
   }
   $('#rollBtn').addEventListener('click', closeScroll);
@@ -298,8 +295,111 @@
       else nudgeHint();
       return;
     }
+    if (phase === 'closed' && st.type === 'friend' && Math.abs(dy) < 14 && dx < 14 && sheep.hit(d.x, d.y)) { sheep.count(); return; }
     if (dy > 40 || (Math.abs(dy) < 12 && dx < 12)) openScroll();
   }, { passive: true });
+
+  // ---------- 数羊 easter egg (friend version): beside the sleeping goat, each tap sends a lamb over a fence ----------
+  const SHEEP_NEED = 8;
+  const sheep = (() => {
+    let n = 0, lambs = [], fenceIn = 0, lambSprite = null, shown = false;
+    const fence = () => {
+      // in the empty sky above the sleeping goat (left half on wide screens)
+      const u = Math.max(1, Math.min(L.a, 520) / 330);
+      return L.wide ? { x: W * 0.27, y: H * 0.55, u } : { x: W / 2, y: Math.max(L.ay - L.a * 0.3, 170), u };
+    };
+    function whisperText() {
+      if (st.w) return st.w;
+      return (st.to ? st.to + '，' : '') + '悄悄告诉你：新的一年，也要睡个好觉、做个好梦。';
+    }
+    function makeLamb() {
+      // a little pink curly lamb, side view facing right, drawn in code
+      const c = document.createElement('canvas'); c.width = 240; c.height = 200;
+      const x = c.getContext('2d'), r = A.rng(31); x.scale(2, 2); x.lineCap = 'round';
+      x.strokeStyle = '#8a5a3c'; x.lineWidth = 3.2;
+      [[40, 62], [52, 64], [74, 64], [86, 62]].forEach(([lx, ly]) => { x.beginPath(); x.moveTo(lx, ly - 8); x.lineTo(lx + 1, ly + 14); x.stroke(); });
+      for (let i = 0; i < 22; i++) {
+        const a = r() * 6.28, d = Math.sqrt(r()), px = 62 + Math.cos(a) * d * 30, py = 50 + Math.sin(a) * d * 17, rad = 8 + r() * 7;
+        const g = x.createRadialGradient(px - 2, py - 3, 1, px, py, rad);
+        g.addColorStop(0, '#fffafb'); g.addColorStop(0.6, '#f8d0da'); g.addColorStop(1, 'rgba(236,160,178,0)');
+        x.fillStyle = g; x.beginPath(); x.arc(px, py, rad, 0, 6.28); x.fill();
+      }
+      for (let i = 0; i < 18; i++) {
+        const a = r() * 6.28, d = Math.sqrt(r()), px = 62 + Math.cos(a) * d * 26, py = 48 + Math.sin(a) * d * 14, rad = 3 + r() * 3, rot = r() * 6.28;
+        x.strokeStyle = r() < 0.6 ? '#ffffff' : 'rgba(214,120,146,.6)'; x.lineWidth = 1.4; x.beginPath();
+        for (let k = 0; k <= 14; k++) { const t = k / 14, ang = rot + t * 5, rr = rad * (1 - t * 0.7); const qx = px + Math.cos(ang) * rr, qy = py + Math.sin(ang) * rr; k ? x.lineTo(qx, qy) : x.moveTo(qx, qy); }
+        x.stroke();
+      }
+      // head
+      x.fillStyle = '#fff3f4'; x.beginPath(); x.ellipse(98, 40, 11, 13, 0.5, 0, 6.28); x.fill();
+      x.fillStyle = '#f2b6c2'; x.beginPath(); x.ellipse(86, 36, 8, 4, -0.5, 0, 6.28); x.fill();
+      x.strokeStyle = '#c99a3f'; x.lineWidth = 3; x.beginPath(); x.arc(96, 28, 6, 3.4, 6.6); x.stroke();
+      x.fillStyle = '#2b1d24'; x.beginPath(); x.arc(101, 38, 1.8, 0, 6.28); x.fill();
+      x.fillStyle = '#ef8fa1'; x.beginPath(); x.ellipse(107, 46, 2.6, 2, 0, 0, 6.28); x.fill();
+      x.fillStyle = 'rgba(244,150,170,.5)'; x.beginPath(); x.arc(99, 45, 3, 0, 6.28); x.fill();
+      return c;
+    }
+    function drawFence(c, a) {
+      const { x, y, u } = fence();
+      c.save(); c.globalAlpha = a; c.translate(x, y); c.scale(u * 1.25, u * 1.25);
+      c.fillStyle = 'rgba(90,50,30,.18)'; c.beginPath(); c.ellipse(0, 24, 40, 5, 0, 0, 6.28); c.fill();
+      const wood = (wx, wy, ww, wh) => { const g = c.createLinearGradient(wx, wy, wx + ww, wy + wh); g.addColorStop(0, '#c99a6a'); g.addColorStop(1, '#8a5a3c'); c.fillStyle = g; c.fillRect(wx, wy, ww, wh); c.fillStyle = 'rgba(255,236,200,.5)'; c.fillRect(wx, wy, ww, 1.2); };
+      wood(-30, -6, 6, 30); wood(24, -6, 6, 30); wood(-38, 2, 76, 5); wood(-38, 13, 76, 5);
+      c.restore();
+    }
+    return {
+      reset() { n = 0; lambs = []; fenceIn = 0; shown = false; $('#whisper').hidden = true; },
+      hit(px, py) {
+        const f = fence();
+        const nearFence = Math.hypot(px - f.x, py - f.y) < 90 * f.u;
+        const u = (px - L.ax) / L.a, v = (py - L.ay) / L.a;
+        const onSleeper = ((u - 0.48) / 0.4) ** 2 + ((v - 0.6) / 0.32) ** 2 <= 1;
+        return nearFence || onSleeper;
+      },
+      count() {
+        n++;
+        lambs.push({ t0: performance.now(), n });
+        if (n < SHEEP_NEED) hint(`数到第 ${n} 只羊了…`);
+        else if (!shown) {
+          shown = true;
+          setTimeout(() => {
+            if (phase !== 'closed') return;
+            const w = $('#whisper'); $('#whisperText').textContent = whisperText();
+            const f = fence(), p = [f.x, f.y - 74 * f.u];
+            w.style.left = clamp(p[0], 160, W - 160) + 'px'; w.style.top = Math.max(150, p[1]) + 'px';
+            w.hidden = false;
+            hint('小羊说了一句悄悄话。点空白处再打开卷轴');
+            burst(p[0], p[1]);
+          }, 900);
+        }
+      },
+      draw(c) {
+        if (phase !== 'closed' || st.type !== 'friend') return;
+        fenceIn = Math.min(1, fenceIn + 0.04);
+        drawFence(c, fenceIn);
+        if (!lambSprite) lambSprite = makeLamb();
+        const { x, y, u } = fence();
+        lambs = lambs.filter((l) => {
+          const k = (performance.now() - l.t0) / 900;
+          if (k > 1.25) return false;
+          const t = Math.min(1, k);
+          const lx = x + (t - 0.5) * 190 * u, ly = y + 4 * u - Math.sin(t * Math.PI) * 70 * u;
+          const s = 84 * u;
+          c.save(); c.globalAlpha = k > 1 ? 1 - (k - 1) * 4 : Math.min(1, k * 5);
+          c.translate(lx, ly); c.rotate((t - 0.5) * 0.5);
+          c.drawImage(lambSprite, -s / 2, -s * 0.5, s, s * 200 / 240);
+          c.restore();
+          if (l.n <= SHEEP_NEED && t > 0.3) {
+            c.save(); c.globalAlpha = Math.max(0, 1 - Math.max(0, k - 0.8) * 3);
+            c.font = `${Math.round(26 * u)}px "Ma Shan Zheng", serif`; c.textAlign = 'center';
+            c.fillStyle = '#7b1d2a'; c.fillText(String(l.n), x, y - 84 * u - (t - 0.3) * 14 * u);
+            c.restore();
+          }
+          return true;
+        });
+      },
+    };
+  })();
 
   // ---------- 薅羊毛 (friend version): three tufts of wool, then the scroll drops ----------
   const WOOL_NEED = 3;
@@ -476,6 +576,7 @@
       A.star(c, b.x, b.y, b.s * b.life + 0.5, b.life);
     });
     drawTufts(c, dt);
+    sheep.draw(c);
     requestAnimationFrame(frame);
   }
 
@@ -529,7 +630,7 @@
   const maker = $('#maker');
   const mk = { type: 'friend', c: null };
   function makerState() {
-    return { to: $('#mTo').value.trim().slice(0, 12), k: $('#mK').value.trim().slice(0, 2), from: $('#mFrom').value.trim().slice(0, 8), type: mk.type, c: mk.c };
+    return { to: $('#mTo').value.trim().slice(0, 12), k: $('#mK').value.trim().slice(0, 2), from: $('#mFrom').value.trim().slice(0, 8), w: $('#mW').value.trim().slice(0, 40), type: mk.type, c: mk.c };
   }
   function makerLink(s) {
     const p = new URLSearchParams();
@@ -537,6 +638,7 @@
     if (s.k) p.set('k', s.k);
     p.set('type', s.type);
     if (s.type === 'friend' && s.from) p.set('from', s.from);
+    if (s.type === 'friend' && s.w) p.set('w', s.w);
     if (s.c != null) p.set('c', String(s.c));
     return location.href.split(/[?#]/)[0] + '?' + p.toString();
   }
@@ -551,12 +653,13 @@
     const esc = (x) => x.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
     prev.append(mkLine(`<small>横批</small>${esc(cp.hp)}`), mkLine(`<small>上联</small>${show([esc(cp.up[0]), esc(cp.up[1]), cp.up[2]])}`), mkLine(`<small>下联</small>${show([esc(cp.down[0]), esc(cp.down[1]), cp.down[2]])}`));
     $('#mFromRow').hidden = s.type !== 'friend';
+    $('#mWRow').hidden = s.type !== 'friend';
     $('#mLink').value = s.to ? makerLink(s) : '';
     $('#mNote').textContent = s.to ? '对方打开链接，看到的就是写着自己名字的卷轴。' : '先填对方的称呼，就会生成专属链接。';
     try { localStorage.setItem('nyc-from', s.from); } catch (e) { /* private mode */ }
   }
   $('#makeBtn').addEventListener('click', () => { openSheet(maker); refreshMaker(); });
-  ['#mTo', '#mK', '#mFrom'].forEach((id) => $(id).addEventListener('input', () => { if (id !== '#mFrom') mk.c = null; refreshMaker(); }));
+  ['#mTo', '#mK', '#mFrom', '#mW'].forEach((id) => $(id).addEventListener('input', () => { if (id === '#mTo' || id === '#mK') mk.c = null; refreshMaker(); }));
   maker.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
     mk.type = b.dataset.type; mk.c = null;
     maker.querySelectorAll('.seg button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
@@ -585,7 +688,7 @@
     fillScroll();
     showScene(st.type);
     phase = 'idle';
-    pulls = 0; tufts = []; dropAt = 0;
+    pulls = 0; tufts = []; dropAt = 0; sheep.reset();
     idleHint();
     if (isMaker()) $('#makeBtn').hidden = false;
   }
