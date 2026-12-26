@@ -4,6 +4,8 @@ A pocket museum guide for a phone. You search for a museum, get a page in that m
 
 This is a first version (MVP). It covers two museums in Toronto, six stops each. Any other museum you search for is plainly shown as not made yet.
 
+Live: https://xylabai.com/museum/
+
 - **Art Gallery of Ontario (AGO):** Moments Contained, The Canoe, Man Changing into Thunderbird, The Seine at Chatou, Galleria Italia with Danh Vo, Henry Moore Sculpture Centre
 - **Royal Ontario Museum (ROM):** Tomb of General Zu Dashou, The Paradise of Maitreya, Gordo the Barosaurus, Parasaurolophus, Light of the Desert (a 900-carat cerussite), Coffin of Djedmaatesankh
 
