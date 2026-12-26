@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>电子博物馆</title>
+<meta name="claude:search" content="A pocket museum guide for phones. Search for a museum, open its own page, follow a suggested route from room to room, and at each work read or listen to a commentary in Chinese and English side by side. It holds two Toronto museums, the AGO and the ROM: one looks like curved timber and daylight, the other like dark angular metal. Also called an audio guide or museum tour.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Jost:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101417);--ink:light-dark(#14181b,#eef1f3);--soft:light-dark(#5a656d,#a5b0b8);--line:light-dark(#d9dfe3,#2c353b);--field:light-dark(#e9eef1,#1b2227);--acc:light-dark(#1d5c86,#8cc4ea);--onacc:light-dark(#fff,#0d1a24);--en:Jost,"Helvetica Neue",Arial,sans-serif;--zh:"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif;--show:var(--zh)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 var(--zh);overflow-x:clip;padding-bottom:40px}
+body[data-m=ago]{--bg:light-dark(#fff,#0c161e);--ink:light-dark(#10283a,#eaf2f7);--soft:light-dark(#4d6678,#9db4c3);--line:light-dark(#d5e2ea,#23394a);--field:light-dark(#e3eff6,#15293a);--acc:light-dark(#1b5e8a,#8accf5);--onacc:light-dark(#fff,#08202f);--wood:#c8742f;--show:"Songti SC","STSong","Noto Serif SC",serif}
+body[data-m=rom]{color-scheme:dark;--bg:#16181b;--ink:#eff1f3;--soft:#a9b0b7;--line:#363b41;--field:#23272c;--acc:#ff6a4d;--onacc:#1b0d09;--en:"Chakra Petch","Arial Narrow",sans-serif}
+body.playing{padding-bottom:130px}
+h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0;padding:0}
+ol,ul{list-style:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+[lang=en]{font-family:var(--en)}
+.wrap{max-width:1040px;margin:auto;padding-inline:max(20px,5vw)}
+img{display:block;max-width:100%}
+.small{font-size:14px;line-height:1.6;color:var(--soft)}
+
+/* top bar */
+#bar{display:flex;align-items:center;gap:8px;min-height:52px;padding-inline:max(8px,calc(5vw - 12px))}
+#back{min-height:44px;padding:0 12px;background:none;border:0;color:var(--acc);font-weight:600}
+#back::before{content:"←";margin-right:6px}
+#where{margin-left:auto;padding-right:12px}
+
+/* home */
+#home h1{font-size:clamp(44px,13vw,84px);line-height:1.05;letter-spacing:.02em;font-weight:800;padding-top:34px}
+#home .find{display:block;margin:26px 0 8px;font-weight:600}
+#q{width:100%;height:60px;border:2px solid var(--ink);border-radius:0;background:var(--bg);padding:0 18px;font-size:18px;-webkit-appearance:none}
+#q::placeholder{color:var(--soft)}
+#none{background:var(--field);padding:16px 18px;margin-top:12px}
+.tiles{display:grid;gap:22px;margin-top:26px}
+.tile{display:block;width:100%;text-align:left;border:0;padding:0;position:relative;text-decoration:none;color:#fff}
+.tile .ph{height:min(46vw,300px);min-height:190px;background-size:cover}
+.tile .cap{padding:16px 20px 24px}
+.tile b{display:block;font-size:26px;line-height:1.25}
+.tile [lang=en]{font-size:17px}
+.t-ago{background:#1b5e8a;border-radius:46% 0 0 0/34% 0 0 0;overflow:hidden}
+.t-ago .ph{background-image:url(img/galleria.jpg);background-position:30% 42%}
+.t-ago b{font-family:"Songti SC","STSong","Noto Serif SC",serif;font-weight:900}
+.t-ago [lang=en]{font-family:Jost,sans-serif}
+.t-rom{background:#23272c;clip-path:polygon(0 9%,38% 0,100% 6%,100% 90%,72% 100%,0 96%)}
+.t-rom .ph{background-image:url(img/gordo.jpg);background-position:70% 40%}
+.t-rom b{font-weight:800}
+.t-rom [lang=en]{font-family:"Chakra Petch",sans-serif}
+
+/* museum */
+.hero{position:relative}
+.hero img{width:100%;height:min(58vh,520px);object-fit:cover}
+.name{padding-block:26px 30px}
+.name h1{font-family:var(--show);font-size:clamp(34px,9.6vw,60px);line-height:1.12;font-weight:900}
+.name [lang=en]{font-size:20px;line-height:1.35;margin-top:6px}
+.name .q{margin-top:16px}
+body[data-m=ago] .hero img{object-position:40% 50%;border-radius:0 0 0 60%/0 0 0 34%}
+body[data-m=ago] .name{background:none}
+body[data-m=ago] .name h1{color:var(--acc)}
+body[data-m=ago] .ribs{height:46px;background:repeating-linear-gradient(74deg,var(--wood) 0 13px,transparent 13px 34px);border-radius:0 60% 0 0/0 100% 0 0}
+body[data-m=rom] .hero img{object-position:78% 45%;clip-path:polygon(0 0,100% 0,100% 82%,61% 100%,34% 88%,0 96%)}
+body[data-m=rom] .name{margin-top:-6px}
+body[data-m=rom] .ribs{height:34px;background:var(--acc);clip-path:polygon(0 40%,46% 0,100% 62%,100% 74%,46% 34%,0 100%)}
+section{padding-block:30px}
+h2{font-family:var(--show);font-size:27px;line-height:1.25;font-weight:800;margin-bottom:16px}
+.facts{background:var(--field)}
+body[data-m=ago] .facts{border-radius:0 0 90px 0}
+body[data-m=rom] .facts{clip-path:polygon(0 0,100% 18px,100% 100%,0 calc(100% - 18px));padding-block:44px}
+.now{font-size:clamp(34px,10vw,54px);line-height:1.1;font-weight:700;font-family:var(--en);font-variant-numeric:tabular-nums}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:4px 24px;margin:16px 0 8px;font-variant-numeric:tabular-nums}
+.days li{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);font-size:15px;padding:5px 0}
+.days li.on{font-weight:700;color:var(--acc)}
+.warn{margin:18px 0 0;display:grid;gap:8px}
+.warn li{font-weight:600;padding-left:26px;position:relative;line-height:1.6}
+.warn li::before{content:"!";position:absolute;left:0;top:3px;width:18px;height:18px;border-radius:50%;background:var(--acc);color:var(--onacc);font:700 13px/18px var(--en);text-align:center}
+body[data-m=rom] .warn li::before{border-radius:0;transform:skewX(-12deg)}
+.pick{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.pick button{min-height:48px;padding:0 18px;border:2px solid var(--acc);background:none;color:var(--acc);font-weight:700}
+.pick button[aria-pressed=true]{background:var(--acc);color:var(--onacc)}
+body[data-m=ago] .pick button,body[data-m=ago] .hear button,body[data-m=ago] .step a.go{border-radius:26px 26px 26px 4px}
+body[data-m=rom] .pick button,body[data-m=rom] .hear button{clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+#plan svg{width:100%;height:auto;display:block}
+#plan text{font-family:var(--zh);fill:var(--soft);font-size:12px}
+#plan .n{fill:var(--onacc);font:700 14px var(--en);text-anchor:middle}
+.steps{margin-top:8px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 14px;padding:20px 0;border-top:1px solid var(--line)}
+.step .num{grid-row:1/4;width:44px;height:44px;background:var(--acc);color:var(--onacc);font:700 20px/44px var(--en);text-align:center}
+body[data-m=ago] .step .num{border-radius:50% 50% 50% 6px}
+body[data-m=rom] .step .num{clip-path:polygon(22% 0,100% 12%,84% 100%,0 80%)}
+.step .way{color:var(--soft);font-size:15px;line-height:1.65}
+.step h3{font-size:21px;line-height:1.35;margin-top:4px;font-family:var(--show);font-weight:800}
+.step a{text-decoration:none;display:block}
+.step a h3::after{content:" →";color:var(--acc)}
+.step [lang=en]{color:var(--soft);font-size:16px;line-height:1.4}
+.tips{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.tips dt{font-weight:700}
+.tips dd{font-size:16px;line-height:1.7}
+
+/* work */
+.pic{background:var(--field)}
+.pic img{width:100%;max-height:66vh;object-fit:contain;margin:auto}
+.pic svg{display:block;width:min(100%,560px);height:auto;margin:auto;padding:22px 20px}
+.pic text{font-family:var(--zh);font-size:14px;fill:var(--ink)}
+body[data-m=ago] .pic{border-radius:0 0 0 70px;overflow:hidden}
+body[data-m=rom] .pic{clip-path:polygon(0 0,100% 0,100% calc(100% - 22px),0 100%);padding-bottom:22px}
+.cred{padding:8px 0 0}
+.work h1{font-family:var(--show);font-size:clamp(32px,8.6vw,52px);line-height:1.16;font-weight:900;margin-top:18px}
+.work .sub{font-size:21px;line-height:1.35;margin-top:4px}
+.work .meta{margin-top:12px;font-size:15px;line-height:1.7;color:var(--soft)}
+.room{font-weight:700;color:var(--acc);margin-top:10px;line-height:1.5}
+.look{background:var(--acc);color:var(--onacc);padding:16px 20px;margin-top:20px;line-height:1.5}
+.look b{display:block;font-size:20px}
+body[data-m=ago] .look{border-radius:30px 30px 30px 4px}
+body[data-m=rom] .look{clip-path:polygon(0 0,100% 8px,calc(100% - 12px) 100%,0 calc(100% - 6px));padding-block:20px}
+.hear{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.hear button{min-height:56px;border:2px solid var(--ink);background:none;font-weight:700;padding:6px 8px;line-height:1.3}
+.hear button.on{background:var(--ink);color:var(--bg)}
+.hear small{display:block;font-weight:400;font-size:13px;opacity:.8}
+.duo{display:grid;gap:26px;margin-top:30px}
+.duo>div{display:grid;gap:8px}
+.duo p[lang=en]{color:var(--soft);font-size:17px;line-height:1.6;padding-left:16px;border-left:3px solid var(--line)}
+.duo p:not([lang]){font-size:18px;line-height:1.85}
+.note{background:var(--field);padding:14px 18px;margin-top:26px;font-size:15px;line-height:1.7}
+.turn{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:34px}
+.turn a{display:block;border-top:2px solid var(--acc);padding:12px 0;text-decoration:none;font-weight:700;line-height:1.4;min-height:44px}
+.turn a+a,.turn .r{text-align:right;grid-column:2}
+.turn small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+
+/* player */
+#player{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--ink);color:var(--bg);padding:10px max(16px,5vw) calc(12px + env(safe-area-inset-bottom,0px))}
+#player .row{display:flex;align-items:center;gap:10px;max-width:1000px;margin:auto}
+#ptitle{flex:1;font-weight:700;font-size:15px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#player button{min-width:52px;height:46px;border:1.5px solid currentColor;background:none;font-size:15px;padding:0 10px}
+#play{min-width:74px!important;background:var(--bg)!important;color:var(--ink);font-weight:700}
+#player .row+.row{margin-top:4px}
+#seek{flex:1;height:30px;accent-color:var(--acc);margin:0}
+#time{font:14px var(--en);font-variant-numeric:tabular-nums}
+@media(min-width:760px){
+ .tiles{grid-template-columns:1fr 1fr}
+ .tile .ph{height:320px}
+ .duo>div{grid-template-columns:1fr 1fr;gap:34px}
+ .duo p[lang=en]{border-left:0;padding-left:0}
+ .work .hear{max-width:460px}
+}
+</style>
+</head>
+<body data-m="home">
+<header id="bar" hidden><button id="back" type="button">返回</button><span id="where" class="small"></span></header>
+<main id="app">
+ <div id="home" class="wrap">
+  <h1>电子博物馆</h1>
+  <label class="find" for="q">你要去哪座博物馆？</label>
+  <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="搜名字，比如 AGO、皇家安大略">
+  <p id="none" role="status" hidden></p>
+  <div class="tiles" id="tiles">
+   <a class="tile t-ago" href="#ago" data-id="ago"><div class="ph" role="img" aria-label="AGO 的木结构长廊"></div><div class="cap"><b>安大略美术馆</b><span lang="en">Art Gallery of Ontario (AGO)</span></div></a>
+   <a class="tile t-rom" href="#rom" data-id="rom"><div class="ph" role="img" aria-label="ROM 的巴洛龙骨架剪影"></div><div class="cap"><b>皇家安大略博物馆</b><span lang="en">Royal Ontario Museum (ROM)</span></div></a>
+  </div>
+ </div>
+ <div id="view" hidden></div>
+</main>
+<div id="player" hidden>
+ <div class="row"><span id="ptitle"></span><button id="back10" type="button" aria-label="后退 10 秒">−10 秒</button><button id="play" type="button">暂停</button></div>
+ <div class="row"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="播放进度"><span id="time">0:00</span></div>
+</div>
+<audio id="au" preload="none"></audio>
+<script src="guide.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
