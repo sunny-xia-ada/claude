@@ -1,0 +1,14 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;height:100%;background:#d8b473;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%}#bg{z-index:0}#gl{z-index:1}</style></head>
+<body><canvas id="bg"></canvas><canvas id="gl"></canvas>
+<script src="../art.js"></script>
+<script type="module">
+import { createGoatStage } from './goat3d.js';
+const W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio, 2);
+const bg = document.getElementById('bg'); bg.width = W * dpr; bg.height = H * dpr; GoatArt.paintGoldBackground(bg.getContext('2d'), bg.width, bg.height, 8);
+const st = createGoatStage(document.getElementById('gl'));
+st.setSize(W, H, dpr);
+const a = Math.min(W, H * 0.62);
+st.setFrame(W / 2, H - a * 0.5, a * 0.62);
+window.st = st; window.ready = true;
+</script></body></html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ec9aa6">
+<title>丁未新春 · 羊年贺卡 3D</title>
+<meta name="claude:search" content="A Chinese New Year e-card for the Year of the Goat. A 3D pink curly baby goat, modelled on XYLab paintings, wakes up on a warm gold ground, stretches, stands and walks around, a hanging scroll unrolls into a spring couplet with the recipient's name woven in, and tapping lanterns, orchids and the 福 charm pops New Year wishes. Includes a maker that builds a personal link for friends or clients.">
+<meta name="description" content="一张会展开的羊年春联贺卡。">
+<link rel="stylesheet" href="../fonts/ma-shan-zheng.css">
+<link rel="stylesheet" href="../card.css">
+<style>#g3d{width:100%;height:100%;pointer-events:none}</style>
+</head>
+<body class="loading">
+<div id="stage" aria-hidden="true">
+  <canvas id="bg"></canvas>
+  <div id="art" aria-hidden="true"></div>
+  <canvas id="g3d"></canvas>
+  <canvas id="fx"></canvas>
+</div>
+
+<!-- the scroll the goat carries; it unrolls into a hanging couplet -->
+<div id="scroll" class="closed" role="dialog" aria-label="春联卷轴">
+  <div class="rod top"><i></i><i></i></div>
+  <div class="unroll">
+    <div class="mount">
+      <div class="paper">
+        <div class="hp" id="hp"></div>
+        <div class="cols">
+          <div class="col" id="down"></div>
+          <div class="mid">
+            <span id="toLine"></span>
+            <figure class="fan"><img src="../art/sit.jpg" alt="" decoding="async"></figure>
+            <span class="midWish" id="midWish"></span>
+            <small class="credit">© XYLab</small>
+          </div>
+          <div class="col" id="up"></div>
+        </div>
+        <div class="foot">
+          <span class="sign" id="sign"></span>
+          <span class="seal" id="seal"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="bundle"><b class="ribbon"></b></div>
+  <div class="rod bottom"><i></i><i></i></div>
+</div>
+
+<div id="spots"></div>
+<div id="pop" class="pop" aria-live="polite"></div>
+<div id="whisper" class="whisper" aria-live="polite" hidden><i>zZ…</i><span id="whisperText"></span></div>
+
+<header class="title" id="title"><span>丁未</span><em>羊年大吉</em></header>
+<p class="hint" id="hint"></p>
+<div class="actions">
+  <button id="rollBtn" hidden>收起卷轴</button>
+  <button id="replyBtn" hidden>回一句祝福</button>
+  <button id="makeBtn" hidden>做一张贺卡</button>
+</div>
+<p class="loader" id="loader">小羊梳妆中…</p>
+
+<!-- guestbook (friend version only) -->
+<section class="sheet" id="guest" hidden aria-label="留言板">
+  <button class="x" data-close aria-label="关闭">×</button>
+  <h3 id="guestTitle">回一句祝福</h3>
+  <form id="guestForm">
+    <input id="gName" maxlength="16" placeholder="你的名字（可不填）" autocomplete="nickname">
+    <textarea id="gText" maxlength="300" rows="3" placeholder="写一句新年祝福"></textarea>
+    <input class="hp-field" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button type="submit">送出</button>
+    <p class="note" id="gNote"></p>
+  </form>
+  <ul id="gList" class="glist"></ul>
+</section>
+
+<!-- maker: write a name, pick friend or client, get a personal link -->
+<section class="sheet" id="maker" hidden aria-label="做一张贺卡">
+  <button class="x" data-close aria-label="关闭">×</button>
+  <h3>做一张专属贺卡</h3>
+  <label>对方称呼<input id="mTo" maxlength="12" placeholder="比如 李明轩 / 王总"></label>
+  <label>嵌进春联的字<input id="mK" maxlength="2" placeholder="自动：名字最后两个字"></label>
+  <div class="seg" role="radiogroup" aria-label="版本">
+    <button type="button" data-type="friend" aria-pressed="true">朋友版</button>
+    <button type="button" data-type="client" aria-pressed="false">客户版</button>
+  </div>
+  <label id="mFromRow">落款（印章上的名字）<input id="mFrom" maxlength="8" placeholder="不填就盖 XYLab"></label>
+  <label id="mWRow">数羊悄悄话（结尾数到第 8 只羊时出现）<input id="mW" maxlength="40" placeholder="不填就用默认的一句"></label>
+  <div class="preview-couplet" id="mPrev"></div>
+  <div class="row">
+    <button type="button" id="mSwap">换一副春联</button>
+    <button type="button" id="mShow">在这里预览</button>
+  </div>
+  <div class="linkbox"><input id="mLink" readonly aria-label="专属链接"><button type="button" id="mCopy">复制链接</button></div>
+  <p class="note" id="mNote">对方打开链接，看到的就是写着自己名字的卷轴。</p>
+</section>
+
+<script src="../art.js"></script>
+<script type="module">
+// Load the 3D goat, then the card. Without WebGL (or if the 3D code fails) the card runs with the painted scenes.
+let G = null;
+const cv = document.getElementById('g3d');
+try {
+  const probe = document.createElement('canvas');
+  if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) throw new Error('no WebGL');
+  const { createGoatStage } = await import('./goat3d.js');
+  G = createGoatStage(cv);
+} catch (e) {
+  console.warn('3D goat unavailable, using the painted card:', e && e.message);
+  G = null; cv.remove();
+}
+window.G3D = G;
+const s = document.createElement('script'); s.src = 'card3d.js'; document.body.appendChild(s);
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
