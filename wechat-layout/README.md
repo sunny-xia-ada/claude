@@ -35,6 +35,7 @@ Open `index.html` in a browser. It needs no build step; it loads [marked](https:
 - **Decorations** button: static inline SVG dividers (wave, dots, vine, diamond, scallop, stars), small icons (star, heart, flower, sparkle, leaf, quote mark) and frames (box with star, corners, soft panel). They use the theme colour, solid fills only, with no ids, gradients, filters or animation, because a paste test showed WeChat keeps static SVG but strips those. In the editor they are lines like `{{deco:wave}}`, or `{{frame:box}}` … `{{/frame}}` around framed text.
 - `site/svg-test.html` is a separate test page: copy its content into the WeChat editor to see whether plain SVG shapes, tap-triggered SVG animation and id-referenced gradients survive a normal paste.
 - Deploy: publish the `site/` folder as is; there is no build step.
+- Second address: https://xylabai.com/wechat-layout/ is a static copy in the `xylabai` repo (`wechat-layout/`). Its photo search calls this Netlify site's function, which allows that origin, so the key stays here and this site has to stay up. After changing `site/index.html` or `site/ill/`, copy the change there too and keep its full `IMG_API` address.
 
 <details>
 <summary>中文说明</summary>

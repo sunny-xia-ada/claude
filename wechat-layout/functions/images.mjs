@@ -5,6 +5,10 @@
 // and, when an Unsplash photo is inserted,
 //   /.netlify/functions/images?src=unsplash&track=<photo id>
 // which triggers Unsplash's download endpoint as its API guidelines require.
+// The copy at https://xylabai.com/wechat-layout/ is a static page, so it calls
+// this function from another origin; ALLOW_ORIGIN lets that one site read it.
+
+const ALLOW_ORIGIN = { 'access-control-allow-origin': 'https://xylabai.com' };
 
 const UTM = 'utm_source=wechat_layout_tool&utm_medium=referral';
 const withUtm = (u) => (u ? u + (u.includes('?') ? '&' : '?') + UTM : '');
@@ -13,6 +17,7 @@ const json = (body, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
     headers: {
+      ...ALLOW_ORIGIN,
       'content-type': 'application/json; charset=utf-8',
       'cache-control': status === 200 ? 'public, max-age=300' : 'no-store',
     },
@@ -47,7 +52,7 @@ async function unsplashTrack(key, id) {
   const r = await fetch('https://api.unsplash.com/photos/' + encodeURIComponent(id) + '/download', {
     headers: { Authorization: 'Client-ID ' + key, 'Accept-Version': 'v1' },
   });
-  return new Response(null, { status: r.ok ? 204 : 502, headers: { 'cache-control': 'no-store' } });
+  return new Response(null, { status: r.ok ? 204 : 502, headers: { ...ALLOW_ORIGIN, 'cache-control': 'no-store' } });
 }
 
 async function pexelsSearch(key, q, page) {
